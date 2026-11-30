@@ -6,7 +6,7 @@ Resultado da pesquisa do Dia 1. Cada afirmação cita a fonte. O que não foi co
 
 | Fonte | Situação | Uso no MVP |
 |---|---|---|
-| GTFS da SPTrans (ônibus) | Atrás de login no portal de desenvolvedores; data de atualização e licença não confirmadas | Candidato para a fase de ônibus |
+| GTFS da SPTrans (ônibus) | Atrás de login no portal de desenvolvedores; data de atualização e licença não confirmadas | **Base de ônibus do MVP**, sujeita a confirmar acesso e termos |
 | API Olho Vivo (SPTrans) | Exige cadastro e token; limites e termos de uso não localizados | Fora do núcleo do MVP |
 | Metrô de SP | Nenhum GTFS ou feed de status oficial encontrado | **Grafo curado manualmente** |
 | CPTM / ViaMobilidade / ViaQuatro | Nenhum GTFS ou dado aberto oficial encontrado | **Grafo curado manualmente** |
@@ -70,6 +70,6 @@ A tabela completa (bilhetes 24h, mensal, semanal, madrugador) está no relatóri
 
 ## Pendências abertas
 
-- Confirmar o endereço da **FIAP Paulista**. O PDI oficial lista a sede em Av. Lins de Vasconcelos, 1264 (Cambuci); um cadastro do PMI cita Av. Paulista, 1006, 7º andar.
+- Escolher o trajeto de teste (trajeto-âncora) para validar o primeiro caminho de ponta a ponta. Ficou para depois.
 - Confirmar a tarifa unitária do Metrô no painel oficial de 2026.
 - Testar o cadastro, o login e o download do GTFS da SPTrans.

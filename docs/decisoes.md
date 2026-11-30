@@ -34,13 +34,13 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Consequências:** observabilidade no Dia 3 sem infraestrutura extra. Dados pessoais e endereços precisam ser mascarados antes de enviar traces.
 - **Revisitar se:** surgir exigência de dados dentro da nossa infraestrutura (v2).
 
-## ADR-005 — Dataset curado para metrô e trem, GTFS depois para ônibus
+## ADR-005 — Dataset curado para metrô e trem, GTFS da SPTrans para ônibus
 
-- **Data:** 30/11/2026
-- **Contexto:** não foi encontrado GTFS oficial de metrô e CPTM/ViaMobilidade (ver `fontes-de-dados.md`). O GTFS da SPTrans exige login e tem termos não confirmados.
-- **Decisão:** a rede metroferroviária vira um **dataset curado por nós**, com estações, linhas, sentidos, conexões, tempos médios e aliases de nomes. O roteamento usa um grafo NetworkX sobre esse dataset. Ônibus entram depois, se o tempo permitir e os termos forem confirmados.
-- **Consequências:** cobertura menor e honesta, com dados que sabemos validar. O Route Validator confere cada resposta contra o dataset.
-- **Revisitar se:** surgir GTFS oficial de metrô e trem, ou se o MVP sobrar tempo para ônibus.
+- **Data:** 30/11/2026 (cobertura ampliada para incluir ônibus no mesmo dia)
+- **Contexto:** não foi encontrado GTFS oficial de metrô e CPTM/ViaMobilidade (ver `fontes-de-dados.md`). O GTFS da SPTrans é a única base oficial de ônibus encontrada, mas exige login e tem termos de uso não confirmados.
+- **Decisão:** o MVP cobre **metrô, trem e ônibus**. A rede metroferroviária vira um **dataset curado por nós**, com estações, linhas, sentidos, conexões, tempos médios e aliases de nomes. Os ônibus entram pelo GTFS da SPTrans. O roteamento usa um grafo NetworkX sobre as duas bases.
+- **Consequências:** o Route Validator confere cada resposta contra os dados. O escopo é maior, então o Dia 2 concentra o risco do prazo. Se o acesso ao GTFS ou seus termos bloquearem o uso, os ônibus ficam como lacuna declarada e o assistente avisa em vez de inventar.
+- **Revisitar se:** surgir GTFS oficial de metrô e trem, ou se o GTFS da SPTrans se mostrar inviável no prazo.
 
 ## ADR-006 — Tarifas calculadas por código determinístico
 

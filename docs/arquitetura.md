@@ -55,7 +55,8 @@ Se o validador reprovar uma rota, o fluxo volta ao planejador com um limite de t
 ## Dados
 
 - **Rede metroferroviária:** dataset curado em `datasets/`, com estações, linhas, sentidos, conexões, tempos médios e aliases de nomes.
-- **Roteamento:** grafo NetworkX construído a partir do dataset. Limitação conhecida: tempos médios, sem horário exato de partida.
+- **Ônibus:** GTFS da SPTrans (cadastro e login necessários; termos de uso a confirmar), carregado em `datasets/raw/` fora do Git.
+- **Roteamento:** grafo NetworkX construído a partir do dataset curado e do GTFS. Limitação conhecida: tempos médios, sem horário exato de partida.
 - **Tarifas:** `datasets/tarifas.json`, com data e fonte por valor.
 - **Dados brutos de terceiros** ficam fora do Git (`datasets/raw/`).
 
