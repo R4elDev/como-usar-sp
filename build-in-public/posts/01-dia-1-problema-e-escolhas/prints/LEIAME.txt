@@ -1,0 +1,10 @@
+Prints sugeridos para o post 01 (ainda não capturados):
+
+1. Recorte de docs/arquitetura.md mostrando o diagrama de visão geral renderizado: frontend, API, grafo e dataset curado. Identificar como arquitetura planejada, sem sugerir app funcionando.
+2. Recorte de docs/decisoes.md com ADR-001 e ADR-002: motivos do monorepo e do monólito modular.
+3. Recorte do resumo de docs/fontes-de-dados.md com as linhas de metrô e trem: nenhum GTFS oficial encontrado e decisão de curadoria manual. Preservar a distinção entre não encontrado e inexistente.
+4. Recorte do cronograma de 7 dias no README.md da raiz do projeto, incluindo o aviso de que pode mudar.
+
+Os caminhos acima são relativos à raiz do projeto. O usuário ou outro agente deve colocar as imagens nesta pasta.
+Usar somente recortes dos documentos, sem terminais, barras de endereço, caminhos pessoais, chaves, tokens, credenciais ou dados sensíveis.
+Não usar prints de uma funcionalidade futura como evidência de entrega atual.
