@@ -1,0 +1,107 @@
+# Como Usar SP
+
+Leitura padrão de qualquer agente (Claude, Codex, Haiku) antes de trabalhar neste repositório. Aqui está **o que** é o projeto e as regras fixas. O **como fazer** cada tarefa está nas skills em `.claude/skills/`.
+
+> São Paulo pode ser complexa. Chegar ao seu destino não precisa ser.
+
+## O projeto
+
+Assistente conversacional que explica como se locomover por São Paulo de transporte público. Em vez de só mostrar um mapa, conta o caminho em linguagem simples e aceita perguntas de continuação sem repetir o contexto.
+
+- **Público:** quem não conhece o transporte de SP, moradores da região metropolitana, turistas, estudantes em trajetos novos.
+- **MVP em 7 dias**, de 30/11/2026 a 06/12/2026, feito em público (**Build in Public**, posts no LinkedIn).
+- **Objetivo paralelo:** demonstrar engenharia de IA de ponta a ponta (orquestração, observabilidade, avaliação, dados, cloud). A decisão técnica e o registro dela importam tanto quanto a funcionalidade.
+
+## O que o MVP faz
+
+1. Conversa com respostas em streaming.
+2. Identifica origem e destino.
+3. Consulta estações e linhas.
+4. Planeja trajetos, com baldeações.
+5. Estima custo (determinístico) e tempo.
+6. Sugere e compara alternativas.
+7. Dá instruções detalhadas de deslocamento.
+8. Mantém o contexto da conversa.
+9. Mostra as fontes usadas.
+
+Uma resposta completa traz: embarque, linha e sentido, baldeações, desembarque, orientação até o destino, custo, tempo, alternativas e fontes.
+
+**Cobertura (decisão de 30/11/2026):** metrô, trem e ônibus. Metrô e trem vêm de um dataset **curado por nós** (não existe GTFS oficial). Ônibus vêm do GTFS da SPTrans (exige login; termos de uso não confirmados). Se o GTFS ficar inacessível, ônibus viram **lacuna declarada** e o assistente avisa.
+
+## Regras que não se negociam
+
+**Produto**
+- **Nunca inventar dado de transporte.** Estação, linha, sentido, baldeação e tarifa vêm de dados consultados. Sem dado, o assistente diz que não sabe.
+- **Tarifa nunca é calculada pela LLM.** É código determinístico com tabela datada.
+- Não há feed de status operacional: nunca afirmar que uma linha está funcionando ou parada.
+- O roteamento usa tempos médios, não horário exato. A resposta deixa isso claro.
+- Tom próximo e acessível. Nada corporativo nem futurista.
+
+**Engenharia**
+- Código determinístico antes de LLM. Só Intent Analyzer, Response Generator e Quality Evaluator usam LLM.
+- Monorepo, monólito modular. Sem microsserviços.
+- Python 3.12 no container (a máquina tem 3.14, não usar localmente).
+- Dados brutos de terceiros ficam em `datasets/raw/`, fora do Git.
+- Dados pessoais e endereços são mascarados antes de ir para o Langfuse.
+
+**Processo**
+- **Todo agente aparece no Maestri.** Não delegar com subagentes internos invisíveis.
+- **Nada vai para o GitHub sem o ok explícito do usuário.** O repositório é público.
+- **Nunca commitar segredos.** Chaves ficam no `.env`, que é ignorado.
+- Fato crítico vindo de pesquisa de agente (tarifa, licença, endereço) é conferido em fonte independente antes de virar decisão.
+- Decisão já tomada não é rediscutida. Mudar escopo exige o usuário e registro.
+
+## Fora do escopo do MVP
+
+Aplicativo mobile, GPS em tempo real, navegação curva a curva, compra de passagens, previsão de lotação, cobertura garantida de toda a região metropolitana, autenticação avançada, microsserviços, Kubernetes, Terraform, Redis, OpenTelemetry. Terraform, Redis e OpenTelemetry são candidatos à v2. **Antes de aceitar algo dessa lista, pare e pergunte.**
+
+## Critérios de conclusão do MVP
+
+Aplicação web publicada; backend FastAPI; orquestração LangGraph; integração com Bedrock; dados reais de transporte dentro da cobertura; instruções geradas e validadas; Langfuse integrado; dataset de avaliação; testes automatizados e tratamento de falhas; repositório documentado; vídeo demonstrativo.
+
+## Cronograma
+
+| Dia | Data | Foco | Pronto quando (proposto) |
+|---|---|---|---|
+| 1 | 30/11 | Discovery, arquitetura, repositório, harness | Docs e decisões publicados; skills aprovadas |
+| 2 | 01/12 | Backend e dados | FastAPI no ar; dataset de metrô e trem validado; GTFS ingerido ou lacuna declarada; um trajeto validado |
+| 3 | 02/12 | Engenharia de IA | Grafo rodando; Bedrock integrado; primeiro trace no Langfuse |
+| 4 | 03/12 | Observabilidade e avaliação | Dataset de avaliação; testes determinísticos e judge rodando; análise de custo e latência |
+| 5 | 04/12 | Frontend | Chat com streaming e rotas, integrado à API |
+| 6 | 05/12 | Testes e infra | Pytest verde; Docker; CI; deploy na AWS |
+| 7 | 06/12 | Lançamento | Correções, docs, métricas, vídeo, publicação |
+
+## Stack
+
+Backend Python, FastAPI, Pydantic · Frontend TypeScript, Next.js, React, Tailwind, shadcn/ui · IA LangGraph, LangChain, Amazon Bedrock · Observabilidade Langfuse Cloud · Rotas NetworkX · Banco PostgreSQL em Docker · Testes Pytest, Vitest · Infra Docker Compose, AWS, GitHub Actions. Streaming por SSE.
+
+## Identidade visual
+
+Ilustrações à mão, texturas de grafite e lápis de cor, elementos de mapa de transporte, referências arquitetônicas de SP. Paleta: preto `#202024`, vermelho `#CC0000`, branco `#FFFFFF`, amarelo `#FFD700`, azul `#263C89`, papel `#F5EDE2`.
+
+## Onde está cada coisa
+
+- `README.md`: apresentação pública, decisões e cronograma.
+- `docs/arquitetura.md`, `docs/decisoes.md`, `docs/fontes-de-dados.md`.
+- `datasets/`: dados curados, tarifas e avaliação.
+- `build-in-public/`: rascunhos de posts (agente Pena).
+- `.claude/skills/`: procedimentos.
+
+## Skills (procedimentos)
+
+| Skill | Use quando |
+|---|---|
+| `delegar-no-maestri` | For passar trabalho a outro agente |
+| `registrar-decisao` | Tomar ou mudar uma decisão técnica |
+| `curar-dataset-transporte` | Adicionar ou corrigir linha, estação ou conexão |
+| `atualizar-tarifas` | Mudar a tabela de tarifas ou regras de integração |
+| `ingerir-gtfs-sptrans` | Baixar, validar e carregar o GTFS de ônibus |
+| `criar-no-do-grafo` | Criar ou alterar um nó do LangGraph |
+| `avaliar-qualidade` | Adicionar cenário de avaliação ou rodar avaliações |
+| `relatar-no-linkedin` | Acontecer mudança significativa que vira post |
+| `validar-antes-de-publicar` | Antes de qualquer push ou publicação |
+| `fechar-o-dia` | Terminar um dia do cronograma |
+
+## Agentes no Maestri
+
+Maestro (Claude): coordena, decide, revisa e integra. Farol, Trilho e Bússola (Claude Haiku): pesquisa e tarefas delimitadas. Pena (Codex): só relata mudanças em `build-in-public/`.

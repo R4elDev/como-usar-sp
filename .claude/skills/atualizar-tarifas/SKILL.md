@@ -1,0 +1,36 @@
+---
+name: atualizar-tarifas
+description: Procedimento para atualizar datasets/tarifas.json e o motor determinístico de cálculo de tarifas e integrações. Use quando houver reajuste, nova regra de integração, novo produto de bilhete ou valor não confirmado.
+---
+
+# Atualizar tarifas
+
+Tarifa é **código determinístico**. A LLM nunca calcula; só explica o resultado.
+
+## Estrutura (`datasets/tarifas.json`)
+
+Cada valor tem: `chave`, `valor_brl`, `fonte_url`, `vigente_desde`, `verificado_em`. Regras de integração ficam em campos estruturados (janela em horas, máximo de embarques por modal), não em texto livre.
+
+Valores conferidos em 30/11/2026 (vigentes desde 06/01/2026): ônibus comum 5,30; ônibus estudante 2,65; ônibus vale-transporte 5,82; metrô e trem unitário 5,40; integração ônibus + metrô/trem comum 9,38; com vale-transporte 11,32. Regra SPTrans: até 3 embarques de ônibus em 3 horas mais 1 de metrô/trem nas primeiras 2 horas. **Valor unitário do Metrô** ainda precisa de conferência no painel oficial.
+
+## Passos
+
+1. Fonte **oficial** primeiro: `https://www.sptrans.com.br/historico-de-tarifas/` (ônibus e integração) e páginas da operadora para trens. Anote a data de atualização da página.
+2. Confirme em segunda fonte independente (notícia de veículo confiável). Divergência: vale a oficial, e registre a divergência.
+3. Atualize os valores, `vigente_desde` e `verificado_em`. Valor anterior vai para um histórico (não apague).
+4. **Não misture** produtos da CPTM com os da SPTrans. Cada um tem tabela própria (bilhete 24h e mensal diferem).
+5. Atualize ou crie os testes: um caso por regra (viagem simples, ônibus + metrô com integração, fora da janela de tempo, vale-transporte, estudante).
+6. Rode os testes. Atualize `docs/fontes-de-dados.md` com a data da fonte.
+7. Commit: `data: tarifas vigentes desde DD/MM/AAAA`.
+
+## Verificação
+
+- Todo valor tem fonte e data.
+- Testes cobrem cada regra de integração e passam.
+- Nenhuma resposta do assistente traz tarifa sem a data da tabela.
+
+## Cuidados
+
+- Reajuste costuma ocorrer em janeiro. Reveja no início de cada ano.
+- Janelas de tempo, produtos Madrugador e vale-transporte geram erro fácil de valor. Teste cada um.
+- Valor não confirmado fica como `null` com nota, e o assistente diz que não sabe.
