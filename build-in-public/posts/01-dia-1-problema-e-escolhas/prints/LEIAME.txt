@@ -1,10 +1,11 @@
 Prints sugeridos para o post 01 (ainda não capturados):
 
-1. Recorte de docs/arquitetura.md mostrando o diagrama de visão geral renderizado: frontend, API, grafo e dataset curado. Identificar como arquitetura planejada, sem sugerir app funcionando.
-2. Recorte de docs/decisoes.md com ADR-001 e ADR-002: motivos do monorepo e do monólito modular.
-3. Recorte do resumo de docs/fontes-de-dados.md com as linhas de metrô e trem: nenhum GTFS oficial encontrado e decisão de curadoria manual. Preservar a distinção entre não encontrado e inexistente.
+1. Recorte de docs/fontes-de-dados.md, seção "Validação do GTFS (30/11/2026)", mostrando o download e a validação local, as rotas por tipo (1.351 ônibus, 7 trem e 9 metrô) e a integridade. A validação do arquivo não comprova que toda a rede corresponde à operação real.
+2. Recorte de docs/decisoes.md com a ADR-011: mudança para o GTFS como base única, curadoria como camada de correção, termos e licença não confirmados e plano B. Não usar a ADR-005 como retrato da decisão atual.
+3. Recorte de docs/decisoes.md com ADR-001 e ADR-002: motivos do monorepo e do monólito modular, que continuam válidos.
 4. Recorte do cronograma de 7 dias no README.md da raiz do projeto, incluindo o aviso de que pode mudar.
 
 Os caminhos acima são relativos à raiz do projeto. O usuário ou outro agente deve colocar as imagens nesta pasta.
 Usar somente recortes dos documentos, sem terminais, barras de endereço, caminhos pessoais, chaves, tokens, credenciais ou dados sensíveis.
 Não usar prints de uma funcionalidade futura como evidência de entrega atual.
+Não capturar o portal autenticado nem expor ou redistribuir o feed bruto. Usar os resultados documentados da validação e manter visível a pendência dos termos de uso e da licença.
