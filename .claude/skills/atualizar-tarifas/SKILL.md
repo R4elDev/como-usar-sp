@@ -11,7 +11,7 @@ Tarifa é **código determinístico**. A LLM nunca calcula; só explica o result
 
 Cada valor tem: `chave`, `valor_brl`, `fonte_url`, `vigente_desde`, `verificado_em`. Regras de integração ficam em campos estruturados (janela em horas, máximo de embarques por modal), não em texto livre.
 
-Valores conferidos em 30/11/2026 (vigentes desde 06/01/2026): ônibus comum 5,30; ônibus estudante 2,65; ônibus vale-transporte 5,82; metrô e trem unitário 5,40; integração ônibus + metrô/trem comum 9,38; com vale-transporte 11,32. Regra SPTrans: até 3 embarques de ônibus em 3 horas mais 1 de metrô/trem nas primeiras 2 horas. **Valor unitário do Metrô** ainda precisa de conferência no painel oficial.
+Valores conferidos em 30/11/2026 (vigentes desde 06/01/2026): ônibus comum 5,30; ônibus estudante 2,65; ônibus vale-transporte 5,82; metrô e trem unitário 5,40; integração ônibus + metrô/trem comum 9,38; com vale-transporte 11,32. Regra SPTrans: até 3 embarques de ônibus em 3 horas mais 1 de metrô/trem nas primeiras 2 horas. O `fare_attributes.txt` do GTFS da SPTrans (30/11/2026) confirma o unitário do Metrô em 5,40 e traz a integração ônibus + metrô + CPTM em 14,68, com janela de 10800 s. Use o feed como segunda fonte a cada atualização do GTFS.
 
 ## Passos
 

@@ -25,7 +25,7 @@ Trajeto simples · com baldeação · multimodal · origem ou destino ambíguo �
 
 ## Passos
 
-1. Adicione o cenário com resposta **esperada derivada dos dados curados**, não de memória.
+1. Adicione o cenário com resposta **esperada derivada do GTFS e da camada curada**, não de memória.
 2. **Avaliações determinísticas** (rodam em todo teste, sem LLM): estações existem, linhas existem, conexões válidas, sentidos coerentes, tarifa igual à do motor, dados estruturados consistentes.
 3. **LLM-as-a-Judge** (assíncrono ou em experimento, nunca no caminho crítico): clareza, relevância, completude, contextualização, fundamentação nos dados fornecidos, facilidade para iniciante. Nota de 1 a 5 com justificativa curta.
 4. Rode e **registre** no Langfuse: nota, versão do prompt, modelo, tokens, custo e latência.
@@ -39,7 +39,7 @@ Taxa de sucesso e de falha · latência média e p95 · tokens médios · custo 
 ## Verificação
 
 - Toda categoria obrigatória tem ao menos um cenário.
-- O gabarito dos cenários vem do dataset curado.
+- O gabarito dos cenários vem do GTFS e da camada curada, nunca de memória.
 - O judge é calibrado: separe 10 respostas, revise a nota à mão e veja se concorda antes de confiar nele.
 - Números publicados em post vêm de uma rodada registrada.
 

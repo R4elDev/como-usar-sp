@@ -28,7 +28,7 @@ flowchart LR
     F -- SSE --> A[FastAPI]
     A --> G[Grafo LangGraph]
     G --> T[Ferramentas determinísticas]
-    T --> D[(Dataset curado)]
+    T --> D[(GTFS + camada curada)]
     G --> LLM[Amazon Bedrock]
     G --> PG[(PostgreSQL)]
     G -. traces .-> LF[Langfuse]
@@ -44,8 +44,7 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 | **Monólito modular** | Um desenvolvedor, 7 dias e tráfego inicial perto de zero. Microsserviços trariam rede, autenticação e tracing distribuído sem nenhum ganho. As fronteiras entre módulos já existem para separar depois. |
 | **Postgres em Docker** | Guarda o checkpoint do LangGraph e as sessões. Ambiente local igual ao de produção. |
 | **Langfuse Cloud** | Observabilidade no Dia 3 sem hospedar vários serviços extras. |
-| **Dataset curado para metrô e trem** | Não achamos GTFS oficial de metrô e CPTM. Preferimos dados que sabemos validar a dados inventados. |
-| **Ônibus via GTFS da SPTrans** | É a única base sólida e oficial de ônibus que encontramos. Exige cadastro e login, e os termos de uso ainda precisam ser confirmados. |
+| **GTFS da SPTrans como base única** | O feed oficial traz ônibus, metrô e trem (validamos 1.351 rotas de ônibus, 7 de trem e 9 de metrô). Uma camada curada por nós cobre o que falta: nomes alternativos e baldeações a pé. Exige login, e os termos de uso ainda precisam ser confirmados. |
 | **Tarifas em código, não na LLM** | LLMs erram regras de integração e aritmética. O cálculo é determinístico, testado e datado. |
 | **Estações antes do geocoder** | A maioria das perguntas cita estações; o geocodificador (LocationIQ) fica para endereços e pontos de interesse. |
 | **Python 3.12 fixado em container** | Reprodutibilidade, independente do Python da máquina. |
@@ -72,7 +71,7 @@ Início em **30/11/2026**.
 | Dia | Data | Objetivo | Entrega |
 |---|---|---|---|
 | 1 | seg 30/11 | Discovery e arquitetura | Fontes de dados mapeadas, arquitetura e decisões, repositório criado |
-| 2 | ter 01/12 | Backend e dados | FastAPI, schemas Pydantic, dataset curado de metrô e trem, ingestão do GTFS de ônibus, ferramentas de transporte, primeiro trajeto validado |
+| 2 | ter 01/12 | Backend e dados | FastAPI, schemas Pydantic, ingestão e validação do GTFS (ônibus, metrô e trem), camada curada de correções, ferramentas de transporte, primeiro trajeto validado |
 | 3 | qua 02/12 | Engenharia de IA | Bedrock, grafo LangGraph, estados, nós, fluxos condicionais, Langfuse inicial |
 | 4 | qui 03/12 | Observabilidade e avaliação | Traces refinados, custo e latência, dataset de avaliação, testes determinísticos, LLM-as-a-Judge |
 | 5 | sex 04/12 | Frontend | Next.js, design system, chat com streaming, exibição das rotas |
@@ -98,7 +97,7 @@ Aplicativo mobile, GPS em tempo real, navegação curva a curva, compra de passa
 
 ## Limitações conhecidas
 
-- A cobertura do MVP é de **metrô, trem e ônibus**. Metrô e trem vêm de um dataset curado por nós; ônibus vêm do GTFS da SPTrans. Se o acesso ao GTFS ou seus termos de uso bloquearem o uso, os ônibus ficam como lacuna declarada, e o assistente avisa em vez de inventar.
+- A cobertura do MVP é de **metrô, trem e ônibus**, todos a partir do GTFS da SPTrans, mais uma camada curada por nós. Os termos de uso do GTFS ainda não foram confirmados. Se bloquearem o uso, voltamos ao plano B (dataset curado para metrô e trem) e os ônibus ficam como lacuna declarada, e o assistente avisa em vez de inventar.
 - Não há feed oficial de status operacional: o assistente não sabe se uma linha está parada e avisa isso.
 - O roteamento usa tempos médios, não o horário exato de partida.
 - Tarifas refletem a tabela oficial de 06/01/2026 e mudam todo ano.

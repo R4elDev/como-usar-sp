@@ -6,10 +6,10 @@ Resultado da pesquisa do Dia 1. Cada afirmação cita a fonte. O que não foi co
 
 | Fonte | Situação | Uso no MVP |
 |---|---|---|
-| GTFS da SPTrans (ônibus) | Atrás de login no portal de desenvolvedores; data de atualização e licença não confirmadas | **Base de ônibus do MVP**, sujeita a confirmar acesso e termos |
+| GTFS da SPTrans (ônibus, metrô e trem) | Baixado e validado em 30/11/2026: 1.351 rotas de ônibus, 7 de trem e 9 de metrô; licença e termos não confirmados | **Base única do MVP** (ADR-011), sujeita a confirmar os termos |
 | API Olho Vivo (SPTrans) | Exige cadastro e token; limites e termos de uso não localizados | Fora do núcleo do MVP |
-| Metrô de SP | Nenhum GTFS ou feed de status oficial encontrado | **Grafo curado manualmente** |
-| CPTM / ViaMobilidade / ViaQuatro | Nenhum GTFS ou dado aberto oficial encontrado | **Grafo curado manualmente** |
+| Metrô de SP | Sem GTFS próprio e sem feed de status oficial; as linhas aparecem no GTFS da SPTrans | Via GTFS da SPTrans |
+| CPTM / ViaMobilidade / ViaQuatro | Sem GTFS próprio; as linhas aparecem no GTFS da SPTrans | Via GTFS da SPTrans |
 | EMTU | GTFS de 2017, atualizado pela última vez em 2020 | Descartado (desatualizado) |
 | Tarifas | Tabela oficial da SPTrans, atualizada em 06/01/2026 | **Motor determinístico com tabela datada** |
 | Geocodificação | Nominatim público é restrito; alternativas com plano gratuito | LocationIQ + índice próprio de estações |
@@ -25,8 +25,28 @@ Resultado da pesquisa do Dia 1. Cada afirmação cita a fonte. O que não foi co
 - **Metrô de SP:** sem GTFS oficial e sem feed de status operacional. O portal de transparência traz só relatórios em PDF: <https://transparencia.metrosp.com.br>.
 - **CPTM / ViaMobilidade (linhas 5, 8 e 9) / ViaQuatro (linha 4):** sem GTFS ou dados abertos oficiais encontrados.
 - **EMTU:** GTFS no catálogo do Banco Mundial, dados de 2017 e última atualização em 2020: <https://datacatalog.worldbank.org/search/dataset/0043633/sao-paulo-brazil-general-transit-feed-specification-gtfs>. Descartado.
-- **Consequência:** a rede metroferroviária será modelada como um **dataset curado por nós** (estações, linhas, sentidos, conexões e tempos médios), versionado em `datasets/`.
+- **Atualização de 30/11/2026:** a busca inicial não achou GTFS próprio dessas operadoras, mas o **GTFS da SPTrans traz as linhas de metrô e trem** (veja "Validação do GTFS" abaixo). A decisão passou a ser usá-lo como base única, com uma camada curada por nós por cima (ADR-011).
 - **Atenção a nomes:** estações mudam de nome por naming rights. Exemplo: "Jardim Silveira" é "Jardim Silveira - Leo Madeiras" desde 01/10/2025 (<https://propmark.com.br/?p=121932>). O dataset precisa guardar aliases.
+
+## Validação do GTFS (30/11/2026)
+
+Feed baixado do portal de desenvolvedores da SPTrans (com login) e validado localmente.
+
+| Item | Resultado |
+|---|---|
+| Arquivos obrigatórios | `agency`, `stops`, `routes`, `trips`, `stop_times` e `calendar` presentes |
+| Arquivos opcionais | `frequencies`, `shapes`, `fare_attributes`, `fare_rules`. **Sem** `transfers`, `calendar_dates` e `feed_info` |
+| Atualidade | Feed identificado como de 30/11/2026; calendário de 01/10/2023 a 01/06/2027 |
+| Volume | 22.277 paradas, 1.367 rotas, 2.268 viagens, 99.217 linhas em `stop_times`, 40.316 em `frequencies` |
+| Rotas por tipo | 1.351 ônibus, 7 trem (CPTM L07 a L13), 9 metrô (L1 a L6, 15, 17A, 17W) |
+| Integridade | 0 paradas inexistentes em `stop_times`; 0 viagens com rota inexistente; todas as viagens têm `stop_times` e `frequencies` |
+| Modelo de horário | Por frequência: uma viagem-modelo por rota e sentido, mais intervalos (`headway_secs`) por faixa horária |
+
+**Tarifas do próprio feed (`fare_attributes`, janela de 10800 s):** CPTM 5,40; Metrô 5,40; ônibus 5,30; ônibus + CPTM 9,38; ônibus + Metrô 9,38; ônibus + Metrô + CPTM 14,68. Isso confirma a tarifa unitária do Metrô e traz a integração tripla.
+
+**O que o feed não traz:** baldeações a pé (`transfers`), nomes alternativos de estações e feed de status operacional. Esses pontos ficam na camada curada ou como lacuna declarada.
+
+**Ainda não confirmado:** termos de uso e licença do feed; se as pontas de cada linha no feed correspondem às reais.
 
 ## Tarifas
 
@@ -62,8 +82,8 @@ A tabela completa (bilhetes 24h, mensal, semanal, madrugador) está no relatóri
 
 ## Riscos para o prazo
 
-1. Sem GTFS oficial de metrô e trem, a curadoria manual é trabalho do Dia 2 e precisa de escopo pequeno.
-2. Dados de ônibus dependem de login e de termos de uso não confirmados.
+1. Uma única fonte (GTFS da SPTrans) sustenta os três modais. Se os termos de uso a proibirem, o plano B é o dataset curado para metrô e trem, com escopo pequeno.
+2. O GTFS exige login e tem termos de uso e licença não confirmados.
 3. Sem feed de status operacional, o assistente **não sabe** se uma linha está parada e deve dizer isso.
 4. Tarifas mudam todo janeiro; a tabela precisa ser datada.
 5. A licença de redistribuição das fontes é desconhecida; o repositório público não deve incluir dados brutos de terceiros (`datasets/raw/` fica no `.gitignore`).
@@ -71,5 +91,6 @@ A tabela completa (bilhetes 24h, mensal, semanal, madrugador) está no relatóri
 ## Pendências abertas
 
 - Escolher o trajeto de teste (trajeto-âncora) para validar o primeiro caminho de ponta a ponta. Ficou para depois.
-- Confirmar a tarifa unitária do Metrô no painel oficial de 2026.
-- Testar o cadastro, o login e o download do GTFS da SPTrans.
+- Ler e registrar os **termos de uso** do GTFS e do portal da SPTrans (uso, cache, redistribuição).
+- Conferir se as pontas de cada linha de metrô e trem no GTFS correspondem às reais.
+- Token da API Olho Vivo: a autenticação respondeu `false` com o token do portal (testado em 30/11/2026). Não bloqueia o MVP, que não depende de tempo real.

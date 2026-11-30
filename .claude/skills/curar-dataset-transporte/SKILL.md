@@ -1,50 +1,58 @@
 ---
 name: curar-dataset-transporte
-description: Procedimento para adicionar, corrigir ou validar linhas, estações, conexões e aliases de nomes do dataset curado de metrô e trem em datasets/rede/. Use sempre que mexer nos dados da rede metroferroviária.
+description: Procedimento para manter a camada curada que corrige o GTFS da SPTrans (nomes alternativos de estações, baldeações a pé e lacunas) em datasets/curado/. Use ao adicionar ou corrigir qualquer informação de rede que o feed não traz ou traz errada.
 ---
 
-# Curar o dataset de metrô e trem
+# Curar a camada de correção do GTFS
 
-Não existe GTFS oficial de metrô e trem. Este dataset é **nossa fonte de verdade** e precisa ser verificável. **Nunca preencha de memória da LLM.**
+Desde a ADR-011, a **base é o GTFS da SPTrans**. A camada curada **não duplica a rede**: ela só corrige o que o feed não tem. **Nunca preencha de memória da LLM.** Cada registro cita uma fonte verificável.
 
-## Estrutura (proposta v0, ajuste via `registrar-decisao`)
+## O que entra na camada
 
-```
-datasets/rede/
-  linhas.json      id, nome, operadora, cor, estacoes_em_ordem[], fonte_url, verificado_em
-  estacoes.json    id, nome_oficial, aliases[], linhas[], municipio, lat, lon, fonte_url, verificado_em
-  conexoes.json    de, para, tipo (trem|baldeacao_a_pe|integracao), tempo_min, tempo_estimado (bool), fonte_url
-```
+| Arquivo | Conteúdo |
+|---|---|
+| `datasets/curado/aliases.json` | Nomes alternativos de estações e paradas: naming rights, grafias comuns, nomes antigos |
+| `datasets/curado/baldeacoes.json` | Baldeações a pé entre estações ou paradas próximas, com tempo (o feed não tem `transfers`) |
+| `datasets/curado/lacunas.json` | Linhas, trechos ou informações ausentes ou duvidosas no feed, com a evidência |
 
-Todo registro tem `fonte_url` e `verificado_em` (data). Tempo sem medição oficial tem `tempo_estimado: true`.
+Proposta v0 de campos (ajuste via `registrar-decisao`):
+
+- `aliases`: `stop_id` (do GTFS), `nome_oficial`, `aliases[]`, `fonte_url`, `verificado_em`.
+- `baldeacoes`: `de_stop_id`, `para_stop_id`, `tempo_min`, `tempo_estimado` (bool), `observacao`, `fonte_url`, `verificado_em`.
+- `lacunas`: `tipo` (linha|trecho|informacao), `descricao`, `evidencia_url`, `verificado_em`.
+
+Referencie sempre `stop_id` e `route_id` **do GTFS**. Não crie ids próprios para o que já existe no feed.
 
 ## Passos
 
-1. Escolha **uma linha por vez**. Ordem sugerida: linhas 1, 2, 3 e 8 primeiro.
-2. Busque a **lista oficial de estações em ordem** e o sentido (estação-terminal) em página oficial da operadora. Anote a URL.
-3. Registre cada estação com `nome_oficial` e **aliases** (nomes antigos, naming rights, grafias comuns). Exemplo: "Jardim Silveira - Leo Madeiras" (oficial desde 01/10/2025) e "Jardim Silveira".
-4. Registre as conexões de trem entre estações adjacentes, nos dois sentidos.
-5. Registre as **baldeações** entre linhas (mesma estação ou a pé), com tempo e se é estimado.
-6. Rode a validação (abaixo). Corrija até passar.
-7. Commit por linha: `data: linha 8-Diamante (N estações)`.
+1. Identifique a divergência: uma estação que o usuário chama por outro nome, uma baldeação que o feed não conhece, uma linha ou ponta que não bate com a realidade.
+2. Busque a **fonte oficial** (página da operadora, comunicado). Anote a URL e a data.
+3. Localize o `stop_id` ou `route_id` no GTFS (`datasets/raw/_sptrans_gtfs/`). Estações têm **vários** `stop_id` (por exemplo, Palmeiras-Barra Funda aparece em 4). Registre todos os relevantes.
+4. Escreva o registro no arquivo certo, com `fonte_url` e `verificado_em`.
+5. Rode a validação (abaixo) e corrija até passar.
+6. Commit por assunto: `data: alias Jardim Silveira - Leo Madeiras`.
+
+## Exemplo conhecido
+
+"Jardim Silveira - Leo Madeiras" é o nome oficial desde 01/10/2025 (`https://propmark.com.br/?p=121932`). O feed usa "Jardim Silveira" (stop_id 18951). O alias liga os dois.
 
 ## Validação (viram testes Pytest)
 
-- Ids únicos e estáveis (slug sem acento).
-- Toda referência de linha e estação existe.
-- Toda conexão de trem tem a volta.
-- Nenhuma estação órfã.
+- Todo `stop_id` e `route_id` citado existe no GTFS (ou no **fixture sintético** de teste).
 - Aliases não colidem entre estações diferentes.
-- Todo registro tem `fonte_url` e `verificado_em`.
-- Cada linha tem estações em ordem sem repetição.
+- Toda baldeação tem tempo e, se não for medido, `tempo_estimado: true`.
+- Toda entrada tem `fonte_url` e `verificado_em`.
+- Nenhuma baldeação referencia a mesma parada nos dois lados.
+
+Os testes **não dependem do GTFS real**: usam um fixture pequeno e sintético versionado. O GTFS bruto não vai para o Git.
 
 ## Não fazer
 
-- Não copie de agregador sem licença confirmada. Preferir fonte oficial; registrar a URL.
-- Não invente tempo. Sem medição, estime e marque `tempo_estimado`.
-- Não misture operadoras sem marcar a operadora (afeta tarifa).
-- Não commite dados brutos de terceiros (`datasets/raw/`).
+- Não copie a rede do feed para dentro da camada curada.
+- Não invente tempo de baldeação. Sem medição, estime e marque.
+- Não cite fonte sem URL.
+- Não commite `datasets/raw/`.
 
-## Quando algo não confirma
+## Plano B (ADR-011)
 
-Marque o registro como `verificado_em: null` e liste no relatório de pendências. O Route Validator trata dado não verificado como lacuna.
+Se os termos de uso do GTFS proibirem o uso, esta skill volta a ser a de ADR-005: curar estações, linhas, sentidos, conexões e tempos de metrô e trem, linha a linha, a partir de fontes oficiais. Isso só acontece com decisão do usuário e nova ADR.

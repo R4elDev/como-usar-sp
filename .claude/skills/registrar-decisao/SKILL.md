@@ -9,7 +9,7 @@ Toda decisão que afeta arquitetura, dados, escopo ou processo vira um registro 
 
 ## Passos
 
-1. Leia `docs/decisoes.md` e ache o **próximo número** (`ADR-NNN`). Hoje o último é o ADR-010.
+1. Leia `docs/decisoes.md` e ache o **próximo número** (`ADR-NNN`). Hoje o último é o ADR-011.
 2. Confirme com o usuário se a decisão é dele. Decisão já tomada não é rediscutida; mudança exige ele.
 3. Escreva, nesta ordem:
    - `## ADR-NNN — Título curto`

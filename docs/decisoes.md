@@ -36,6 +36,7 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 
 ## ADR-005 — Dataset curado para metrô e trem, GTFS da SPTrans para ônibus
 
+- **Status:** parcialmente substituída pela ADR-011 (30/11/2026). A fonte de metrô e trem passa a ser o GTFS da SPTrans; o dataset curado vira camada de correção. O texto abaixo é o registro original.
 - **Data:** 30/11/2026 (cobertura ampliada para incluir ônibus no mesmo dia)
 - **Contexto:** não foi encontrado GTFS oficial de metrô e CPTM/ViaMobilidade (ver `fontes-de-dados.md`). O GTFS da SPTrans é a única base oficial de ônibus encontrada, mas exige login e tem termos de uso não confirmados.
 - **Decisão:** o MVP cobre **metrô, trem e ônibus**. A rede metroferroviária vira um **dataset curado por nós**, com estações, linhas, sentidos, conexões, tempos médios e aliases de nomes. Os ônibus entram pelo GTFS da SPTrans. O roteamento usa um grafo NetworkX sobre as duas bases.
@@ -74,3 +75,13 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Contexto:** a máquina de desenvolvimento tem Python 3.14, versão muito recente para o ecossistema LangChain/LangGraph.
 - **Decisão:** fixar uma versão estável (3.12) no `Dockerfile` do backend e no CI, e rodar o backend pelo Docker.
 - **Consequências:** ambiente reproduzível, independente do Python instalado na máquina.
+
+## ADR-011 — GTFS da SPTrans como base única; curadoria vira camada de correção
+
+- **Data:** 30/11/2026
+- **Substitui parcialmente:** ADR-005.
+- **Contexto:** a ADR-005 partiu da premissa de que não havia dado oficial de metrô e trem. O GTFS da SPTrans foi baixado e validado no mesmo dia e a premissa não se sustentou. O feed traz 1.351 rotas de ônibus, 7 de trem (CPTM L07 a L13) e 9 de metrô (L1 a L6, 15, 17A e 17W), com 22.277 paradas e 2.268 viagens. Foi gerado em 30/11/2026 e o calendário vale até 01/06/2027. A integridade referencial não teve erros. Os horários são por frequência: uma viagem-modelo por rota e sentido, mais intervalos (`headway`) por faixa horária. O feed não tem `transfers.txt`. Termos de uso e licença continuam **não confirmados**.
+- **Decisão:** o GTFS da SPTrans é a **base única** de ônibus, metrô e trem. O dataset curado por nós deixa de ser a fonte da rede e vira uma **camada de correção**: nomes alternativos (por exemplo, naming rights), baldeações a pé e seus tempos, e lacunas ou trechos que a conferência contra fonte oficial apontar. O grafo NetworkX é construído a partir do GTFS mais essa camada.
+- **Consequências:** o risco do Dia 2 cai muito, porque não é preciso curar a rede inteira à mão. Em troca, **uma única fonte** sustenta os três modais, e ela exige login e tem licença desconhecida. O roteamento trabalha com tempos médios derivados de frequência, não com horário exato. Falta conferir se as pontas de cada linha no feed correspondem às reais. As tarifas do feed (`fare_attributes`) confirmam os valores da tabela oficial.
+- **Plano B:** se os termos de uso proibirem o uso, ou o feed se mostrar incompleto, volta o dataset curado da ADR-005 para metrô e trem, e ônibus viram lacuna declarada.
+- **Revisitar se:** os termos proibirem o uso, o feed divergir da operação real ou surgir GTFS oficial separado de metrô e trem.

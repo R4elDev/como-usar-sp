@@ -10,7 +10,7 @@ flowchart LR
     F -- SSE --> A[API FastAPI]
     A --> G[Grafo LangGraph]
     G --> T[Ferramentas<br/>rotas, tarifas, estações]
-    T --> D[(Dataset curado<br/>metrô e trem)]
+    T --> D[(GTFS SPTrans<br/>+ camada curada)]
     T --> GEO[LocationIQ<br/>endereços e POIs]
     G --> LLM[Amazon Bedrock]
     G --> PG[(PostgreSQL<br/>checkpoints e sessões)]
@@ -43,10 +43,10 @@ flowchart TD
 |---|---|---|
 | Intent Analyzer | Sim | Extrai origem, destino, preferências, restrições e o que falta |
 | Supervisor | Não | Decide o próximo passo; pede esclarecimento se faltar dado |
-| Route Planner | Não | Calcula trajetos e baldeações no grafo curado |
+| Route Planner | Não | Calcula trajetos e baldeações no grafo montado do GTFS e da camada curada |
 | Fare Calculator | Não | Calcula tarifa e integração a partir da tabela datada |
 | Transport Information | Não | Informações operacionais disponíveis nos dados |
-| Route Validator | Não | Confere estações, linhas, sentidos e baldeações contra o dataset |
+| Route Validator | Não | Confere estações, linhas, sentidos e baldeações contra o GTFS e a camada curada |
 | Response Generator | Sim | Transforma dados estruturados em instruções claras |
 | Quality Evaluator | Sim | Avalia a resposta, fora do caminho crítico |
 
@@ -54,9 +54,10 @@ Se o validador reprovar uma rota, o fluxo volta ao planejador com um limite de t
 
 ## Dados
 
-- **Rede metroferroviária:** dataset curado em `datasets/`, com estações, linhas, sentidos, conexões, tempos médios e aliases de nomes.
-- **Ônibus:** GTFS da SPTrans (cadastro e login necessários; termos de uso a confirmar), carregado em `datasets/raw/` fora do Git.
-- **Roteamento:** grafo NetworkX construído a partir do dataset curado e do GTFS. Limitação conhecida: tempos médios, sem horário exato de partida.
+- **Base única (ADR-011):** GTFS da SPTrans, com ônibus, metrô e trem. Exige cadastro e login; termos de uso a confirmar. Fica em `datasets/raw/`, fora do Git.
+- **Camada curada:** em `datasets/`, corrige o que o feed não tem: nomes alternativos, baldeações a pé com tempo e lacunas apontadas pela conferência.
+- **Roteamento:** grafo NetworkX construído a partir do GTFS mais a camada curada. O feed usa horários por frequência, então o tempo é uma média derivada do intervalo entre viagens, sem horário exato de partida.
+- **Plano B:** se os termos de uso bloquearem o GTFS, volta o dataset curado para metrô e trem (ADR-005) e ônibus viram lacuna declarada.
 - **Tarifas:** `datasets/tarifas.json`, com data e fonte por valor.
 - **Dados brutos de terceiros** ficam fora do Git (`datasets/raw/`).
 
@@ -73,7 +74,7 @@ Se o validador reprovar uma rota, o fluxo volta ao planejador com um limite de t
 como-usar-sp/
 ├── backend/          FastAPI, grafo, ferramentas, avaliações
 ├── frontend/         Next.js
-├── datasets/         dataset curado, tarifas e avaliação
+├── datasets/         camada curada, tarifas e avaliação (GTFS bruto em raw/, fora do Git)
 ├── docs/             arquitetura, decisões e fontes de dados
 ├── infra/            reservado para a v2
 ├── build-in-public/  posts do projeto (texto e prints)

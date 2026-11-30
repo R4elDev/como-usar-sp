@@ -26,7 +26,7 @@ Assistente conversacional que explica como se locomover por São Paulo de transp
 
 Uma resposta completa traz: embarque, linha e sentido, baldeações, desembarque, orientação até o destino, custo, tempo, alternativas e fontes.
 
-**Cobertura (decisão de 30/11/2026):** metrô, trem e ônibus. Metrô e trem vêm de um dataset **curado por nós** (não existe GTFS oficial). Ônibus vêm do GTFS da SPTrans (exige login; termos de uso não confirmados). Se o GTFS ficar inacessível, ônibus viram **lacuna declarada** e o assistente avisa.
+**Cobertura (decisões de 30/11/2026, ADR-005 e ADR-011):** metrô, trem e ônibus. A **base única é o GTFS da SPTrans**, que traz os três modais (validado: 1.351 rotas de ônibus, 7 de trem, 9 de metrô). Uma **camada curada por nós** corrige o que o feed não tem: nomes alternativos, baldeações a pé e lacunas. O GTFS exige login e seus termos de uso **não foram confirmados**. Plano B se bloquear: dataset curado para metrô e trem, e ônibus viram **lacuna declarada** com aviso ao usuário.
 
 ## Regras que não se negociam
 
@@ -64,7 +64,7 @@ Aplicação web publicada; backend FastAPI; orquestração LangGraph; integraç�
 | Dia | Data | Foco | Pronto quando (proposto) |
 |---|---|---|---|
 | 1 | 30/11 | Discovery, arquitetura, repositório, harness | Docs e decisões publicados; skills aprovadas |
-| 2 | 01/12 | Backend e dados | FastAPI no ar; dataset de metrô e trem validado; GTFS ingerido ou lacuna declarada; um trajeto validado |
+| 2 | 01/12 | Backend e dados | FastAPI no ar; GTFS ingerido e validado (ônibus, metrô e trem) ou lacuna declarada; camada curada com nomes alternativos e baldeações; um trajeto validado |
 | 3 | 02/12 | Engenharia de IA | Grafo rodando; Bedrock integrado; primeiro trace no Langfuse |
 | 4 | 03/12 | Observabilidade e avaliação | Dataset de avaliação; testes determinísticos e judge rodando; análise de custo e latência |
 | 5 | 04/12 | Frontend | Chat com streaming e rotas, integrado à API |
@@ -93,9 +93,9 @@ Ilustrações à mão, texturas de grafite e lápis de cor, elementos de mapa de
 |---|---|
 | `delegar-no-maestri` | For passar trabalho a outro agente |
 | `registrar-decisao` | Tomar ou mudar uma decisão técnica |
-| `curar-dataset-transporte` | Adicionar ou corrigir linha, estação ou conexão |
+| `curar-dataset-transporte` | Adicionar ou corrigir a camada curada (nomes alternativos, baldeações, lacunas) |
 | `atualizar-tarifas` | Mudar a tabela de tarifas ou regras de integração |
-| `ingerir-gtfs-sptrans` | Baixar, validar e carregar o GTFS de ônibus |
+| `ingerir-gtfs-sptrans` | Baixar, validar e carregar o GTFS (ônibus, metrô e trem) |
 | `criar-no-do-grafo` | Criar ou alterar um nó do LangGraph |
 | `avaliar-qualidade` | Adicionar cenário de avaliação ou rodar avaliações |
 | `relatar-no-linkedin` | Acontecer mudança significativa que vira post |
