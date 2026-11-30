@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Docker
+docker-data/
+*.pgdata/
+
+# Dados brutos (GTFS etc.)
+datasets/raw/
+
+# Sistema
+.DS_Store
+Thumbs.db

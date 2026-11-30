@@ -1,0 +1,111 @@
+# Como Usar SP
+
+> São Paulo pode ser complexa. Chegar ao seu destino não precisa ser.
+
+Um assistente conversacional que explica como se locomover por São Paulo de transporte público. Em vez de só mostrar um mapa, ele conta o caminho: onde embarcar, qual linha e sentido, onde baldear, quanto custa e quanto tempo leva. Você pode continuar perguntando sem repetir o contexto.
+
+Projeto de 7 dias, feito em público (**Build in Public**). Cada etapa é registrada em [`build-in-public/`](build-in-public/) e compartilhada no LinkedIn.
+
+**Status:** Dia 1 em andamento (discovery, fontes de dados, arquitetura e repositório).
+
+## Por que existe
+
+O desenvolvedor teve dificuldade para se locomover pela cidade, e isso afeta quem não conhece bem a rede: turistas, estudantes, quem acabou de se mudar. O projeto também é um laboratório para aplicar engenharia de IA de ponta a ponta: orquestração de agentes, observabilidade, avaliação, dados e cloud.
+
+## Exemplo
+
+> "Estou na estação Jardim Silveira e preciso chegar à FIAP Paulista. Nunca fiz esse caminho. Como faço?"
+
+A resposta traz estação de embarque, linha e sentido, baldeações, estação de desembarque, orientação até o destino, custo, tempo, alternativas e as fontes usadas.
+
+## Arquitetura em uma página
+
+Monorepo, **monólito modular**: um frontend Next.js, um backend FastAPI e um PostgreSQL em Docker. A inteligência é um grafo LangGraph em que **só o que precisa de linguagem usa LLM**; rotas, tarifas e validação são código.
+
+```mermaid
+flowchart LR
+    U[Usuário] --> F[Next.js]
+    F -- SSE --> A[FastAPI]
+    A --> G[Grafo LangGraph]
+    G --> T[Ferramentas determinísticas]
+    T --> D[(Dataset curado)]
+    G --> LLM[Amazon Bedrock]
+    G --> PG[(PostgreSQL)]
+    G -. traces .-> LF[Langfuse]
+```
+
+Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Decisões e motivos
+
+| Decisão | Por quê |
+|---|---|
+| **Monorepo** | Front e back compartilham um contrato de API que muda toda hora; um commit só, um CI, um README. |
+| **Monólito modular** | Um desenvolvedor, 7 dias e tráfego inicial perto de zero. Microsserviços trariam rede, autenticação e tracing distribuído sem nenhum ganho. As fronteiras entre módulos já existem para separar depois. |
+| **Postgres em Docker** | Guarda o checkpoint do LangGraph e as sessões. Ambiente local igual ao de produção. |
+| **Langfuse Cloud** | Observabilidade no Dia 3 sem hospedar vários serviços extras. |
+| **Dataset curado para metrô e trem** | Não achamos GTFS oficial de metrô e CPTM. Preferimos uma cobertura menor e verificável a uma maior e inventada. |
+| **Tarifas em código, não na LLM** | LLMs erram regras de integração e aritmética. O cálculo é determinístico, testado e datado. |
+| **Estações antes do geocoder** | A maioria das perguntas cita estações; o geocodificador (LocationIQ) fica para endereços e pontos de interesse. |
+| **Python 3.12 fixado em container** | Reprodutibilidade, independente do Python da máquina. |
+
+Registro completo, com contexto e o que faria mudar cada decisão, em [`docs/decisoes.md`](docs/decisoes.md). Pesquisa de fontes em [`docs/fontes-de-dados.md`](docs/fontes-de-dados.md).
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Backend | Python, FastAPI, Pydantic |
+| Frontend | TypeScript, Next.js, React, Tailwind CSS, shadcn/ui |
+| IA | LangGraph, LangChain, Amazon Bedrock |
+| Observabilidade | Langfuse Cloud |
+| Grafo de rotas | NetworkX |
+| Banco | PostgreSQL (Docker) |
+| Testes | Pytest, Vitest |
+| Infra | Docker Compose, AWS, GitHub Actions |
+
+## Cronograma
+
+Início em **30/11/2026**.
+
+| Dia | Data | Objetivo | Entrega |
+|---|---|---|---|
+| 1 | seg 30/11 | Discovery e arquitetura | Fontes de dados mapeadas, arquitetura e decisões, repositório criado |
+| 2 | ter 01/12 | Backend e dados | FastAPI, schemas Pydantic, dataset curado, ferramentas de transporte, primeiro trajeto validado |
+| 3 | qua 02/12 | Engenharia de IA | Bedrock, grafo LangGraph, estados, nós, fluxos condicionais, Langfuse inicial |
+| 4 | qui 03/12 | Observabilidade e avaliação | Traces refinados, custo e latência, dataset de avaliação, testes determinísticos, LLM-as-a-Judge |
+| 5 | sex 04/12 | Frontend | Next.js, design system, chat com streaming, exibição das rotas |
+| 6 | sáb 05/12 | Testes e infraestrutura | Pytest, integração, tratamento de falhas, Docker, CI/CD, deploy na AWS |
+| 7 | dom 06/12 | Lançamento | Correções finais, documentação, métricas de avaliação, vídeo de demonstração, publicação |
+
+O cronograma pode mudar. Mudanças relevantes serão registradas em `build-in-public/`.
+
+## Como rodar
+
+Em construção. O banco já sobe com:
+
+```bash
+cp .env.example .env
+docker compose up -d db
+```
+
+As instruções completas chegam junto com o backend e o frontend.
+
+## Fora do escopo do MVP
+
+Aplicativo mobile, GPS em tempo real, navegação curva a curva, compra de passagens, previsão de lotação, cobertura garantida de toda a região metropolitana, autenticação avançada, microsserviços, Kubernetes, Terraform, Redis e OpenTelemetry. Ficam para versões posteriores.
+
+## Limitações conhecidas
+
+- A cobertura inicial é de **metrô e trem**. Ônibus entram só se houver tempo e os termos de uso dos dados forem confirmados.
+- Não há feed oficial de status operacional: o assistente não sabe se uma linha está parada e avisa isso.
+- O roteamento usa tempos médios, não o horário exato de partida.
+- Tarifas refletem a tabela oficial de 06/01/2026 e mudam todo ano.
+
+## Build in Public
+
+Os posts ficam em [`build-in-public/posts/`](build-in-public/posts/), cada um em uma subpasta com o texto e os prints.
+
+## Licença
+
+A definir.
