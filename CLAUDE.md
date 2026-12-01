@@ -104,4 +104,6 @@ Ilustrações à mão, texturas de grafite e lápis de cor, elementos de mapa de
 
 ## Agentes no Maestri
 
-Maestro (Claude): coordena, decide, revisa e integra. Farol, Trilho e Bússola (Claude Haiku): pesquisa e tarefas delimitadas. Pena (Codex): só relata mudanças em `build-in-public/`.
+Maestro (Claude): coordena, decide, revisa e integra. Farol, Trilho e Bússola (Claude Haiku): pesquisa e tarefas delimitadas. Pena (Codex): só relata mudanças em `build-in-public/`. Traço (Codex): design dos posts e lettering. Mural (Codex): estrutura do blog, em repositório separado. Bolso (Codex): versão mobile do blog.
+
+**Regra: tudo que for design usa Codex.** Design de post, lettering, identidade visual, layout, animação visual e versão mobile ficam com agentes Codex, nunca com Claude. O Maestro revisa e decide, mas não executa o design.

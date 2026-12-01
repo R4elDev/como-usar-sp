@@ -1,0 +1,5 @@
+@font-face{font-family:Kalam;font-weight:700;src:url(../fonts/Kalam-Bold.ttf)}
+@font-face{font-family:Kalam;font-weight:400;src:url(../fonts/Kalam-Regular.ttf)}
+@font-face{font-family:Caveat;font-weight:400 700;src:url(../fonts/Caveat-VF.ttf)}
+@font-face{font-family:GochiHand;src:url(../fonts/GochiHand-Regular.ttf)}
+html,body{margin:0;background:#F5EDE2}svg{display:block}

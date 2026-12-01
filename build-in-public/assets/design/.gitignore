@@ -1,0 +1,14 @@
+# HTML gerado pelos scripts build-*.mjs (fontes embutidas em base64, ~4,5 MB cada).
+# Regenere com: node assets/design/build-post01-A3.mjs e node assets/design/build-series-heroes.mjs
+post01-A2.html
+post01-A3.html
+post02-hero.html
+post03-hero.html
+specimen-*.html
+tipografia.html
+
+# Imagens de exploração (propostas e reduções de teste). As imagens finais ficam em posts/*/prints/.
+proposals/*.png
+
+# Evidência de auditoria de licença (ver .audit/.gitignore)
+.audit/

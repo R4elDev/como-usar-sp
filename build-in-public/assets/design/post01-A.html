@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<body><svg id=c width=1080 height=1350 viewBox="0 0 1080 1350"></svg>
+<script src=vendor/rough.js></script><script src=lib.js></script>
+<script>
+function fit(t,max){let s=parseFloat(t.getAttribute('font-size'));while(t.getComputedTextLength()>max&&s>38){s-=1;t.setAttribute('font-size',s)}}
+(async()=>{await fontsReady();init();seed(42);
+ let g=G('chalk');
+ text(g,'Dia 1',70,150,{font:'GochiHand',weight:400,size:96,fill:RED});
+ path(g,'M64 178 Q170 192 290 172',{stroke:RED,w:7,seed:3});
+ logo(650,56,360);
+ g=G('chalk');
+ text(g,'Validei os dados.',70,340,{font:'Caveat',size:145});
+ text(g,'Mudei o plano.',70,470,{font:'Caveat',size:145,fill:RED});
+ path(g,'M70 503 Q420 520 760 497',{stroke:RED,w:8,seed:8});
+ g=G('chalkSoft');
+ let t=text(g,'Validar o GTFS corrigiu minha primeira conclusão.',72,566,{size:42});fit(t,930);
+ // documento: premissa antiga riscada (texto exato do fontes-de-dados.md)
+ g=G('chalkSoft');
+ tape(g,470,606,110,34,-3);
+ rect(g,70,636,940,130,{stroke:INK,w:4,seed:12});
+ const l1=text(g,'sem GTFS ou dados abertos',100,693,{size:52}),l2=text(g,'oficiais encontrados',100,750,{size:52});
+ g=G('chalk');
+ line(g,88,678,100+l1.getComputedTextLength()+14,670,{stroke:RED,w:7,seed:31,passes:3});
+ line(g,88,735,100+l2.getComputedTextLength()+14,727,{stroke:RED,w:7,seed:33,passes:3});
+ SHIFT=30;// números-chave
+ g=G('chalk');
+ const cols=[[215,'1.351','ônibus',INK],[560,'7','trem',RED],[870,'9','metrô',RED]];
+ for(const [x,n,l,c] of cols){
+   text(g,n,x,915,{font:'Caveat',size:165,anchor:'middle',fill:c});
+   text(g,l,x,990,{size:46,anchor:'middle'});
+ }
+ ellipse(g,222,862,385,175,{stroke:INK,w:5,seed:5});
+ ellipse(g,560,862,165,165,{stroke:RED,w:7,seed:15});
+ ellipse(g,870,862,165,165,{stroke:RED,w:7,seed:25});
+ // ligações até a decisão
+ g=G('chalk');
+ path(g,'M215 1020 Q240 1085 540 1100',{stroke:RED,w:6,seed:41});
+ path(g,'M560 1020 Q548 1060 540 1100',{stroke:RED,w:6,seed:42});
+ path(g,'M870 1020 Q840 1085 540 1100',{stroke:RED,w:6,seed:43});
+ arrow(g,540,1100,540,1125,540,1160,{stroke:RED,w:8,seed:44,len:38});
+ text(g,'ADR-011',590,1140,{font:'GochiHand',weight:400,size:68,fill:RED});
+ g=G('chalkSoft');
+ marker(g,110,1176,860,86,{seed:7});
+ g=G('chalk');
+ rect(g,110,1176,860,86,{stroke:INK,w:6,seed:50});
+ text(g,'GTFS da SPTrans como base única',540,1238,{size:50,anchor:'middle'});
+})();
+</script>

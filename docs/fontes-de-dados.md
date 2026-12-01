@@ -91,6 +91,6 @@ A tabela completa (bilhetes 24h, mensal, semanal, madrugador) está no relatóri
 ## Pendências abertas
 
 - Escolher o trajeto de teste (trajeto-âncora) para validar o primeiro caminho de ponta a ponta. Ficou para depois.
-- Ler e registrar os **termos de uso** do GTFS e do portal da SPTrans (uso, cache, redistribuição).
+- **Termos de uso do GTFS: não localizados.** O dono procurou no portal logado da SPTrans em 30/11/2026 e não os encontrou, e a busca pública também não achou. Próximo passo: pedir autorização por escrito à SPTrans. Enquanto isso, o feed fica só para uso local (`datasets/raw/`, fora do Git), sem redistribuição, com crédito à SPTrans.
 - Conferir se as pontas de cada linha de metrô e trem no GTFS correspondem às reais.
 - Token da API Olho Vivo: a autenticação respondeu `false` com o token do portal (testado em 30/11/2026). Não bloqueia o MVP, que não depende de tempo real.

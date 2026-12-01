@@ -1,0 +1,53 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<body><svg id=c width=1080 height=1350 viewBox="0 0 1080 1350"></svg>
+<script src=vendor/rough.js></script><script src=lib.js></script>
+<script>
+function fit(t,max){let s=parseFloat(t.getAttribute('font-size'));while(t.getComputedTextLength()>max&&s>38){s-=1;t.setAttribute('font-size',s)}}
+(async()=>{await fontsReady();init();seed(77);
+ let g=G('chalk');
+ text(g,'Dia 1',70,150,{font:'GochiHand',weight:400,size:96,fill:RED});
+ path(g,'M64 178 Q170 192 290 172',{stroke:RED,w:7,seed:3});
+ logo(650,56,360);
+ g=G('chalk');
+ text(g,'Validei os dados.',70,340,{font:'Caveat',size:145});
+ text(g,'Mudei o plano.',70,470,{font:'Caveat',size:145,fill:RED});
+ path(g,'M70 503 Q420 520 760 497',{stroke:RED,w:8,seed:8});
+ g=G('chalkSoft');
+ let t=text(g,'Validar o GTFS corrigiu minha primeira conclusão.',72,566,{size:42});fit(t,930);
+
+ // MAPA: etapas = estações; trecho que mudou = linha vermelha
+ const X=200, Y1=710, Y2=880, Y3=1195;
+ // linha-tronco (busca -> validação)
+ g=G('chalk');
+ line(g,X,Y1,X,Y2,{stroke:INK,w:14,seed:61,passes:2,r:0.9});
+ // plano antigo: ramal tracejado até a base própria
+ line(g,X,Y1,790,Y1,{stroke:INK,w:9,seed:62,dash:[26,22],passes:1,r:1});
+ // trecho que mudou
+ line(g,X,Y2,X,Y3,{stroke:RED,w:16,seed:63,passes:2,r:0.9});
+ // paradas ao longo do trecho vermelho: os números-chave
+ const tags=[[955,'1.351','ônibus'],[1045,'7','trem'],[1135,'9','metrô']];
+ for(const [y,n,l] of tags){
+   line(g,X+8,y-26,X+78,y-26,{stroke:RED,w:8,seed:y,passes:2,r:0.8});
+   text(g,n,X+100,y,{font:'Caveat',size:104,fill:RED});
+   text(g,l,X+100+(n.length>2?240:72),y-4,{size:46});
+ }
+ // estações
+ ellipse(g,X,Y1,46,46,{stroke:INK,w:9,fill:PAPER,seed:71});
+ ellipse(g,X,Y2,46,46,{stroke:INK,w:9,fill:PAPER,seed:72});
+ ellipse(g,X,Y3,60,60,{stroke:RED,w:10,fill:YEL,seed:73});
+ ellipse(g,790,Y1,50,50,{stroke:INK,w:7,fill:PAPER,seed:74});
+ // X vermelho: plano antigo cai
+ line(g,765,Y1-26,815,Y1+26,{stroke:RED,w:12,seed:81,passes:2});
+ line(g,815,Y1-26,765,Y1+26,{stroke:RED,w:12,seed:82,passes:2});
+ // rótulos
+ g=G('chalkSoft');
+ text(g,'Busca',X+48,Y1+62,{size:46});
+ text(g,'Validação',X+48,Y2+16,{size:46});
+ text(g,'plano antigo',360,Y1-24,{font:'GochiHand',weight:400,size:56});
+ text(g,'base própria',790,Y1+92,{size:44,anchor:'middle'});
+ text(g,'valida',X+50,832,{font:'GochiHand',weight:400,size:56,fill:RED});
+ text(g,'ADR-011',X+62,Y3-8,{font:'GochiHand',weight:400,size:74,fill:RED});
+ marker(g,X+54,Y3+22,745,66,{seed:7});
+ t=text(g,'GTFS da SPTrans como base única',X+66,Y3+70,{size:48});fit(t,720);
+})();
+</script>

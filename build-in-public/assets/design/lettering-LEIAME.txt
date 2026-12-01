@@ -1,0 +1,40 @@
+LETTERING — Como Usar SP
+
+node assets/design/lettering-example.mjs
+node assets/design/validate-lettering.mjs
+node assets/design/build-proposals.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-proposals.ps1
+
+Uso Node ou navegador: importe createFont, lettering e toSVG de lettering.mjs.
+createFont recebe o XML de HersheySans1.svg ou HersheyScript1.svg; no navegador,
+carregue o arquivo com fetch no mesmo dominio. O exemplo Node usa readFileSync.
+lettering(texto, {font, size, x, y, seed, weight, spacing}) devolve:
+- strokes em ordem crescente, com charIndex e glyphStrokeIndex;
+- points [x, y, pressure] e segments com widthStart e widthEnd (diametro em px);
+- duas passes, cada qual com centerlineD e outlineD, alem da opacidade;
+- width (avanco do texto, nao uma caixa de limites dos contornos).
+size e o em nominal; a altura de maiusculas e cerca de 0,662 * size.
+Fontes sem determinado glifo falham com erro explicito. M/L/C absolutos sao
+aceitos; alguns glifos estendidos do Script, como o eszett, usam outros comandos
+e falham explicitamente. Os caracteres usados nestas pecas foram verificados.
+
+Para animar no blog: para cada stroke em ordem, revele passes[0].outlineD usando
+uma mascara branca com passes[0].centerlineD; anime stroke-dashoffset do seu
+comprimento ate zero. A largura da mascara deve superar a maior widthStart/
+widthEnd do stroke. Em seguida revele passes[1] e avance ao proximo stroke.
+Assim a espessura variavel permanece no contorno, e a animacao segue o caminho
+central. Nao anime o contorno preenchido por stroke-dashoffset: isso percorreria
+a borda da letra em vez do gesto de escrita. Os filtros graphite e paper estao
+em build-proposals.mjs; inclua-os no SVG consumidor para reproduzir a textura.
+O SVG minimo do exemplo omite os filtros para mostrar somente a geometria.
+
+A ordem preservada e a ordem de plotagem registrada nos SVGs, com cada M sendo
+uma levantada de lapis. Nao e uma reconstrucao comprovada da caligrafia humana.
+Seed fixa torna tremor, deslocamentos e pressao reproduziveis.
+
+Licencas: distribuir vendor/NOTICE-hershey.txt junto com os dados Hershey e suas
+derivacoes; o cabecalho de lettering.mjs preserva o aviso literal e os creditos.
+MIT de hersheytext aplica-se ao codigo daquele pacote, nao aos dados SVG.
+perfect-freehand 1.2.2: vendor/LICENSE-perfect-freehand.txt (MIT).
+Fontes OFL: assets/fonts/OFL-*.txt junto aos TTFs correspondentes.
+assets/design/.audit e apenas evidencia local e NAO deve ser versionada.

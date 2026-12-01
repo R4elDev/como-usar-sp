@@ -14,3 +14,26 @@ Os termos de uso e a licença do GTFS continuam não confirmados.
 As imagens mostram documentos e decisões; não são evidência de app funcionando nem reproduzem o feed bruto.
 
 Acabamento revisado: capa.png e print.png regenerados e abertos individualmente. Logo sem caixa de papel visível; capas sem ponto azul e com bloco ampliado e centralizado. Dimensões 1200 x 1200, texto legível, sem cortes visíveis ou conteúdo proibido. No post 02, o recorte foi atualizado diretamente do CLAUDE.md atual: Passar trabalho a outro agente.
+
+-------------------------------------------------------------------------
+HERO FINAL — COMBINACAO C / DIA 1
+hero.png: 1080x1350; hero-360.png: reducao de verificacao 360x450.
+Titulo: Antes do código, as instruções. Apoio: Skill é procedimento.
+Mostra o CLAUDE.md como contexto, ligado aos dez procedimentos de processo:
+delegar, decisão, curar dados, tarifas, GTFS, nó do grafo, avaliar, relatar,
+publicar e fechar o dia. Notas: 10 skills; como agir. Passos + verificações
+resume o papel das skills. Nomes curtos sao rotulos editoriais.
+Fontes: este post.md, CLAUDE.md e seu indice de skills, nomes correspondentes
+em .claude/skills/. As ligacoes sao referencia aos procedimentos, nao um
+fluxo de execucao. As dez skills foram mostradas por pedido do dono.
+Sistema: Hershey por traco nos titulos; Sunrise reforcada no apoio e rotulos;
+Reenie nas notas; grafite com grao, logo fundido ao papel, tag Dia 1.
+Acentos conferidos: código, instruções, é, decisão, nó, verificações.
+Teste textual literal e teste de glifos TTF passaram. PNGs abertos em 1080px e
+360px: sem corte ou sobreposicao; logo sem caixa, todos os rotulos legiveis.
+Contraste mediano do nucleo do apoio: cerca de 6,60:1 contra o papel.
+Fonte: assets/design/post02-hero.html; gerador build-series-heroes.mjs.
+Licencas: assets/design/vendor/NOTICE-hershey.txt, cabecalho lettering.mjs e
+assets/fonts/OFL-*.txt. Detalhes de QA em assets/design/proposals/LEIAME.txt.
+Capa/print anteriores preservados por hash; texto do post preservado.
+Sem capturas de terminal, dados pessoais, segredos ou feed bruto. Nada publicado.

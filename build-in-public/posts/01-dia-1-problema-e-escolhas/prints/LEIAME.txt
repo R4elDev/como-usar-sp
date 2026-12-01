@@ -14,3 +14,32 @@ Os termos de uso e a licença do GTFS continuam não confirmados.
 As imagens mostram documentos e decisões; não são evidência de app funcionando nem reproduzem o feed bruto.
 
 Acabamento revisado: capa.png e print.png regenerados e abertos individualmente. Logo sem caixa de papel visível; capas sem ponto azul e com bloco ampliado e centralizado. Dimensões 1200 x 1200, texto legível, sem cortes visíveis ou conteúdo proibido. No post 02, o recorte foi atualizado diretamente do CLAUDE.md atual: Passar trabalho a outro agente.
+
+Revisao de design A2 (proposta, 1080x1350):
+Ver assets/design/proposals/post01-A2.png e post01-A2-360.png.
+Nao substitui os arquivos antigos nesta pasta sem a escolha do dono.
+Documento anotado: premissa inicial marcada como parafrase e riscada;
+1.351 rotas de onibus, 7 de trem e 9 de metro do GTFS validado em 30/11/2026;
+convergencia para GTFS como base unica (ADR-011, rotulada decisao 011 na arte).
+Fontes: post.md, docs/decisoes.md ADR-005/011 e docs/fontes-de-dados.md, Validacao
+do GTFS. Termos de uso e licenca do GTFS continuam nao confirmados nos docs.
+Especimen, licencas de lettering, teste em 360px e reproducao documentados em
+assets/design/proposals/LEIAME.txt e assets/design/lettering-LEIAME.txt.
+
+-------------------------------------------------------------------------
+HERO FINAL — COMBINACAO C / A3
+hero.png: 1080x1350; hero-360.png: reducao de verificacao 360x450.
+Base: assets/design/proposals/post01-A3.png (A2 preservada).
+Mostra a revisao de uma premissa: frase riscada marcada como parafrase,
+GTFS validado (1.351 rotas de onibus, 7 de trem, 9 de metro; acentos na arte)
+e GTFS como base unica, com anotacao decisão 011.
+Fontes: este post.md, ADR-005/ADR-011 de docs/decisoes.md e secao Validacao do
+GTFS de docs/fontes-de-dados.md. Nao sao dados novos nem status da operacao.
+A3 corrige o til de decisão, funde o logo ao papel e reforca apoio/rotulos.
+Auditoria visual e textual de acentos concluida; testes de acentos e glifos
+passaram. PNGs abertos em 1080 e 360px: sem corte, logo sem caixa, apoio legivel.
+Contraste mediano do nucleo do apoio: cerca de 6,20:1 contra o papel.
+Geradores e avisos: assets/design/build-post01-A3.mjs, lettering.mjs,
+vendor/NOTICE-hershey.txt e proposals/LEIAME.txt. HTML: post01-A3.html.
+As imagens capa.png e print.png antigas foram mantidas integralmente.
+Nada publicado; texto do post preservado.

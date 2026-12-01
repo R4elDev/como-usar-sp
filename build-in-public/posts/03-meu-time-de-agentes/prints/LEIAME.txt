@@ -14,3 +14,26 @@ Os termos de uso e a licença do GTFS continuam não confirmados.
 As imagens mostram documentos e decisões; não são evidência de app funcionando nem reproduzem o feed bruto.
 
 Acabamento revisado: capa.png e print.png regenerados e abertos individualmente. Logo sem caixa de papel visível; capas sem ponto azul e com bloco ampliado e centralizado. Dimensões 1200 x 1200, texto legível, sem cortes visíveis ou conteúdo proibido. No post 02, o recorte foi atualizado diretamente do CLAUDE.md atual: Passar trabalho a outro agente.
+
+-------------------------------------------------------------------------
+HERO FINAL — COMBINACAO C / DIA 1
+hero.png: 1080x1350; hero-360.png: reducao de verificacao 360x450.
+Titulo: Delegar pesquisa. Conferir os fatos. Apoio: Pesquisa pede conferência.
+Maestro no centro ligado a Farol, Trilho e Bússola (pesquisa); Pena relata
+para o Maestro. Retorno vermelho conferir mostra que delegar nao encerra a
+verificacao. Nota tarifas bateram aponta para fonte independente.
+Fontes: este post.md (papeis dos agentes e comparacao de tarifas), CLAUDE.md
+(regras e agentes) e .claude/skills/delegar-no-maestri/SKILL.md (verificacao).
+Nao ha valor de tarifa, nem atribuicao da comparacao a um pesquisador
+especifico, nem afirmacao de que as demais conclusoes/termos foram confirmados.
+Sistema C: titulos por traco, apoio e rotulos reforcados, notas em vermelho,
+grao de grafite, logo fundido ao papel e tag Dia 1.
+Acentos conferidos: conferência, Bússola; demais palavras revistas uma a uma.
+Testes de copia literal e glifos TTF passaram. PNGs abertos em 1080px e 360px:
+sem cortes, textos legiveis, seta afastada de conferir, logo sem caixa.
+Contraste mediano do nucleo do apoio: cerca de 6,60:1 contra o papel.
+Fonte: assets/design/post03-hero.html; gerador build-series-heroes.mjs.
+Licencas: assets/design/vendor/NOTICE-hershey.txt, cabecalho lettering.mjs e
+assets/fonts/OFL-*.txt. QA detalhado em assets/design/proposals/LEIAME.txt.
+Capa/print anteriores mantidos e verificados por hash. Texto do post preservado.
+Sem capturas de terminal, dados pessoais, segredos ou feed bruto. Nada publicado.

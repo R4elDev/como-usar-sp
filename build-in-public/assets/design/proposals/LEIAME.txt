@@ -1,0 +1,278 @@
+POST 01 - duas direções da imagem-herói (1080x1350)
+Ideia do post: "Validei os dados. Mudei o plano."
+Fonte (código): assets/design/post01-A.html e post01-B.html (+ lib.js, base.css, render.sh).
+Render: assets/design/render.sh post01-A.html proposals/post01-A.png
+
+Elementos comuns (identidade de série): tag "Dia 1" em vermelho com sublinhado, logo
+pequeno no canto (assets/logo.png, recortado), título "Validei os dados. / Mudei o plano.",
+apoio "Validar o GTFS corrigiu minha primeira conclusão." (já usado na capa anterior).
+
+-------------------------------------------------------------------------
+DIREÇÃO A - documento anotado (post01-A.png)
+Ideia central: a premissa antiga riscada em vermelho, os números que a desmentem
+circulados, e uma seta que junta tudo na decisão nova.
+Por que comunica: lê-se de cima para baixo em 3 passos (errado -> prova -> decisão),
+como a anotação de alguém corrigindo o próprio rascunho. Os três números convergem
+para uma única caixa amarela: "informações se ligando".
+Origem das informações:
+- "sem GTFS ou dados abertos oficiais encontrados": docs/fontes-de-dados.md, seção
+  Metrô e trens (linha da CPTM), copiado exato (só quebrado em duas linhas).
+- 1.351 ônibus, 7 trem, 9 metrô: docs/fontes-de-dados.md, "Validação do GTFS (30/11/2026)"
+  e ADR-011 (docs/decisoes.md).
+- ADR-011 e "GTFS da SPTrans como base única": título da ADR-011 em docs/decisoes.md
+  (trecho exato antes do ponto e vírgula).
+
+-------------------------------------------------------------------------
+DIREÇÃO B - mapa de linha de metrô desenhado à mão (post01-B.png)
+Ideia central: as etapas viram estações (Busca -> Validação -> ADR-011). O ramal
+tracejado do plano antigo ("base própria") termina num X; o trecho que mudou é a linha
+vermelha, com os três números como paradas ao longo dela.
+Por que comunica: usa a linguagem visual do próprio produto (mapa de transporte) e
+mostra a mudança de rota como um desvio de linha. Combina com o logo.
+Origem das informações:
+- Estações Busca, Validação, ADR-011: cronologia do post 01 e ADR-011.
+- Ramal "plano antigo" / "base própria": ADR-005 (dataset curado por nós) e post 01
+  ("montar nossa própria base"). "base própria" é rótulo curto, não citação.
+- Números 1.351 / 7 / 9: "Validação do GTFS" em docs/fontes-de-dados.md.
+- "GTFS da SPTrans como base única": título da ADR-011.
+
+-------------------------------------------------------------------------
+Fontes (OFL, em assets/fonts/ com licença): Kalam Bold (corpo e números de apoio),
+Caveat (título e números grandes), Gochi Hand (tag e rótulos de ligação).
+Vendor (MIT, em assets/design/vendor/): rough.js 4.6.6, perfect-freehand 1.2.2 (baixada
+e licenciada, ainda sem uso nestas duas peças).
+
+Checagem: reduzido a 360 px, título, tag e decisão seguem legíveis. O texto de apoio
+fica pequeno mas lê-se. Na A a premissa riscada fica menos nítida por ser riscada (de
+propósito). Na B os rótulos de estação ficam mais miúdos que na A.
+Nenhuma captura do Maestri usada (assets/maestri/ vazia); nada de terminal, caminho,
+e-mail ou dado bruto do feed.
+
+-------------------------------------------------------------------------
+AUDITORIA DE PROCEDENCIA — TRACO — 30/11/2026
+STATUS: PARADO antes de gerar tipografia.png, post01-A2.png e lettering.mjs,
+conforme a instrucao de parar se houver duvida de origem/licenca.
+
+Origem confirmada por comparacao SHA-256 com o tarball oficial do registro npm:
+Pacote: hersheytext, versao 2.0.0.
+Repositorio: https://github.com/techninja/hersheytextjs
+Metadados: https://registry.npmjs.org/hersheytext/2.0.0
+Tarball: https://registry.npmjs.org/hersheytext/-/hersheytext-2.0.0.tgz
+Evidencia local: assets/design/vendor/hersheytext-2.0.0.tgz e
+assets/design/vendor/audit-hersheytext-2.0.0/package/.
+Os tres SVGs locais sao identicos byte a byte aos do pacote:
+HersheySans1.svg   A7B9CB8F6465A66D7B1B2F774579749EDF1F960B0ED929F0908BD97211F479FA
+HersheyScript1.svg BC0CBDCA869D455D000E9961CCA0191843CC1C2D7E134A732BE2B5081B32EB3B
+EMSReadability.svg EEBECE4F2A47B9D3A8F40CAB2B0F689CA60902997ABD5C81064EF0D2A3A05522
+
+LICENSE-hersheytext.txt: MIT, copyright 2014 James T; licenca do codigo do
+pacote. Nao basta para descrever todos os dados SVG.
+HersheySans1 e HersheyScript1: metadados internos creditam Dr. A. V. Hershey,
+James Hurt, Marty McGuire e conversao de Windell H. Oskay (2019).
+Permitem uso comercial e outros usos, exigem distribuir os reconhecimentos e
+proibem conversao para o formato NTIS descrito nos proprios metadados.
+Nao os registrar simplesmente como MIT nem como dominio publico irrestrito.
+EMSReadability: metadados declaram SIL Open Font License; Sheldon B. Michaels,
+conversao Windell H. Oskay; derivado de Source Sans Pro-Light, Paul D. Hunt,
+Adobe. O texto completo OFL correspondente nao acompanha o SVG no material
+anterior nem no recorte auditado do pacote. Pendencia antes de reutiliza-lo.
+
+Direcao prevista, ainda sem recomendacao visual validada: Hershey por tracos
+para titulos/numeros + fonte OFL de lapis legivel no corpo. A escolha depende
+do especimen e da verificacao em 360 px, ainda nao executados.
+Nenhum texto de post alterado; posts 02/03 intocados; nenhum git/publicacao.
+Download falhou no sandbox e funcionou apos aprovacao de execucao elevada.
+
+-------------------------------------------------------------------------
+ENTREGA V2 — TRACO — 30/11/2026
+STATUS: CONCLUIDO. A pendencia da auditoria acima foi resolvida pela decisao do
+Maestro: EMSReadability removido do vendor e do escopo; nao e usado no motor,
+no especimen nem no post. As propostas A/B anteriores ficam como historico.
+
+LICENCAS E EVIDENCIA
+- HersheySans1.svg e HersheyScript1.svg: mantidos, identicos aos arquivos do
+  pacote npm hersheytext 2.0.0. Codigo desse pacote: LICENSE-hersheytext.txt (MIT).
+- Dados SVG: aviso proprio preservado LITERALMENTE em vendor/NOTICE-hershey.txt
+  e no cabecalho de lettering.mjs, incluindo todos os reconhecimentos exigidos.
+  Nao sao classificados como MIT nem como dominio publico.
+- Restricao literal (quebras de linha e recuo completos estao no NOTICE):
+  "The font data in this distribution may be converted into
+            any other format *EXCEPT* the format distributed by
+            the U.S. NTIS where each point is described
+            in eight bytes as "xxx yyy:", where xxx and yyy are
+            the coordinate values as ASCII numbers."
+- Leitura textual: a excecao proibe somente aquele formato especifico NTIS;
+  permite conversao para outros formatos, incluindo SVG, e nao proibe renderizar
+  imagens. O motor nao gera o formato NTIS.
+- Tarball e audit-hersheytext-2.0.0 movidos para assets/design/.audit/.
+  .audit e EVIDENCIA LOCAL e NAO deve ser versionada; contem .gitignore com *.
+  O arquivo EMS arquivado dentro do pacote auditado e apenas evidencia da origem.
+- Quatro fontes de comparacao e respectivas OFL baixadas diretamente de:
+  https://raw.githubusercontent.com/google/fonts/main/ofl/reeniebeanie/ReenieBeanie.ttf
+  https://raw.githubusercontent.com/google/fonts/main/ofl/overtherainbow/OvertheRainbow.ttf
+  https://raw.githubusercontent.com/google/fonts/main/ofl/waitingforthesunrise/WaitingfortheSunrise.ttf
+  https://raw.githubusercontent.com/google/fonts/main/ofl/shadowsintolight/ShadowsIntoLight.ttf
+  Cada OFL veio de OFL.txt no mesmo diretorio e esta em assets/fonts/OFL-<familia>.txt.
+  Outros TTFs antigos continuam apenas como material anterior; nao foram usados.
+
+PARTE 1 — ESPECIMEN
+- proposals/tipografia.png: 3240x1300, seis paineis lado a lado em grade 3x2.
+- proposals/specimen-0 a specimen-5.png: paineis individuais de 1080x650.
+- Cada painel tem sua reducao -360.png (360x217). O teste e por PAINEL; a
+  reducao da prancha inteira nao serve para avaliar leitura de cada fonte.
+- Mesmo titulo nas duas linhas, mesmo corpo e mesmo numero em todos os paineis.
+  A mostra Hershey + perfect-freehand com Reenie no corpo; B1 a B4 mostram cada
+  fonte OFL; C combina Hershey, Sunrise e Reenie. Fontes digitais sao comparadas
+  no mesmo tamanho nominal, sem fingir equivalencia de altura de maiusculas.
+- A / Hershey: titulo e 1.351 muito claros em 360 px; corpo Reenie pequeno,
+  aceitavel para anotacao curta, menos confortavel em uma frase inteira.
+- B1 / Reenie: irregularidade convincente, mas altura aparente menor; corpo e
+  numeros perdem hierarquia. Escolhida para notas curtas, nao para titulo principal.
+- B2 / Over the Rainbow: titulo legivel; hastes altas e ritmo apertado deixam
+  o corpo mais denso. Descartada como corpo. Sem corte nem sobreposicao final.
+- B3 / Waiting for the Sunrise: corpo com letras abertas e boa separacao;
+  titulo leve demais para liderar sozinho. Escolhida para apoio e rotulos.
+- B4 / Shadows Into Light: leitura boa; desenho repetitivo e estreito ainda
+  lembra fonte digital. Nao escolhida para liderar a identidade.
+- C / recomendacao: Hershey Sans para titulos e numeros, Sunrise para apoio e
+  rotulos, Reenie para anotacoes. Hershey Script na tag Dia 1 do post.
+  Preserva hierarquia e fornece geometria animavel ao blog.
+
+PARTE 2 — POST 01 A2
+- proposals/post01-A2.png: 1080x1350; post01-A2-360.png: 360x450.
+- Ideia unica: "Validei os dados. Mudei o plano."
+- Elemento central: documento corrigido; premissa riscada, evidencia numerica
+  e setas convergindo para a decisao. Mantem a direcao A aprovada.
+- Fontes de informacao: post 01, ADR-005 e ADR-011 em docs/decisoes.md;
+  validacao de 30/11/2026 em docs/fontes-de-dados.md.
+- "Sem dado de metro e trem" (com acentos na arte) esta explicitamente marcado
+  como parafrase da premissa inicial, nao como citacao literal do documento.
+- 1.351 onibus / 7 trem / 9 metro sao ROTAS por tipo do feed validado; nao uma
+  promessa de cobertura operacional, quantidade de veiculos nem dados novos.
+- Tag Dia 1, logo pequeno, sublinhado vermelho; apoio 43px, premissa 57px,
+  indicacao de parafrase 40px, rotulos 52px, notas 49-55px. Titulo em nominal
+  138px e numeros em 174px, ajustados pela largura disponivel.
+- Espaco vazio: estimativa conservadora de cerca de 40% fora dos envelopes
+  retangulares dos grupos (mesmo contando o branco interno desses grupos como
+  ocupado); acima dos 35% pedidos. Nao e uma medicao de pixels de tinta.
+- Grafite #202024 e vermelho #CC0000 com ruido feTurbulence, multiplicacao,
+  relevo na opacidade, halo suave e duas passadas; opacidade primaria .86.
+- Contraste amostrado no nucleo dos tracos do titulo contra papel #F5EDE2:
+  mediana aproximada 7,94:1 no grafite e 5,47:1 no vermelho. Falhas de grafite
+  e bordas suavizadas sao naturalmente mais claras; nao e um minimo por pixel.
+- PNGs finais abertos: tamanho integral e 360px; sem corte ou sobreposicao.
+  Titulo, premissa, numeros, rotulos, notas e decisao legiveis. Apoio e nota de
+  parafrase sao a leitura secundaria menor; nao carregam a ideia principal.
+- Nenhum terminal, caminho pessoal, email pessoal, segredo, portal autenticado
+  ou dado do feed bruto foi usado na arte. Creditos historicos da licenca ficam
+  apenas nos avisos exigidos. Nenhuma captura do Maestri usada.
+
+PARTE 3 — MOTOR
+- lettering.mjs: createFont, lettering, toSVG; tracos em ordem, pressao e
+  espessuras por segmento, duas passadas; deterministico com seed.
+- lettering-example.mjs gera proposals/lettering-example.svg e .json.
+- lettering-LEIAME.txt explica a API e como revelar os contornos com mascaras
+  seguindo as linhas centrais, sem animar erroneamente as bordas das letras.
+- Ordem e a do arquivo Hershey, nao uma promessa de ductus humano comprovado.
+- Limitacao declarada: M/L/C absolutos; glifos ausentes ou com outros comandos
+  geram erro explicito. Alguns glifos estendidos de Script nao sao suportados;
+  todos os caracteres utilizados na entrega funcionam.
+- Validacao executada: node assets/design/validate-lettering.mjs — passou.
+  Confere determinismo, levantadas de lapis, indices, pressao nas pontas,
+  espessuras positivas, caracteres acentuados, curvas cubicas e erro de glifo.
+
+FONTES REPRODUZIVEIS
+assets/design/build-proposals.mjs gera tipografia.html, specimen-0..5.html e
+post01-A2.html com fontes embutidas; render-proposals.ps1 gera os PNGs e faz
+as reducoes bicubicas. Chrome precisou de execucao elevada e perfil isolado;
+o perfil temporario foi removido depois. Sem requisicoes de rede nos HTMLs.
+Nenhum git executado; nada publicado; textos dos posts e posts 02/03 intocados.
+Problemas pendentes: nenhum bloqueio na entrega; limitacao de glifos acima.
+
+-------------------------------------------------------------------------
+FINALIZACAO DA SERIE — A3 + POSTS 02/03 — 30/11/2026
+O dono aprovou a combinacao C e autorizou a aplicacao aos posts 02 e 03.
+Esta entrega substitui o status anterior de aguardar aplicacao aos outros posts.
+Nenhuma publicacao ou operacao git foi realizada.
+
+ARQUIVOS FINAIS (cada hero.png tem 1080x1350; cada hero-360.png tem 360x450)
+posts/01-dia-1-problema-e-escolhas/prints/hero.png e hero-360.png
+posts/02-antes-de-codar-escopo-em-skills/prints/hero.png e hero-360.png
+posts/03-meu-time-de-agentes/prints/hero.png e hero-360.png
+
+A3 / CORRECOES
+proposals/post01-A3.png e post01-A3-360.png sao a base final do post 01.
+A2 (HTML, PNG original e reducao) preservada byte a byte, verificado por SHA-256.
+- Corrigido decisao -> decisão. O til e glifo real da Reenie Beanie.
+- Apoio de 43 para 52px, grafite de .86 para .90 de opacidade e reforco de
+  traco de 1,05px antes do filtro de grao. GTFS validado tambem reforcado;
+  rotulos onibus/trem/metro (acentuados na arte) de 52 para 54px e reforcados.
+- Logo com papel normalizado para branco, mix-blend-mode:multiply e mascara
+  suave no perimetro. Sem caixa retangular visivel em tamanho integral ou 360px.
+- Mesma composicao, cores, anotacoes, numeros e hierarquia da A2.
+
+POST 02 / DIAGRAMA DE PROCEDIMENTOS
+Titulo: Antes do código, / as instruções.
+Apoio: Skill é procedimento.
+CLAUDE.md (contexto) no centro, ligado a dez rotulos: delegar, decisão,
+curar dados, tarifas, GTFS, nó do grafo, avaliar, relatar, publicar, fechar o dia.
+Notas: 10 skills; como agir. Fecho visual: passos + verificações.
+As ligacoes significam que o contexto aponta para os procedimentos; nao sao
+um fluxo de execucao nem um print de software. Dez skills foram mostradas por
+pedido expresso do dono, em duas colunas abertas, com nomes curtos.
+Conteudo: post 02, CLAUDE.md (indice das dez skills de processo; design-de-posts
+nao e contado como uma das dez), e os respectivos nomes em .claude/skills/.
+Os nomes curtos sao rotulos, nao citacoes literais dos titulos dos arquivos.
+
+POST 03 / DELEGAR E CONFERIR
+Titulo: Delegar pesquisa. / Conferir os fatos.
+Apoio: Pesquisa pede conferência.
+Maestro no centro; setas para Farol, Trilho e Bússola (pesquisa); Pena relata
+para o Maestro. Seta vermelha de retorno com conferir. Nota tarifas bateram
+aponta para fonte independente. A seta foi afastada do texto conferir na revisao.
+Conteudo: post 03, CLAUDE.md (agentes e regras de verificacao), procedimento
+.claude/skills/delegar-no-maestri/SKILL.md. A conferência de tarifas esta relatada
+no post; nao foram incluidos precos nem atribuido esse achado a um agente
+especifico. Nao se sugere confirmacao de outras conclusoes ou da licenca GTFS.
+
+AUDITORIA DE ACENTOS — CONCLUIDA
+Todos os textos visiveis foram lidos palavra por palavra e comparados com a
+copia revisada e o conteudo dos posts. Titulos e resumos sao editoriais da arte;
+post.md de nenhum post foi alterado. Formas acentuadas conferidas nas artes:
+Post 01: conclusão, metrô, paráfrase, ônibus, decisão, única.
+Post 02: código, instruções, é, decisão, nó, verificações.
+Post 03: conferência, Bússola.
+Tag, nomes proprios restantes, numeros e demais rotulos nao exigem outros acentos.
+O teste validate-lettering.mjs agora rejeita palavras-chave sem seus acentos
+(incluindo casos negativos para decisão, não, até, ônibus, metrô, única,
+paráfrase e outras), confere literalmente a lista de textos gerados nos tres
+HTMLs e le o cmap dos TTFs para garantir glifos reais para ã ç õ é ô á ú.
+A distincao contextual entre a conjuncao e e o verbo é e conferida na frase
+inteira, sem classificar toda conjuncao e como erro ortografico.
+Nenhuma substituicao de fonte nem acento composto foi necessaria.
+
+QA FINAL
+- Os tres herois abertos em 360px; tambem conferidos em 1080px. Sem cortes,
+  sobreposicoes, til ausente ou borda retangular de logo.
+- Apoio, rotulos e notas legiveis; hierarquia e grao de grafite preservados.
+- Contraste mediano amostrado no nucleo escuro dos tracos do apoio, contra
+  papel #F5EDE2: post01-A3 6,20:1; post02 6,60:1; post03 6,60:1.
+  Bordas suavizadas e falhas claras do grafite nao representam minimo por pixel.
+- Composicoes abertas, com mais de 35% de area de respiro estimada; sem fundos
+  de cartao ou diagramas de interface. Tag Dia 1 e logo no mesmo lugar.
+- PNGs finais sao copias exatas das propostas verificadas; dimensoes e hashes
+  checados por finalize-heroes.mjs. Todas as capa.png e print.png anteriores
+  foram preservadas (hash antes/depois). Posts 02/03 sem alteracao de texto.
+- Sem terminal, dados pessoais, segredos, portal autenticado ou feed bruto.
+
+REPRODUZIR SOMENTE A ENTREGA ATUAL (nao rodar render sem -Only para esta revisao)
+node assets/design/build-post01-A3.mjs
+node assets/design/build-series-heroes.mjs
+node assets/design/validate-lettering.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-proposals.ps1 -Only post01-A3
+powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-proposals.ps1 -Only series
+node assets/design/finalize-heroes.mjs
+Fontes HTML: post01-A3.html, post02-hero.html e post03-hero.html, em assets/design/.
+Licencas e creditos Hershey continuam em NOTICE e no motor, sem mudancas.
+Problemas: nenhum bloqueio; permanece a limitacao de glifos estendidos M/L/C do
+motor, sem impacto nos textos usados. Nenhum novo download foi necessario.

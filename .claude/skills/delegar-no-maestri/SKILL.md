@@ -23,6 +23,11 @@ Regra do projeto: **todo agente aparece no Maestri.** Não use a ferramenta Agen
 |---|---|---|
 | Farol, Trilho, Bússola | Claude Haiku | Pesquisa e tarefas delimitadas |
 | Pena | Codex | Só relata em `build-in-public/` (cwd em `build-in-public`) |
+| Traço | Codex | Design dos posts e lettering (cwd em `build-in-public`) |
+| Mural | Codex | Estrutura do blog, repositório separado `como-usar-sp-blog` |
+| Bolso | Codex | Versão mobile do blog (cwd no repositório do blog) |
+
+**Regra do dono: design sempre com Codex.** Qualquer tarefa de design (imagem de post, lettering, visual, layout, animação visual, mobile) vai para um agente Codex. Não use Claude para design.
 
 ## Verificação
 

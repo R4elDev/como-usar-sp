@@ -1,0 +1,5 @@
+# Fontes grandes (~3 MB cada) usadas só no quadro comparativo de tipografia.
+# Baixe de https://github.com/google/fonts (licença OFL, aviso OFL-*.txt nesta pasta)
+# se precisar regenerar assets/design/proposals/tipografia.png.
+Gaegu-Regular.ttf
+NanumPenScript-Regular.ttf

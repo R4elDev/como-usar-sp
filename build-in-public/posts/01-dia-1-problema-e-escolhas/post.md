@@ -10,7 +10,7 @@ No mesmo dia, o GTFS da SPTrans foi baixado e validado. Ele traz 1.351 rotas de 
 
 Revisei a decisão na ADR-011: o GTFS passa a ser a base dos três modais. A curadoria própria vira uma camada de correção para nomes alternativos, baldeações a pé e lacunas verificadas.
 
-[CONFIRMAR] Termos de uso e licença do GTFS ainda não foram confirmados. Isso é um risco: se proibirem o uso, o plano B é curar metrô e trem e declarar a lacuna dos ônibus.
+Procurei os termos de uso do GTFS e não os encontrei. Ausência de termos publicados não é permissão. Vou pedir autorização por escrito à SPTrans. Até lá, uso o feed só localmente, sem redistribuir. Se proibirem, o plano B é curar metrô e trem e declarar a lacuna dos ônibus.
 
 Mantive o monorepo: frontend e backend juntos para acompanhar as mudanças no contrato da API. E o monólito modular: um serviço com responsabilidades separadas. Com um desenvolvedor e 7 dias, microsserviços acrescentariam complexidade de rede, autenticação e rastreamento.
 
