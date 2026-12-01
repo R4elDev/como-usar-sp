@@ -101,6 +101,8 @@ Ilustrações à mão, texturas de grafite e lápis de cor, elementos de mapa de
 | `relatar-no-linkedin` | Acontecer mudança significativa que vira post |
 | `validar-antes-de-publicar` | Antes de qualquer push ou publicação |
 | `fechar-o-dia` | Terminar um dia do cronograma |
+| `design-de-posts` | Criar, refazer ou revisar a imagem de um post (lettering a lápis, diagramas) |
+| `publicar-blog` | O dono pedir para subir ou atualizar o blog no Netlify |
 
 ## Agentes no Maestri
 

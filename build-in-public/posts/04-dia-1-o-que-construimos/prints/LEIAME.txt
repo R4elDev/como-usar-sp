@@ -1,0 +1,83 @@
+POST 04 — FECHAMENTO DO DIA 1
+
+hero.png: imagem única 1080x1350.
+hero-360.png: redução bicúbica de conferência, 360x450.
+Título: A fundação antes do código. (5 palavras)
+Apoio: Do dado validado ao blog no ar. (8 palavras)
+
+IDEIA E COMPOSIÇÃO
+Uma linha de metrô metafórica, desenhada a lápis vermelho, liga seis estações
+de cima para baixo: DADOS, DECISÕES, HARNESS, AGENTES, DESIGN, BLOG NO AR.
+Cada parada traz o número ou palavra-chave aprovado pelo dono. A continuação
+com seta Dia 2 mostra a próxima etapa. Não é um mapa real de transporte,
+uma ordem de execução técnica nem uma afirmação de que o app foi entregue.
+Notas de margem: premissa corrigida e em equipe, com setas funcionais.
+Os números são lettering por traço, com pressão variável e duas passadas.
+Combinação C: Hershey Sans nos títulos/números/lápis; Waiting for the Sunrise
+no apoio, rótulos e endereço; Reenie Beanie nas anotações e continuação.
+Tag Dia 1 e logo fundido ao papel na posição da série. Grafo com seis nós,
+papel creme, grafite #202024, vermelho #CC0000, grão e halo suave.
+Composição aberta, acima de 35% de vazio por estimativa visual conservadora
+dos envelopes dos grupos; os intervalos e a margem esquerda ficam livres.
+
+FONTES DE CADA INFORMAÇÃO
+- DADOS — 1.351 rotas de ônibus, 7 de trem e 9 de metrô: docs/fontes-de-dados.md,
+  seção Validação do GTFS (30/11/2026), linha Rotas por tipo; ADR-011 em
+  docs/decisoes.md; também README.md e CLAUDE.md na raiz do repositório.
+  São rotas do GTFS da SPTrans validado, não contagem de veículos nem uma
+  confirmação de operação real. Nenhum dado do feed bruto foi incluído.
+- Premissa corrigida: contexto da ADR-011, que substitui parcialmente ADR-005.
+- DECISÕES — 11 registradas: títulos ADR-001 a ADR-011 em docs/decisoes.md.
+  A contagem inclui o registro histórico parcialmente substituído; não diz
+  que são onze decisões vigentes independentes.
+- HARNESS — 12 skills: tabela Skills (procedimentos) do CLAUDE.md atual,
+  incluindo design-de-posts e publicar-blog. O gerador confere essa contagem.
+- AGENTES — 8: seção Agentes no Maestri do CLAUDE.md: Maestro, Farol, Trilho,
+  Bússola, Pena, Traço, Mural e Bolso. Todos os nomes são conferidos no gerador.
+- DESIGN — lápis: identidade visual do CLAUDE.md, skill design-de-posts e
+  combinação C aprovada pelo dono nesta conversa. É o acabamento da série.
+- BLOG NO AR — como-usar-sp-blog.netlify.app: fato e endereço fornecidos e
+  aprovados pelo dono no briefing; também constam do rascunho post 04 criado
+  pela Pena durante esta tarefa. O endereço ainda não consta no README.md
+  lido nesta entrega. Não houve novo acesso ao portal ou publicação.
+- Dia 2: continuação editorial solicitada pelo dono; corresponde à próxima
+  etapa do cronograma no README.md e CLAUDE.md, sem prometer entrega pronta.
+Os fatos da arte se limitam ao conjunto aprovado no briefing.
+
+AUDITORIA DE ACENTOS E QA
+- Texto novo comparado palavra por palavra com a cópia aprovada do gerador.
+  Formas conferidas: fundação, código, DECISÕES, ônibus, metrô, lápis.
+- validate-lettering.mjs ampliado para a lista completa do post 04, incluindo
+  títulos por caminho e textos SVG. Casos negativos detectam acentos omitidos.
+  O teste distingue palavras válidas dependentes de contexto: e/é e no/nó
+  são conferidas na frase exata, sem rejeitar a contração no de blog no ar.
+- Glifos acentuados reais das fontes TTF conferidos: ã, ç, õ, é, ô, á, ú.
+  O motor rejeitaria um glifo ausente em vez de apagá-lo silenciosamente.
+- Testes de lettering e de acentos passaram.
+- PNGs finais abertos em 1080 e 360px: sem corte, sobreposição ou logo em caixa;
+  título, números, rótulos e endereço legíveis. Endereço ampliado para 52px
+  na versão final. Apoio 52px; rótulos das estações 54px; anotações 51px.
+- Contraste mediano amostrado no núcleo escuro dos traços contra #F5EDE2:
+  apoio 6,13:1; endereço 6,78:1. As falhas claras do grafite e bordas suavizadas
+  não representam um mínimo de contraste por pixel.
+- Dimensões PNG verificadas. Os seis heróis/reduções anteriores (posts 01–03)
+  preservados byte a byte, por comparação SHA-256.
+- Sem terminal, caminhos pessoais, e-mails, tokens, portal autenticado,
+  dados do feed bruto ou nome de ferramenta de publicação na imagem.
+- Nenhum post.md alterado por Traço; nenhum git executado; nada publicado.
+
+FONTES DE RENDER E REPRODUÇÃO
+assets/design/build-post04-hero.mjs gera assets/design/post04-hero.html.
+O HTML usa os recursos aprovados da A3 e fontes embutidas, sem rede no render.
+Pré-requisito: post01-A3.html gerado pelos scripts da série, já presente no
+workspace. A regra post04-hero.html foi adicionada a assets/design/.gitignore.
+
+node assets/design/build-post04-hero.mjs
+node assets/design/validate-lettering.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-proposals.ps1 -Only post04
+
+O modo -Only post04 grava somente os dois PNGs deste post, sem mudar os modos
+anteriores. Licenças: assets/design/vendor/NOTICE-hershey.txt e cabeçalho de
+lettering.mjs para os dados Hershey; LICENSE-perfect-freehand.txt (MIT) para
+a biblioteca; assets/fonts/OFL-*.txt para as fontes digitais usadas.
+Problemas pendentes: nenhum bloqueio para esta entrega.

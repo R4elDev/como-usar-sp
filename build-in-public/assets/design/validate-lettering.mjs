@@ -28,9 +28,9 @@ assert.equal(curved.strokes.length,2);
 assert(curved.strokes[0].points.length>24);
 // Guard actual Portuguese captions against stripped or substituted accents.
 // Also exercise words not currently present in the poster, for future captions.
-// Do not fold "é" into "e": both are valid Portuguese words. Exact caption
-// comparisons below catch that contextual error in "Skill é procedimento.".
-const required=['decisão','não','até','ônibus','metrô','única','paráfrase','conclusão','código','instruções','informação','nó','Bússola','conferência','verificações'];
+// "é"/"e" and "nó"/"no" are valid word pairs. Exact caption comparisons
+// below enforce their contextual spelling without rejecting a valid contraction.
+const required=['decisão','decisões','fundação','lápis','não','até','ônibus','metrô','única','paráfrase','conclusão','código','instruções','informação','Bússola','conferência','verificações'];
 const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 function assertPortugueseAccents(text){
  const lookup=new Map(required.map(word=>[fold(word),word]));
@@ -43,6 +43,7 @@ for(const word of required){assertPortugueseAccents(word);assert.throws(()=>asse
 const seriesCaptions={
  'post02-hero.html':['Antes do código,','as instruções.','CLAUDE.md','passos + verificações','Skill é procedimento.','10 skills','delegar','nó do grafo','decisão','avaliar','curar dados','relatar','tarifas','publicar','GTFS','fechar o dia','contexto','como agir'],
  'post03-hero.html':['Delegar pesquisa.','Conferir os fatos.','Maestro','fonte independente','Pesquisa pede conferência.','Farol','pesquisa','Trilho','pesquisa','Bússola','pesquisa','Pena','relata','conferir','tarifas bateram'],
+ 'post04-hero.html':['A fundação','antes do código.','1.351','7','9','11','12','8','lápis','Do dado validado ao blog no ar.','DADOS','DECISÕES','HARNESS','AGENTES','DESIGN','BLOG NO AR','ônibus','trem','metrô','registradas','skills','como-usar-sp-blog.netlify.app','premissa','corrigida','em','equipe','Dia 2'],
 };
 for(const [filename,expected]of Object.entries(seriesCaptions)){
  const url=new URL(filename,import.meta.url);
