@@ -15,7 +15,7 @@ posts/
 ```
 
 - `post.md`: texto em português, com tom próximo e honesto, sem jargão exagerado e com até aproximadamente 1.500 caracteres.
-- `prints/LEIAME.txt`: lista dos prints sugeridos. O usuário ou outro agente adiciona as imagens depois.
+- `prints/LEIAME.txt`: descrição das imagens e fontes dos recortes. Nos posts do Dia 1, `capa.png` e `print.png` são cards de 1200 × 1200 pixels, renderizados de HTML/CSS local e revisados visualmente.
 - Use o próximo número disponível (`01`, `02`, ...). Um post deve ter um tema central e contexto suficiente para quem não acompanha o projeto.
 
 ## O que merece um relato
@@ -28,12 +28,16 @@ posts/
 
 ## Fontes e cuidados
 
-Os únicos arquivos usados como fontes factuais são, com caminhos relativos a esta pasta:
+Os arquivos autorizados como fontes factuais são, com caminhos relativos a esta pasta:
 
 - `../README.md`
 - `../docs/decisoes.md`
 - `../docs/fontes-de-dados.md`
 - `../docs/arquitetura.md`
+- `../CLAUDE.md` e `../AGENTS.md` (escopo e instruções dos agentes).
+- `../.claude/skills/*/SKILL.md` (nomes e descrições); para o relato do time, também o procedimento `delegar-no-maestri`.
+
+Os HTMLs das seis imagens do Dia 1 ficam em `assets/cards/`, com template, CSS e gerador compartilhados. Os recortes são extraídos das fontes sem reescrita e têm apenas a sintaxe Markdown renderizada. Gerar os HTMLs não publica nada.
 
 Não inventar números, métricas, resultados ou conclusões. Marcar com `[CONFIRMAR]` qualquer afirmação incerta. Distinguir decisão, plano, implementação e resultado observado. Se a pesquisa não encontrou uma fonte, relatar isso sem afirmar que ela não existe.
 

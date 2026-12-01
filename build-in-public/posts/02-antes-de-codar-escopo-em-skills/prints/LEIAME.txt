@@ -1,0 +1,16 @@
+Imagens do post 02 — 1200 x 1200 pixels.
+
+capa.png: Antes do código,  as instruções. Escopo, procedimentos e verificações para orientar os agentes.
+Capa editorial com o logo fornecido em assets/logo.png, papel creme e traços pretos e vermelhos. Logo ampliado e bloco centralizado verticalmente; ponto azul decorativo removido.
+Logo integrado ao papel nos dois cards por multiply, ajuste CSS de brilho/contraste e bordas suavizadas por máscara. O PNG original do logo foi preservado.
+
+print.png: recorte real renderizado em moldura, com a legenda: O contexto orienta. Os passos conduzem.
+Fonte (relativa a build-in-public): ../CLAUDE.md — tabela completa Skills (procedimentos).
+O conteúdo do recorte é extraído diretamente da fonte pelo gerador, sem resumo ou reescrita. A sintaxe Markdown é renderizada como tabela, negrito e código.
+
+HTMLs: assets/cards/02-capa.html e assets/cards/02-print.html.
+Template: assets/cards/template.html; estilo: assets/cards/cards.css; gerador: assets/cards/build_cards.py.
+Os termos de uso e a licença do GTFS continuam não confirmados.
+As imagens mostram documentos e decisões; não são evidência de app funcionando nem reproduzem o feed bruto.
+
+Acabamento revisado: capa.png e print.png regenerados e abertos individualmente. Logo sem caixa de papel visível; capas sem ponto azul e com bloco ampliado e centralizado. Dimensões 1200 x 1200, texto legível, sem cortes visíveis ou conteúdo proibido. No post 02, o recorte foi atualizado diretamente do CLAUDE.md atual: Passar trabalho a outro agente.

@@ -91,7 +91,7 @@ Ilustrações à mão, texturas de grafite e lápis de cor, elementos de mapa de
 
 | Skill | Use quando |
 |---|---|
-| `delegar-no-maestri` | For passar trabalho a outro agente |
+| `delegar-no-maestri` | Passar trabalho a outro agente |
 | `registrar-decisao` | Tomar ou mudar uma decisão técnica |
 | `curar-dataset-transporte` | Adicionar ou corrigir a camada curada (nomes alternativos, baldeações, lacunas) |
 | `atualizar-tarifas` | Mudar a tabela de tarifas ou regras de integração |

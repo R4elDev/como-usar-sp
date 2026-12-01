@@ -1,11 +1,16 @@
-Prints sugeridos para o post 01 (ainda não capturados):
+Imagens do post 01 — 1200 x 1200 pixels.
 
-1. Recorte de docs/fontes-de-dados.md, seção "Validação do GTFS (30/11/2026)", mostrando o download e a validação local, as rotas por tipo (1.351 ônibus, 7 trem e 9 metrô) e a integridade. A validação do arquivo não comprova que toda a rede corresponde à operação real.
-2. Recorte de docs/decisoes.md com a ADR-011: mudança para o GTFS como base única, curadoria como camada de correção, termos e licença não confirmados e plano B. Não usar a ADR-005 como retrato da decisão atual.
-3. Recorte de docs/decisoes.md com ADR-001 e ADR-002: motivos do monorepo e do monólito modular, que continuam válidos.
-4. Recorte do cronograma de 7 dias no README.md da raiz do projeto, incluindo o aviso de que pode mudar.
+capa.png: Validei os dados.  Mudei o plano. Validar o GTFS corrigiu minha primeira conclusão.
+Capa editorial com o logo fornecido em assets/logo.png, papel creme e traços pretos e vermelhos. Logo ampliado e bloco centralizado verticalmente; ponto azul decorativo removido.
+Logo integrado ao papel nos dois cards por multiply, ajuste CSS de brilho/contraste e bordas suavizadas por máscara. O PNG original do logo foi preservado.
 
-Os caminhos acima são relativos à raiz do projeto. O usuário ou outro agente deve colocar as imagens nesta pasta.
-Usar somente recortes dos documentos, sem terminais, barras de endereço, caminhos pessoais, chaves, tokens, credenciais ou dados sensíveis.
-Não usar prints de uma funcionalidade futura como evidência de entrega atual.
-Não capturar o portal autenticado nem expor ou redistribuir o feed bruto. Usar os resultados documentados da validação e manter visível a pendência dos termos de uso e da licença.
+print.png: recorte real renderizado em moldura, com a legenda: O arquivo mudou a decisão.
+Fonte (relativa a build-in-public): ../docs/fontes-de-dados.md — tabela completa da seção Validação do GTFS (30/11/2026).
+O conteúdo do recorte é extraído diretamente da fonte pelo gerador, sem resumo ou reescrita. A sintaxe Markdown é renderizada como tabela, negrito e código.
+
+HTMLs: assets/cards/01-capa.html e assets/cards/01-print.html.
+Template: assets/cards/template.html; estilo: assets/cards/cards.css; gerador: assets/cards/build_cards.py.
+Os termos de uso e a licença do GTFS continuam não confirmados.
+As imagens mostram documentos e decisões; não são evidência de app funcionando nem reproduzem o feed bruto.
+
+Acabamento revisado: capa.png e print.png regenerados e abertos individualmente. Logo sem caixa de papel visível; capas sem ponto azul e com bloco ampliado e centralizado. Dimensões 1200 x 1200, texto legível, sem cortes visíveis ou conteúdo proibido. No post 02, o recorte foi atualizado diretamente do CLAUDE.md atual: Passar trabalho a outro agente.
