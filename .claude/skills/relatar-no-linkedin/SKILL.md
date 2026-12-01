@@ -25,16 +25,15 @@ A Pena (Codex) só escreve rascunhos em `build-in-public/`. **Nunca publica.** O
 6. Commit local `docs: post NN ...`. **Não faça push** sem o ok do usuário (`validar-antes-de-publicar`).
 7. Avise o usuário que o rascunho está pronto e quais prints faltam.
 
-## Publicar pelo MCP do LinkedIn (só o Maestro, só com ok do usuário)
+## Publicação é manual (decisão do dono, 30/11/2026)
 
-O servidor `linkedin` (`C:\dev\tools\linkedin-mcp`, fixado no commit `d580c695`, modo stdio, API oficial) está registrado no escopo local. Regras:
+Não há automação de postagem no LinkedIn. O dono descartou o MCP (avaliados três; nenhum foi mantido instalado) e **publica ele mesmo**. O trabalho do projeto vai até deixar o post pronto para colar:
 
-1. `linkedin_create_post` está em **ask** (sempre pergunta) e **nunca** vai para allow. `linkedin_delete_post`, `linkedin_comment_on_post` e `linkedin_react_to_post` estão **negadas**.
-2. Antes de chamar a ferramenta, mostre ao usuário o **post exato**: texto final (sem `[CONFIRMAR]`), caminho da imagem, `visibility` e `alt text`. Espere um "publica" explícito para **aquele** post.
-3. Imagem: só caminho absoluto de arquivo em `build-in-public\posts\NN-...\prints\` (uma imagem por post). Nunca outro caminho nem URL.
-4. Confirme o resultado devolvido (id e URL do post) e avise o usuário.
-5. Nunca use o modo `http` do servidor, nunca rode `npx` para ele e não atualize o clone sem nova auditoria.
-6. O token de acesso vive em `~/.config/linkedin-mcp/token.json`. Não o leia, não o copie e não o cole em prompt.
+1. `post.md` revisado, sem marcadores de rascunho (`[CONFIRMAR]`).
+2. A imagem-herói em `prints/hero.png` (1080x1350), uma por post.
+3. Um aviso ao dono de que está pronto, com o caminho dos dois arquivos.
+
+Nunca instale, registre ou rode ferramenta que publique em rede social em nome do dono sem pedido explícito dele.
 
 ## Formato (Pena)
 

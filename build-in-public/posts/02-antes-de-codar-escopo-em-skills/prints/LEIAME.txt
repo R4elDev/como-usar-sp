@@ -37,3 +37,12 @@ Licencas: assets/design/vendor/NOTICE-hershey.txt, cabecalho lettering.mjs e
 assets/fonts/OFL-*.txt. Detalhes de QA em assets/design/proposals/LEIAME.txt.
 Capa/print anteriores preservados por hash; texto do post preservado.
 Sem capturas de terminal, dados pessoais, segredos ou feed bruto. Nada publicado.
+
+POLIMENTO DE SENTIDO — 30/11/2026
+A anotacao como agir agora aponta, em duas setas vermelhas, para os tracos que
+ligam as skills nas laterais. Nao aponta mais para a caixa CLAUDE.md.
+Leitura intencional: CLAUDE.md = contexto; skills = como agir (passos e verificacoes).
+Conteudo, copia, hierarquia, logo e textura preservados. Teste de acentos passou;
+hero.png e hero-360.png abertos e conferidos, sem cortes ou sobreposicao de texto.
+Fonte continua sendo o post 02 e o indice de procedimentos do CLAUDE.md.
+Apenas os dois PNGs finais deste post foram regenerados; imagens anteriores mantidas.

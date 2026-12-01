@@ -1,4 +1,4 @@
-param([string]$Only)
+param([string]$Only,[switch]$FinalHeroes)
 $ErrorActionPreference='Stop'
 $designRoot=$PSScriptRoot
 $chrome='C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -9,10 +9,17 @@ if($Only){
  elseif($Only -eq 'post01-A3'){$targets=@(,@('post01-A3',1080,1350))}
  else{throw 'Only accepts post01-A3 or series'}
 }
+$outputFiles=@{}
+if($FinalHeroes -and $Only -ne 'series'){throw 'FinalHeroes requires -Only series and never renders post 01'}
 foreach($target in $targets){
  $name=$target[0]; $width=$target[1]; $height=$target[2]
  $sourceFile=Join-Path $designRoot "$name.html"
  $outputFile=Join-Path $designRoot "proposals/$name.png"
+ if($FinalHeroes){
+  $postFolder=if($name -eq 'post02-hero'){'02-antes-de-codar-escopo-em-skills'}else{'03-meu-time-de-agentes'}
+  $outputFile=[IO.Path]::GetFullPath((Join-Path $designRoot "../../posts/$postFolder/prints/hero.png"))
+ }
+ $outputFiles[$name]=$outputFile
  $profile=Join-Path $designRoot '.audit/chrome-render'
  $url=([uri]$sourceFile).AbsoluteUri
  $arguments=@('--headless=new','--disable-gpu','--hide-scrollbars','--no-first-run','--no-default-browser-check','--virtual-time-budget=5000',"--user-data-dir=`"$profile`"","--screenshot=`"$outputFile`"","--window-size=$width,$height",$url)
@@ -22,12 +29,13 @@ foreach($target in $targets){
 }
 Add-Type -AssemblyName System.Drawing
 foreach($target in $targets){
- $name=$target[0]; $sourceFile=Join-Path $designRoot "proposals/$name.png"
+ $name=$target[0]; $sourceFile=$outputFiles[$name]
  $original=[Drawing.Image]::FromFile($sourceFile)
  $small=New-Object Drawing.Bitmap(360,([int][Math]::Round($original.Height*360/$original.Width)))
  $graphics=[Drawing.Graphics]::FromImage($small)
  $graphics.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
  $graphics.DrawImage($original,0,0,$small.Width,$small.Height)
- $small.Save((Join-Path $designRoot "proposals/$name-360.png"),[Drawing.Imaging.ImageFormat]::Png)
+ $smallFile=if($FinalHeroes){Join-Path ([IO.Path]::GetDirectoryName($sourceFile)) 'hero-360.png'}else{Join-Path $designRoot "proposals/$name-360.png"}
+ $small.Save($smallFile,[Drawing.Imaging.ImageFormat]::Png)
  $graphics.Dispose();$small.Dispose();$original.Dispose()
 }

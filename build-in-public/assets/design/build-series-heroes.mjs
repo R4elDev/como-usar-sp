@@ -37,7 +37,10 @@ for(let i=0;i<5;i++){
 p2+=line('M347 814 Q540 806 733 816 L735 937 Q540 944 348 935 Z','#202024',3.3);
 p2+=hand('CLAUDE.md',358,880,76,361);
 p2+=text('contexto',539,922,42,{anchor:'middle'});
-p2+=note('como agir',408,1080,58)+arrow('M540 1060 Q549 1014 545 961','M545 961 L535 980 M545 961 L558 978','#CC0000',3);
+// "Como agir" describes the procedure branches on both sides, not CLAUDE.md.
+p2+=note('como agir',408,1080,58)
+ +arrow('M430 1058 Q370 1008 306 1013','M306 1013 L328 1002 M306 1013 L328 1024','#CC0000',3)
+ +arrow('M586 1058 Q685 1044 775 1013','M775 1013 L754 1006 M775 1013 L761 1031','#CC0000',3);
 p2+=hand('passos + verificações',145,1255,84,840);
 p2+=line('M150 1280 Q530 1288 945 1277','#CC0000',3);
 fs.writeFileSync(new URL('post02-hero.html',root),page(p2));
@@ -56,10 +59,13 @@ p3+=text('Farol',95,650,66)+text('pesquisa',95,704,45);
 p3+=text('Trilho',800,650,66)+text('pesquisa',800,704,45);
 p3+=text('Bússola',95,1007,66)+text('pesquisa',95,1061,45);
 p3+=text('Pena',820,1007,66)+text('relata',820,1061,45);
-// Return of research to the coordinator for verification; no source is attributed
-// to a specific researcher by the tariff note below.
-p3+=arrow('M285 738 Q264 839 337 849','M337 849 L318 835 M337 849 L316 861','#CC0000',3.5);
-p3+=note('conferir',89,813,59);
+// All three researchers return to a shared junction above Maestro; the final
+// arrow enters Maestro, who checks their research. Pena remains a separate role.
+p3+=line('M250 710 Q380 731 540 740','#CC0000',3.5);
+p3+=line('M800 710 Q680 732 540 740','#CC0000',3.5);
+p3+=line('M265 965 Q300 949 307 920 L307 768 Q307 738 540 740','#CC0000',3.5);
+p3+=arrow('M540 740 Q538 763 540 784','M540 784 L528 765 M540 784 L552 765','#CC0000',3.5);
+p3+=note('conferir',442,699,59);
 p3+=note('tarifas bateram',680,1152,57)+arrow('M783 1169 Q744 1200 686 1210','M686 1210 L708 1214 M686 1210 L701 1192','#CC0000',3.4);
 p3+=hand('fonte independente',148,1260,87,840);
 p3+=line('M153 1280 Q530 1289 940 1278','#CC0000',3);

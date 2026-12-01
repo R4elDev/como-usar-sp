@@ -276,3 +276,24 @@ Fontes HTML: post01-A3.html, post02-hero.html e post03-hero.html, em assets/desi
 Licencas e creditos Hershey continuam em NOTICE e no motor, sem mudancas.
 Problemas: nenhum bloqueio; permanece a limitacao de glifos estendidos M/L/C do
 motor, sem impacto nos textos usados. Nenhum novo download foi necessario.
+
+-------------------------------------------------------------------------
+POLIMENTO DE SENTIDO — POSTS 02/03 — 30/11/2026
+Somente hero.png e hero-360.png dos posts 02 e 03 foram regenerados.
+Post 02: como agir aponta para as ligacoes das skills nos dois lados; contexto
+permanece dentro da caixa CLAUDE.md. Post 03: retornos de Farol, Trilho e Bussola
+convergem em uma seta comum para o Maestro, rotulada conferir. Conferencia do
+Maestro sobre os tres pesquisadores, sem sugerir exclusividade do Farol.
+Todos os textos sao os mesmos; teste de acentos passou e os quatro PNGs foram
+abertos em tamanho integral e 360px. Sem cortes ou sobreposicao de texto.
+Titulos, hierarquia, grao, logo, paleta e area de respiro preservados.
+Os PNGs de proposals das duas primeiras versoes foram mantidos como historico;
+os PNGs atuais estao apenas nos prints/hero.png e prints/hero-360.png dos posts.
+Fontes HTML e build-series-heroes.mjs atualizados para refletir o ajuste.
+Para reproduzir apenas estes finais, sem tocar em post 01 ou propostas:
+node assets/design/build-series-heroes.mjs
+node assets/design/validate-lettering.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-proposals.ps1 -Only series -FinalHeroes
+Nao usar finalize-heroes.mjs para este polimento: ele copia propostas antigas.
+LEIAME dos posts 02/03 atualizados. Post 01 intocado, conferido por hash.
+Nenhum git, publicacao ou alteracao dos textos de post. Problemas: nenhum.

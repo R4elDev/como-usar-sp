@@ -37,3 +37,15 @@ Licencas: assets/design/vendor/NOTICE-hershey.txt, cabecalho lettering.mjs e
 assets/fonts/OFL-*.txt. QA detalhado em assets/design/proposals/LEIAME.txt.
 Capa/print anteriores mantidos e verificados por hash. Texto do post preservado.
 Sem capturas de terminal, dados pessoais, segredos ou feed bruto. Nada publicado.
+
+POLIMENTO DE SENTIDO — 30/11/2026
+A seta conferir deixou de ser uma seta solta perto do Farol. Agora ha tres
+tracos vermelhos de retorno, um de Farol, outro de Trilho e outro de Bussola
+(com acento no nome na arte), que convergem acima do Maestro. Uma seta comum
+entra na caixa do Maestro. Conferir rotula esse retorno coletivo: e o Maestro
+quem confere o que os pesquisadores devolvem, sem exclusividade do Farol.
+Pena continua separado, ligado ao Maestro por relata. Nenhum novo fato incluido.
+Conteudo, copia, hierarquia, logo e textura preservados. Teste de acentos passou;
+hero.png e hero-360.png abertos e conferidos em 1080px/360px, sem cortes ou textos
+sobrepostos. Fontes continuam post 03, CLAUDE.md e procedimento de delegacao.
+Apenas os dois PNGs finais deste post foram regenerados; imagens anteriores mantidas.
