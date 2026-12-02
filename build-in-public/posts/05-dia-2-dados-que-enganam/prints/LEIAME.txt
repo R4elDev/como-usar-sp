@@ -1,0 +1,17 @@
+Post 05 — Dia 2: dado oficial também erra.
+
+Orientação para o agente de design Traço: preparar uma imagem-herói em hero.png, 1080 x 1350, seguindo a identidade visual do projeto. Este arquivo é o briefing; nenhuma imagem foi gerada pela agente de relatos.
+
+Tema principal sugerido: Mauá–Jundiaí, de 214 min com desvio para 139 min após a correção. Identificar claramente os 139 min como ESTIMATIVA, sem conferência independente do tempo. Não apresentar como duração real da viagem, ganho de desempenho da API ou economia de tempo do passageiro.
+
+Alternativas de recorte documental:
+1. ../docs/decisoes.md, ADR-012: contexto, regra de estimativa pela distância e limitações das fontes de velocidade. Se usar texto do documento, copiar exatamente; não inserir os 139 min como se fossem uma citação da ADR.
+2. ../docs/validacao-trajetos.md, seção Lacunas achadas na rede (02/12/2026): as três ligações ausentes e sua inclusão com tempos estimados.
+3. ../README.md, Status e Limitações conhecidas: API de metrô e trem, sem conversa ou interface; tarifa não confirmada é declarada como tal.
+4. ../docs/fontes-de-dados.md, Limitações achadas em 02/12/2026: tempos uniformes e problema de distância entre Brás e Tatuapé.
+
+Proveniência dos números: 214 min e regra de correção constam da ADR-012. Os 139 min, os 30 m para cerca de 4 km e os 36 testes passando foram informados pelo dono como fatos medidos em 02/12/2026 no pedido deste post; não constam todos explicitamente nos quatro documentos consultados. Não criar um falso print de relatório ou execução para representá-los.
+
+Cuidados editoriais: velocidades e trajetos não foram conferidos em documento oficial; as tarifas têm conferência oficial. Os testes passando não comprovam que os tempos correspondem à operação real. Não sugerir que já há IA, chat, tela ou cobertura funcional de ônibus.
+
+Usar apenas recortes de documentos ou composição editorial identificada como tal. Sem terminal, barra de endereço, caminhos pessoais, e-mails, chaves, tokens, portal autenticado ou dados brutos do feed. Não capturar tela de funcionalidade ainda não entregue.

@@ -23,3 +23,13 @@ Fontes:
 ## Lacunas achadas na rede (02/12/2026)
 
 Uma varredura por estações de trilho a menos de 400 m uma da outra e sem ligação achou três: Consolação ↔ Paulista, Pinheiros ↔ Pinheiros Metrô e Vila Prudente ↔ Vila Prudente (monotrilho). As três entraram na camada curada com tempo **estimado**.
+
+## Medições de 02/12/2026
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Mauá → Jundiaí (estimativa do planejador) | 214 min, com desvio pela Linha 8 | 139 min, 1 baldeação |
+| Distância do traçado entre Brás e Tatuapé (Linhas 11 e 12) | 30 m e 26 m no feed | linha reta, cerca de 4,1 km |
+| Testes automatizados | | 36 passando |
+
+Os tempos são saídas do planejador e não foram conferidos em fonte independente.
