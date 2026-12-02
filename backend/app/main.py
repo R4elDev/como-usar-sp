@@ -1,0 +1,94 @@
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException, Query
+
+from app.schemas.rede import Estacao, EstacoesDaLinha, Linha, Modal
+from app.schemas.trajeto import (
+    MesmaEstacao,
+    NaoEncontrado,
+    NomeDeEstacao,
+    Perfil,
+    RespostaTrajeto,
+    Saude,
+    Tarifa,
+    TrajetoEncontrado,
+)
+from app.services.grafo import Rede, carregar_curado, construir_rede
+from app.services.gtfs import carregar
+from app.services.rotas import planejar
+from app.services.tarifas import calcular, carregar_tabela
+from app.tools.estacoes import TRILHOS, consultar_estacao, estacoes_da_linha, listar_linhas
+
+RAIZ = Path(__file__).resolve().parents[2]
+GTFS_DIR = Path(os.getenv("GTFS_DIR", RAIZ / "datasets" / "raw" / "_sptrans_gtfs"))
+CURADO = Path(os.getenv("CURADO_PATH", RAIZ / "datasets" / "curado" / "transporte.json"))
+TARIFAS = carregar_tabela(Path(os.getenv("TARIFAS_PATH", RAIZ / "datasets" / "tarifas.json")))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Monta o grafo uma vez, na subida. Sem o feed, a API sobe mas /trajeto responde 503.
+    app.state.rede = None
+    if GTFS_DIR.exists():
+        app.state.rede = construir_rede(carregar(GTFS_DIR), carregar_curado(CURADO))
+    yield
+
+
+app = FastAPI(title="Como Usar SP", version="0.1.0", lifespan=lifespan)
+
+
+@app.get("/health")
+def health() -> Saude:
+    return Saude()
+
+
+def _rede() -> Rede:
+    rede = getattr(app.state, "rede", None)
+    if rede is None:
+        raise HTTPException(503, "Dados de transporte indisponíveis no momento.")
+    return rede
+
+
+@app.get("/linhas")
+def linhas(modal: Modal | None = None) -> list[Linha]:
+    """Sem filtro, devolve metrô e trem (ônibus são mais de mil)."""
+    return listar_linhas(_rede(), (modal,) if modal else TRILHOS)
+
+
+@app.get("/linhas/{linha}/estacoes", responses={404: {"description": "Linha desconhecida"}})
+def linha_estacoes(linha: str) -> EstacoesDaLinha:
+    achada = estacoes_da_linha(_rede(), linha)
+    if achada is None:
+        raise HTTPException(404, "Não conheço essa linha de metrô ou trem.")
+    return achada
+
+
+@app.get("/estacoes/{nome}", responses={404: {"description": "Estação desconhecida"}})
+def estacao(nome: str) -> Estacao:
+    achada = consultar_estacao(_rede(), nome)
+    if achada is None:
+        raise HTTPException(404, "Não conheço essa estação de metrô ou trem.")
+    return achada
+
+
+@app.get(
+    "/trajeto",
+    response_model=RespostaTrajeto,
+    responses={503: {"description": "Dados de transporte indisponíveis"}},
+)
+def trajeto(
+    origem: Annotated[NomeDeEstacao, Query(description="Estação de metrô ou trem")],
+    destino: Annotated[NomeDeEstacao, Query(description="Estação de metrô ou trem")],
+    perfil: Perfil = "comum",
+) -> TrajetoEncontrado | MesmaEstacao | NaoEncontrado:
+    t = planejar(_rede(), origem, destino)
+    if t is None:
+        return NaoEncontrado()
+    if not t.etapas:
+        return MesmaEstacao(motivo=f"Origem e destino são a mesma estação: {t.origem}.")
+    resposta = TrajetoEncontrado.model_validate(t)
+    resposta.tarifa = Tarifa.model_validate(calcular(t, TARIFAS, perfil))
+    return resposta

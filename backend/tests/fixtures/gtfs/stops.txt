@@ -1,0 +1,7 @@
+stop_id,stop_name,stop_desc,stop_lat,stop_lon
+A,"Estação A","",-23.55,-46.63
+B,"Estação B","",-23.56,-46.64
+C,"Estação C","",-23.57,-46.65
+B2,"Estação B","",-23.5601,-46.6401
+D,"Estação D","",-23.58,-46.66
+E,"Estação E","",-23.59,-46.67

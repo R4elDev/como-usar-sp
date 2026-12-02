@@ -1,0 +1,4 @@
+route_id,agency_id,route_short_name,route_long_name,route_type
+M1,1,Linha 1,A - C,1
+M2,1,Linha 2,B - D,1
+M3,1,Linha 3,C - E,1

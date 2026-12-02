@@ -1,0 +1,4 @@
+shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence,shape_dist_traveled
+1,-23.55,-46.63,1,0
+1,-23.56,-46.64,2,2000
+1,-23.57,-46.65,3,5000
