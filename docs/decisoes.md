@@ -86,3 +86,11 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Plano B:** se os termos de uso proibirem o uso, ou o feed se mostrar incompleto, volta o dataset curado da ADR-005 para metrô e trem, e ônibus viram lacuna declarada.
 - **Atualização (30/11/2026):** os termos de uso do feed não foram localizados, nem no portal logado nem na busca pública. O feed segue restrito ao uso local, sem redistribuição, com crédito à SPTrans, e a autorização por escrito será pedida à SPTrans. Ausência de termos publicados não é permissão: o risco continua aberto até haver resposta.
 - **Revisitar se:** os termos proibirem o uso, o feed divergir da operação real ou surgir GTFS oficial separado de metrô e trem.
+
+## ADR-012 — Tempo de viagem em metrô e trem estimado pela distância
+
+- **Data:** 02/12/2026
+- **Contexto:** no teste do servidor, Mauá → Jundiaí saiu com 214 min e um desvio sem sentido. O motivo é o dado: o GTFS declara o mesmo tempo para qualquer trecho em trilhos (7 ou 8 min por estação na CPTM, 1 min 52 s na Linha 1 do Metrô), sem considerar a distância. A Linha 8 aparecia com 154 min para 42 km. Nos ônibus o problema não se repete (só 4 de 2.236 viagens têm tempos uniformes).
+- **Decisão:** em metrô e trem, o tempo de cada trecho é a distância ao longo do traçado (`shapes.txt`) dividida pela velocidade comercial da linha, guardada na camada curada com a fonte de cada valor. Ônibus mantêm o tempo do feed. A distância de um trecho nunca é menor que a linha reta entre as paradas.
+- **Consequências:** os tempos passam a respeitar a distância (Linha 1: 41 min; Linha 11 de Barra Funda a Estudantes: 68 min) e o desvio sumiu. Continuam sendo estimativas. Velocidades com fonte: Linhas 1, 2, 3 e 15 do Metrô (relatório de 2025, citado por viatrolebus.com.br) e Linha 11 da CPTM (dado de 2022, citado por diariodotransporte.com.br), todas por imprensa especializada e não lidas no documento original. As demais usam um valor padrão marcado como `estimado` (metrô 32 km/h, trem 40 km/h). Velocidade média única não distingue trechos curtos de longos. A resposta informa a fonte do tempo em cada etapa.
+- **Revisitar se:** a SPTrans publicar tempos reais por trecho, houver documento oficial de velocidade por linha, ou a conferência de um trajeto divergir muito da operação.

@@ -6,7 +6,7 @@ Um assistente conversacional que explica como se locomover por São Paulo de tra
 
 Projeto de 7 dias, feito em público (**Build in Public**). Cada etapa é registrada em [`build-in-public/`](build-in-public/) e compartilhada no LinkedIn.
 
-**Status:** Dia 1 em andamento (discovery, fontes de dados, arquitetura e repositório).
+**Status:** Dia 2 concluído em 02/12/2026 (backend e dados). A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. Ainda não há conversa nem interface: a IA entra no Dia 3 e a tela no Dia 5.
 
 ## Por que existe
 
@@ -45,6 +45,7 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 | **Postgres em Docker** | Guarda o checkpoint do LangGraph e as sessões. Ambiente local igual ao de produção. |
 | **Langfuse Cloud** | Observabilidade no Dia 3 sem hospedar vários serviços extras. |
 | **GTFS da SPTrans como base única** | O feed oficial traz ônibus, metrô e trem (validamos 1.351 rotas de ônibus, 7 de trem e 9 de metrô). Uma camada curada por nós cobre o que falta: nomes alternativos e baldeações a pé. Exige login, e os termos de uso ainda precisam ser confirmados. |
+| **Tempo em trilhos pela distância** | O feed declara o mesmo tempo para qualquer trecho de metrô e trem. Estimamos por distância e velocidade comercial, com a fonte de cada valor. |
 | **Tarifas em código, não na LLM** | LLMs erram regras de integração e aritmética. O cálculo é determinístico, testado e datado. |
 | **Estações antes do geocoder** | A maioria das perguntas cita estações; o geocodificador (LocationIQ) fica para endereços e pontos de interesse. |
 | **Python 3.12 fixado em container** | Reprodutibilidade, independente do Python da máquina. |
@@ -78,18 +79,34 @@ Início em **30/11/2026**.
 | 6 | sáb 05/12 | Testes e infraestrutura | Pytest, integração, tratamento de falhas, Docker, CI/CD, deploy na AWS |
 | 7 | dom 06/12 | Lançamento | Correções finais, documentação, métricas de avaliação, vídeo de demonstração, publicação |
 
-O cronograma pode mudar. Mudanças relevantes serão registradas em `build-in-public/`.
+O cronograma pode mudar. Mudanças relevantes serão registradas em `build-in-public/`. Em 02/12 o projeto estava um dia atrás: o Dia 2 foi concluído nessa data.
 
 ## Como rodar
 
-Em construção. O banco já sobe com:
+**API** (precisa do [uv](https://docs.astral.sh/uv/); ele baixa o Python 3.12 sozinho):
+
+```bash
+cd backend
+uv run uvicorn app.main:app --port 8000
+```
+
+Documentação interativa em `http://127.0.0.1:8000/docs`. O GTFS da SPTrans não vem no repositório: baixe no portal de desenvolvedores e extraia em `datasets/raw/_sptrans_gtfs/`. Sem ele, a API sobe, mas as consultas respondem 503.
+
+| Rota | O que faz |
+|---|---|
+| `GET /trajeto?origem=&destino=&perfil=` | Caminho, baldeações, tempo estimado e tarifa |
+| `GET /linhas` | Linhas de metrô e trem |
+| `GET /linhas/{linha}/estacoes` | Estações de uma linha, em ordem |
+| `GET /estacoes/{nome}` | Linhas e ligações a pé de uma estação |
+
+**Testes:** `cd backend && uv run pytest` (usam um feed sintético, não precisam do GTFS).
+
+**Banco** (usado a partir do Dia 3):
 
 ```bash
 cp .env.example .env
 docker compose up -d db
 ```
-
-As instruções completas chegam junto com o backend e o frontend.
 
 ## Fora do escopo do MVP
 
@@ -99,7 +116,9 @@ Aplicativo mobile, GPS em tempo real, navegação curva a curva, compra de passa
 
 - A cobertura do MVP é de **metrô, trem e ônibus**, todos a partir do GTFS da SPTrans, mais uma camada curada por nós. Os termos de uso do GTFS ainda não foram confirmados. Se bloquearem o uso, voltamos ao plano B (dataset curado para metrô e trem) e os ônibus ficam como lacuna declarada, e o assistente avisa em vez de inventar.
 - Não há feed oficial de status operacional: o assistente não sabe se uma linha está parada e avisa isso.
-- O roteamento usa tempos médios, não o horário exato de partida.
+- O roteamento usa tempos médios, não o horário exato de partida. Em metrô e trem o tempo é estimado pela distância; os tempos de baldeação a pé são estimativas.
+- A busca por texto reconhece estações de metrô e trem, ainda não pontos de ônibus.
+- Quando não conseguimos confirmar o total da tarifa, a resposta diz isso em vez de chutar. Veja [`docs/validacao-trajetos.md`](docs/validacao-trajetos.md).
 - Tarifas refletem a tabela oficial de 06/01/2026 e mudam todo ano.
 
 ## Build in Public

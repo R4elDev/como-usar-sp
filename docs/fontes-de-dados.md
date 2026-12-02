@@ -48,6 +48,8 @@ Feed baixado do portal de desenvolvedores da SPTrans (com login) e validado loca
 
 **Ainda não confirmado:** termos de uso e licença do feed; se as pontas de cada linha no feed correspondem às reais.
 
+**Limitações achadas em 02/12/2026:** em metrô e trem os tempos entre estações são uniformes e não servem para estimar viagem (ADR-012). Em `shapes.txt`, a distância acumulada das Linhas 11 e 12 da CPTM salta cerca de 4 km entre Brás e Tatuapé; o código usa a linha reta nesse trecho. Velocidades comerciais usadas, com fonte: <https://viatrolebus.com.br/2026/01/monotrilho-lidera-velocidade-media-entre-as-linhas-do-metro/> e <https://diariodotransporte.com.br/2022/04/26/cptm-diminui-em-sete-minutos-o-tempo-total-de-viagem-na-linha-11-coral/>.
+
 ## Tarifas
 
 Fonte oficial: <https://www.sptrans.com.br/historico-de-tarifas/> (atualizada em 06/01/2026). Valores conferidos também em reportagens independentes (<https://diariodotransporte.com.br/2026/01/05/tarifas-de-transportes-coletivos-estao-mais-altas-em-mais-duas-capitais-rio-de-janeiro-e-salvador/>, <https://www.correiodamanha.com.br/nacional/sao-paulo/2026/01/245984-integracao-onibus-metro-sobe-para-rs-938.html>).
@@ -57,13 +59,18 @@ Fonte oficial: <https://www.sptrans.com.br/historico-de-tarifas/> (atualizada em
 | Ônibus comum | 5,30 |
 | Ônibus estudante | 2,65 |
 | Ônibus vale-transporte | 5,82 |
-| Metrô/trem (unitário) | 5,40 |
+| Metrô/trem (unitário, comum) | 5,40 |
+| Metrô/trem (vale-transporte) | 5,92 |
+| Metrô/trem (estudante) | 2,70 |
 | Integração ônibus + metrô/trem (comum) | 9,38 |
 | Integração ônibus + metrô/trem (vale-transporte) | 11,32 |
+| Integração ônibus + metrô/trem (estudante) | 5,35 |
 
-Regra de integração (SPTrans): até 3 embarques de ônibus em 3 horas, mais 1 de metrô/trem nas primeiras 2 horas. Os produtos da CPTM têm valores próprios e não podem ser misturados com os da SPTrans.
+Reconferido na página oficial em 02/12/2026. Regras: ônibus comum permite 4 embarques em 3 h; vale-transporte, 2 em 3 h; estudante, 4 em 2 h. Integração comum: até 3 ônibus em 3 h mais 1 entrada no metrô/trem nas 2 primeiras horas; com vale-transporte, 1 ônibus.
 
-A tabela completa (bilhetes 24h, mensal, semanal, madrugador) está no relatório de pesquisa e será versionada em `datasets/tarifas.json` com **data e fonte em cada valor**.
+A tabela usada pelo código está em `datasets/tarifas.json`, com fonte e data. Bilhetes 24h, mensal, semanal e madrugador ficaram de fora.
+
+**Troca de linha sem nova cobrança:** a lista vem de fonte secundária (<https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html>; Consolação ↔ Paulista pela Wikipédia). Em Tatuapé e Corinthians-Itaquera a troca gratuita entre Metrô e CPTM tem horário. Estações fora da lista geram total "não confirmado".
 
 ## Geocodificação
 

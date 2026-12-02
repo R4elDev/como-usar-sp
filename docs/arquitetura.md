@@ -56,7 +56,7 @@ Se o validador reprovar uma rota, o fluxo volta ao planejador com um limite de t
 
 - **Base única (ADR-011):** GTFS da SPTrans, com ônibus, metrô e trem. Exige cadastro e login; termos de uso a confirmar. Fica em `datasets/raw/`, fora do Git.
 - **Camada curada:** em `datasets/`, corrige o que o feed não tem: nomes alternativos, baldeações a pé com tempo e lacunas apontadas pela conferência.
-- **Roteamento:** grafo NetworkX construído a partir do GTFS mais a camada curada. O feed usa horários por frequência, então o tempo é uma média derivada do intervalo entre viagens, sem horário exato de partida.
+- **Roteamento:** grafo NetworkX construído a partir do GTFS mais a camada curada. O feed usa horários por frequência, então o tempo é uma média derivada do intervalo entre viagens, sem horário exato de partida. Em metrô e trem, o tempo de viagem é estimado pela distância do traçado e pela velocidade comercial (ADR-012).
 - **Plano B:** se os termos de uso bloquearem o GTFS, volta o dataset curado para metrô e trem (ADR-005) e ônibus viram lacuna declarada.
 - **Tarifas:** `datasets/tarifas.json`, com data e fonte por valor.
 - **Dados brutos de terceiros** ficam fora do Git (`datasets/raw/`).
