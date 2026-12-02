@@ -1,0 +1,38 @@
+{
+  "_sobre": "Tarifas do transporte na cidade de São Paulo. Cálculo é código determinístico (ADR-006). Todo valor tem fonte e data.",
+  "fonte_url": "https://www.sptrans.com.br/historico-de-tarifas/",
+  "vigente_desde": "2026-01-06",
+  "verificado_em": "2026-12-02",
+  "perfis": {
+    "comum": {
+      "onibus": {"valor_brl": 5.30, "embarques_onibus": 4, "janela_horas": 3},
+      "trilhos": {"valor_brl": 5.40},
+      "integrada": {"valor_brl": 9.38, "embarques_onibus": 3, "janela_horas": 3, "entrada_nos_trilhos_ate_horas": 2}
+    },
+    "vale_transporte": {
+      "onibus": {"valor_brl": 5.82, "embarques_onibus": 2, "janela_horas": 3},
+      "trilhos": {"valor_brl": 5.92},
+      "integrada": {"valor_brl": 11.32, "embarques_onibus": 1, "janela_horas": 3, "entrada_nos_trilhos_ate_horas": 2}
+    },
+    "estudante": {
+      "onibus": {"valor_brl": 2.65, "embarques_onibus": 4, "janela_horas": 2},
+      "trilhos": {"valor_brl": 2.70},
+      "integrada": {"valor_brl": 5.35, "embarques_onibus": 1, "janela_horas": 2, "entrada_nos_trilhos_ate_horas": 2, "_nota": "a página não informa quantos ônibus; assumimos só 1 e declaramos o resto como não confirmado"}
+    }
+  },
+  "transferencias_entre_trilhos": {
+    "_sobre": "Estações onde conferimos que dá para trocar de linha sem pagar de novo. Fora desta lista, o valor total é tratado como não confirmado.",
+    "estacoes": [
+      {"nomes": ["Sé"], "condicao": null, "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Paraíso"], "condicao": null, "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Ana Rosa"], "condicao": null, "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Vila Prudente", "Vila Prudente (monotrilho)"], "condicao": null, "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Brás"], "condicao": null, "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Luz"], "condicao": null, "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Palmeiras - Barra Funda"], "condicao": null, "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Tatuapé"], "condicao": "A troca gratuita entre Metrô e CPTM vale em dias úteis das 10h às 17h e a partir das 20h, e o dia todo em fins de semana e feriados. Fora disso pode haver nova cobrança.", "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Corinthians-itaquera"], "condicao": "A troca gratuita entre Metrô e CPTM vale em dias úteis das 10h às 17h e a partir das 20h, e o dia todo em fins de semana e feriados. Fora disso pode haver nova cobrança.", "fonte_url": "https://diariodacptm.blogspot.com/p/transferencias-cptm-metro.html"},
+      {"nomes": ["Consolação", "Paulista"], "condicao": null, "fonte_url": "https://pt.wikipedia.org/wiki/Esta%C3%A7%C3%A3o_Paulista"}
+    ]
+  }
+}

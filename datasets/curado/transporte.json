@@ -1,0 +1,42 @@
+{
+  "_sobre": "Camada curada por cima do GTFS (ADR-011). Corrige o que o feed não tem. Tempos marcados como estimados ainda precisam de conferência.",
+  "velocidades_comerciais": {
+    "_por_que": "O GTFS declara o mesmo tempo para qualquer trecho de metrô e trem (ADR-012). Tempo = distância do traçado / velocidade comercial, que já inclui as paradas. Consultado em 02/12/2026.",
+    "por_rota": {
+      "METRÔ L1": {"kmh": 30, "fonte": "viatrolebus.com.br/2026/01, relatório do Metrô de 2025"},
+      "METRÔ L2": {"kmh": 32, "fonte": "viatrolebus.com.br/2026/01, relatório do Metrô de 2025"},
+      "METRÔ L3": {"kmh": 32, "fonte": "viatrolebus.com.br/2026/01, relatório do Metrô de 2025"},
+      "METRÔ 15": {"kmh": 35, "fonte": "viatrolebus.com.br/2026/01, relatório do Metrô de 2025"},
+      "CPTM L11": {"kmh": 48, "fonte": "diariodotransporte.com.br/2022/04/26, dado da CPTM (Luz-Estudantes)"}
+    },
+    "padrao": {
+      "metro": {"kmh": 32, "fonte": "estimado"},
+      "trem": {"kmh": 40, "fonte": "estimado"}
+    }
+  },
+  "baldeacao_mesmo_nome": {
+    "segundos": 240,
+    "fonte": "estimado",
+    "regra": "estações de metrô/trem com o mesmo nome e códigos diferentes são a mesma estação; trocar de linha leva este tempo"
+  },
+  "baldeacoes_manuais": [
+    {"de": "Lapa (linha 7)", "para": "Lapa (linha 8)", "segundos": 240, "fonte": "estimado"},
+    {"de": "Consolação", "para": "Paulista", "segundos": 300, "fonte": "estimado"},
+    {"de": "Pinheiros", "para": "Pinheiros Metrô", "segundos": 240, "fonte": "estimado"},
+    {"de": "Vila Prudente", "para": "Vila Prudente (monotrilho)", "segundos": 240, "fonte": "estimado"}
+  ],
+  "nomes_alternativos": {
+    "Trianon-masp": ["masp", "trianon", "avenida paulista"],
+    "Palmeiras - Barra Funda": ["barra funda", "terminal barra funda"],
+    "Sé": ["se", "praca da se", "catedral da se"],
+    "Corinthians-itaquera": ["itaquera", "arena corinthians"],
+    "Portuguesa-tietê": ["tiete", "rodoviaria tiete", "terminal tiete"],
+    "Bresser-mooca": ["bresser"],
+    "Clínicas": ["hospital das clinicas"],
+    "Luz": ["estacao da luz", "pinacoteca"],
+    "Brás": ["bras"],
+    "Liberdade": ["japao-liberdade", "japao liberdade"],
+    "Pinheiros Metrô": ["pinheiros linha 4"],
+    "Jardim São Paulo-ayrton senna": ["jardim sao paulo"]
+  }
+}
