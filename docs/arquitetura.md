@@ -21,36 +21,36 @@ Um monólito modular: um único serviço de backend, um frontend e um banco.
 
 ## O grafo de IA
 
-Cada nó é uma função sobre um estado compartilhado. **Só os nós marcados usam LLM.**
+Cada nó é uma função sobre um estado compartilhado (`backend/app/graphs/assistente.py`). **Só os nós marcados usam LLM.**
 
 ```mermaid
 flowchart TD
-    S([Pergunta]) --> IA[Intent Analyzer<br/>LLM]
-    IA --> SUP{Supervisor}
-    SUP -- falta informação --> RG
-    SUP --> RP[Route Planner]
-    SUP --> TI[Transport Information]
-    RP --> FC[Fare Calculator]
-    FC --> RV[Route Validator]
-    TI --> RV
-    RV -- inválido --> RP
-    RV -- válido --> RG[Response Generator<br/>LLM]
-    RG --> E([Resposta em streaming])
-    RG -. assíncrono .-> QE[Quality Evaluator<br/>LLM-as-a-Judge]
+    S([Mensagem]) --> IA[entender<br/>LLM]
+    IA --> SUP{supervisor}
+    SUP -- falta informação, status<br/>ou fora do escopo --> RG
+    SUP -- trajeto --> RP[planejar]
+    SUP -- estação ou linha --> TI[informar]
+    RP -- achou --> FC[tarifar]
+    RP -- sem caminho --> RG
+    FC --> RV[validar]
+    RV --> RG[responder<br/>LLM só para trajeto]
+    TI --> RG
+    RG --> E([Resposta])
+    RG -. Dia 4, assíncrono .-> QE[Quality Evaluator<br/>LLM-as-a-Judge]
 ```
 
-| Nó | Usa LLM? | Responsabilidade |
-|---|---|---|
-| Intent Analyzer | Sim | Extrai origem, destino, preferências, restrições e o que falta |
-| Supervisor | Não | Decide o próximo passo; pede esclarecimento se faltar dado |
-| Route Planner | Não | Calcula trajetos e baldeações no grafo montado do GTFS e da camada curada |
-| Fare Calculator | Não | Calcula tarifa e integração a partir da tabela datada |
-| Transport Information | Não | Informações operacionais disponíveis nos dados |
-| Route Validator | Não | Confere estações, linhas, sentidos e baldeações contra o GTFS e a camada curada |
-| Response Generator | Sim | Transforma dados estruturados em instruções claras |
-| Quality Evaluator | Sim | Avalia a resposta, fora do caminho crítico |
+| Nó | Papel | Usa LLM? | Responsabilidade |
+|---|---|---|---|
+| `entender` | Intent Analyzer | Sim | Extrai tipo de pergunta, origem, destino, perfil e pedido de volta, como a pessoa escreveu |
+| `supervisor` | Supervisor | Não | Junta com a memória, resolve os nomes contra as estações que existem, pergunta se faltar ou houver dúvida |
+| `planejar` | Route Planner | Não | Dijkstra no grafo montado do GTFS e da camada curada |
+| `tarifar` | Fare Calculator | Não | Tarifa e integração a partir da tabela datada |
+| `informar` | Transport Information | Não | Estações de uma linha, linhas de uma estação |
+| `validar` | Route Validator | Não | Confere cada etapa e baldeação contra o feed; reprovou, não responde a rota (ADR-013) |
+| `responder` | Response Generator | Sim, para trajetos | Redige as instruções; o código confere o texto e acrescenta tempo, tarifa, avisos e fontes |
+| (a fazer) | Quality Evaluator | Sim | Avalia a resposta, fora do caminho crítico (Dia 4) |
 
-Se o validador reprovar uma rota, o fluxo volta ao planejador com um limite de tentativas (retry policy). Se a fonte de dados falhar, o gerador diz que não tem informação suficiente em vez de inventar.
+No máximo duas chamadas de LLM por mensagem; perguntas de esclarecimento usam uma. Se a IA falhar na redação, o trajeto sai com o texto montado por código. A memória da conversa fica em processo por enquanto (ADR-014).
 
 ## Dados
 
@@ -63,7 +63,7 @@ Se o validador reprovar uma rota, o fluxo volta ao planejador com um limite de t
 
 ## Observabilidade e avaliação
 
-- Cada execução gera um trace no Langfuse com um span por nó, tokens, latência, custo e versão do prompt. Endereços e dados pessoais são mascarados antes do envio.
+- Cada execução gera um trace no Langfuse com um span por nó, tokens, latência, custo e versão do prompt. Antes do envio, uma máscara por padrões troca e-mail, telefone, CPF, CEP e logradouros (`backend/app/observabilidade.py`). Ela não reconhece nomes de pessoas nem endereços escritos sem "rua", "avenida" etc.
 - **Avaliação determinística:** existência de estações e linhas, validade das conexões, coerência de sentidos, precisão das tarifas.
 - **LLM-as-a-Judge:** clareza, relevância, completude, contextualização, fundamentação e facilidade para iniciantes.
 - Dataset de avaliação em `datasets/avaliacao/`, com cenários simples, com baldeação, ambíguos, estações inexistentes e falha de fonte.

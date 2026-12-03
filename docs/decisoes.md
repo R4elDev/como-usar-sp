@@ -94,3 +94,21 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Decisão:** em metrô e trem, o tempo de cada trecho é a distância ao longo do traçado (`shapes.txt`) dividida pela velocidade comercial da linha, guardada na camada curada com a fonte de cada valor. Ônibus mantêm o tempo do feed. A distância de um trecho nunca é menor que a linha reta entre as paradas.
 - **Consequências:** os tempos passam a respeitar a distância (Linha 1: 41 min; Linha 11 de Barra Funda a Estudantes: 68 min) e o desvio sumiu. Continuam sendo estimativas. Velocidades com fonte: Linhas 1, 2, 3 e 15 do Metrô (relatório de 2025, citado por viatrolebus.com.br) e Linha 11 da CPTM (dado de 2022, citado por diariodotransporte.com.br), todas por imprensa especializada e não lidas no documento original. As demais usam um valor padrão marcado como `estimado` (metrô 32 km/h, trem 40 km/h). Velocidade média única não distingue trechos curtos de longos. A resposta informa a fonte do tempo em cada etapa.
 - **Revisitar se:** a SPTrans publicar tempos reais por trecho, houver documento oficial de velocidade por linha, ou a conferência de um trajeto divergir muito da operação.
+
+## ADR-013 — Rota reprovada não volta ao planejador; texto da IA é conferido
+
+- **Data:** 03/12/2026
+- **Status:** proposta, aguardando confirmação do dono (muda o fluxo desenhado no Dia 1).
+- **Contexto:** a arquitetura previa que o validador, ao reprovar uma rota, devolvesse o fluxo ao planejador com limite de tentativas. O planejador é um Dijkstra determinístico sobre dados fixos: repetir daria exatamente a mesma rota e o mesmo erro. Já o texto escrito pela IA pode citar algo que não está nos dados.
+- **Decisão:** rota reprovada encerra com "não consigo confirmar", sem nova tentativa; o texto da IA passa por uma conferência em código (cita os desembarques, não cita linha fora do trajeto, não escreve preço) e, se falhar, é trocado por um texto montado pelo código. Preço, tempo, avisos e fontes são sempre escritos por código.
+- **Consequências:** sem laço inútil nem chamada extra de LLM. A conferência pega erros grosseiros, não todos: uma orientação inventada sem número de linha pode passar, e isso fica para o dataset de avaliação do Dia 4.
+- **Revisitar se:** o planejador passar a oferecer rotas alternativas (aí tentar a próxima faz sentido) ou a avaliação mostrar invenções que a conferência deixa passar.
+
+## ADR-014 — Memória da conversa em processo, por enquanto
+
+- **Data:** 03/12/2026
+- **Status:** proposta, aguardando confirmação do dono. Não substitui a ADR-003.
+- **Contexto:** para aceitar perguntas de continuação o grafo precisa guardar estado entre mensagens. O Postgres da ADR-003 pede Docker rodando e senha no `.env`, e não é necessário para o critério do Dia 3.
+- **Decisão:** usar o checkpointer em memória do LangGraph agora e trocar pelo de Postgres junto com o Docker (Dia 6).
+- **Consequências:** a conversa se perde quando o servidor reinicia e a memória cresce sem limpeza; serve para um processo só, em desenvolvimento. Não pode ir assim para o deploy.
+- **Revisitar se:** a interface do Dia 5 precisar de conversas que sobrevivam a reinícios.

@@ -6,7 +6,7 @@ Um assistente conversacional que explica como se locomover por São Paulo de tra
 
 Projeto de 7 dias, feito em público (**Build in Public**). Cada etapa é registrada em [`build-in-public/`](build-in-public/) e compartilhada no LinkedIn.
 
-**Status:** Dia 2 concluído em 02/12/2026 (backend e dados). A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. Ainda não há conversa nem interface: a IA entra no Dia 3 e a tela no Dia 5.
+**Status:** Dia 2 concluído em 02/12/2026 (backend e dados). A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. O Dia 3 (IA) está em andamento: o grafo LangGraph já roda e conversa no terminal; falta validar com o Amazon Bedrock e o Langfuse. A tela entra no Dia 5.
 
 ## Por que existe
 
@@ -94,6 +94,7 @@ Documentação interativa em `http://127.0.0.1:8000/docs`. O GTFS da SPTrans nã
 
 | Rota | O que faz |
 |---|---|
+| `POST /conversa` | Pergunta em texto livre, com memória (precisa do Bedrock no `.env`) |
 | `GET /trajeto?origem=&destino=&perfil=` | Caminho, baldeações, tempo estimado e tarifa |
 | `GET /linhas` | Linhas de metrô e trem |
 | `GET /linhas/{linha}/estacoes` | Estações de uma linha, em ordem |
@@ -101,9 +102,11 @@ Documentação interativa em `http://127.0.0.1:8000/docs`. O GTFS da SPTrans nã
 
 **Ver o cálculo no terminal, etapa por etapa:** `cd backend && uv run python demo.py "Vila Madalena" "Sé"` (precisa do GTFS).
 
+**Conversar pelo grafo de IA, vendo cada nó:** `cd backend && uv run python conversar.py`. Precisa de `AWS_REGION` e `BEDROCK_MODEL_ID` no `.env` e de credenciais AWS configuradas na máquina. Com `--simulado` roda sem IA (só entende "de X para Y"). Com as chaves do Langfuse no `.env`, cada conversa vira um trace.
+
 **Testes:** `cd backend && uv run pytest` (usam um feed sintético, não precisam do GTFS).
 
-**Banco** (usado a partir do Dia 3):
+**Banco** (ainda não usado pelo backend, ver ADR-014):
 
 ```bash
 cp .env.example .env
