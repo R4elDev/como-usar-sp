@@ -45,3 +45,12 @@ ignorados; não são material de publicação. O gerador reutiliza a textura e o
 logo fundido do post01-A3.html, já presente no workspace. Avisos Hershey em
 assets/design/vendor/NOTICE-hershey.txt e no cabeçalho de lettering.mjs;
 fontes digitais com OFL em assets/fonts/. Publicação fica com o dono.
+
+CORREÇÃO DO TÍTULO — 02/12/2026
+Os quatro PNGs foram regenerados nos mesmos nomes. A primeira linha do título
+foi elevada e as duas linhas passaram a lettering nominal de 95px, mantendo o
+corpo. O intervalo entre as bases passou de 85 para 105px; com a menor altura
+das letras, o acento de é fica claramente separado do C de Como.
+Conferência visual em 1080 e 360px concluída nas duas imagens: não parece mais
+Çomo, não há colisão com o logo nem cortes. Texto, mapas, setas, custos e
+legenda preservados. Os testes e o hash de dijkstra.md continuam passando.
