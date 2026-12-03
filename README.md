@@ -99,6 +99,8 @@ Documentação interativa em `http://127.0.0.1:8000/docs`. O GTFS da SPTrans nã
 | `GET /linhas/{linha}/estacoes` | Estações de uma linha, em ordem |
 | `GET /estacoes/{nome}` | Linhas e ligações a pé de uma estação |
 
+**Ver o cálculo no terminal, etapa por etapa:** `cd backend && uv run python demo.py "Vila Madalena" "Sé"` (precisa do GTFS).
+
 **Testes:** `cd backend && uv run pytest` (usam um feed sintético, não precisam do GTFS).
 
 **Banco** (usado a partir do Dia 3):

@@ -75,3 +75,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-proposa
 O modo post05 grava apenas estes dois PNGs; os modos existentes continuam
 preservados. Licenças: vendor/NOTICE-hershey.txt e cabeçalho lettering.mjs
 para dados Hershey, licenças MIT das bibliotecas e OFL junto aos TTFs.
+
+-------------------------------------------------------------------------
+PRINT DO TERMINAL (enviado pelo dono, 02/12/2026)
+- terminal-jardim-silveira-masp.png: execução real de backend/demo.py,
+  Jardim Silveira -> masp, perfil comum. Tempos ESTIMADOS; tarifa não
+  confirmada em Osasco e Pinheiros. O caminho não foi conferido em fonte oficial.
