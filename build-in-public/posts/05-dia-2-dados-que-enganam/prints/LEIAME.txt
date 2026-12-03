@@ -15,3 +15,63 @@ Proveniência dos números: 214 min e regra de correção constam da ADR-012. Os
 Cuidados editoriais: velocidades e trajetos não foram conferidos em documento oficial; as tarifas têm conferência oficial. Os testes passando não comprovam que os tempos correspondem à operação real. Não sugerir que já há IA, chat, tela ou cobertura funcional de ônibus.
 
 Usar apenas recortes de documentos ou composição editorial identificada como tal. Sem terminal, barra de endereço, caminhos pessoais, e-mails, chaves, tokens, portal autenticado ou dados brutos do feed. Não capturar tela de funcionalidade ainda não entregue.
+
+-------------------------------------------------------------------------
+ENTREGA DE DESIGN — TRAÇO — 02/12/2026
+
+Arquivos finais:
+- hero.png: 1080x1350.
+- hero-360.png: prévia bicúbica, 360x450.
+
+Ideia única: dado oficial também erra; a revisão do modelo muda a estimativa.
+Título: Dado oficial também erra. (4 palavras)
+Apoio: Mauá a Jundiaí. (3 palavras)
+
+Composição editorial no papel, não captura de execução: 214 min, Antes: com
+desvio, ligado por seta modelo revisto a 139 min, Depois. Cada resultado tem
+seu próprio rótulo ESTIMATIVA. Rodapé explícito: COMPARAÇÃO EDITORIAL e
+Sem conferência independente do tempo. Não há alegação de duração real,
+economia do passageiro, velocidade da API, trajeto oficialmente conferido,
+IA, chat ou interface entregue.
+
+PROVENIÊNCIA ATUALIZADA
+Esta seção atualiza a orientação inicial acima: ambos os tempos agora estão
+registrados em docs/validacao-trajetos.md, seção Medições de 02/12/2026,
+linha Mauá → Jundiaí (estimativa do planejador): 214 min com desvio pela
+Linha 8; depois, 139 min, 1 baldeação. O documento afirma que os tempos são
+saídas do planejador, sem conferência em fonte independente.
+A arte usa apenas os dois tempos e a existência do desvio; não representa
+estações ou o traçado de uma rota real. A seta liga resultados da comparação.
+ADR-012 em docs/decisoes.md explica a revisão da estimativa pela distância.
+O post.md fornece a narrativa e foi preservado integralmente. Os 139 min
+não são apresentados como citação da ADR-012.
+
+IDENTIDADE E QA
+- Mesmo sistema do post 04: tag Dia 2, logo fundido ao papel por multiply,
+  papel creme, grafite com grão, lettering Hershey por traço em títulos e
+  números; Sunrise reforçada nos textos, Reenie na nota modelo revisto.
+- Layout aberto, com mais de 35% de vazio estimado. Nenhum bloco de interface,
+  tabela de execução ou print simulado. Vermelho destaca o título, os avisos
+  de estimativa, a ligação e o resultado posterior.
+- PNGs finais abertos em 1080 e 360px: sem cortes, texto sobreposto ou caixa
+  retangular no logo. Título, números, rota e ESTIMATIVA legíveis no celular.
+- Acentos auditados palavra por palavra: também, Mauá, Jundiaí, COMPARAÇÃO,
+  conferência. Teste de texto literal e casos negativos em validate-lettering.mjs
+  ampliado; duas ocorrências obrigatórias de ESTIMATIVA e ressalva final.
+  Cobertura real dos TTFs inclui í, além dos acentos já usados pela série.
+- Nenhum terminal, caminho pessoal, e-mail, token, portal autenticado ou feed
+  bruto na arte. As imagens são composição editorial identificada como tal.
+- Heróis anteriores e post.md preservados por SHA-256. Nada publicado; sem git.
+
+REPRODUÇÃO
+Gerador: assets/design/build-post05-hero.mjs.
+Fonte HTML gerada: assets/design/post05-hero.html (incluído no .gitignore local).
+Reutiliza os recursos aprovados do post01-A3.html, já gerado no workspace.
+
+node assets/design/build-post05-hero.mjs
+node assets/design/validate-lettering.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-proposals.ps1 -Only post05
+
+O modo post05 grava apenas estes dois PNGs; os modos existentes continuam
+preservados. Licenças: vendor/NOTICE-hershey.txt e cabeçalho lettering.mjs
+para dados Hershey, licenças MIT das bibliotecas e OFL junto aos TTFs.

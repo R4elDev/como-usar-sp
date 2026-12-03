@@ -8,7 +8,8 @@ if($Only){
  if($Only -eq 'series'){$targets=@(@('post02-hero',1080,1350),@('post03-hero',1080,1350))}
  elseif($Only -eq 'post01-A3'){$targets=@(,@('post01-A3',1080,1350))}
  elseif($Only -eq 'post04'){$targets=@(,@('post04-hero',1080,1350))}
- else{throw 'Only accepts post01-A3, series or post04'}
+ elseif($Only -eq 'post05'){$targets=@(,@('post05-hero',1080,1350))}
+ else{throw 'Only accepts post01-A3, series, post04 or post05'}
 }
 $outputFiles=@{}
 if($FinalHeroes -and $Only -ne 'series'){throw 'FinalHeroes requires -Only series and never renders post 01'}
@@ -24,6 +25,11 @@ foreach($target in $targets){
   $post04Folder=Join-Path $designRoot '../../posts/04-dia-1-o-que-construimos/prints'
   New-Item -ItemType Directory -Force $post04Folder | Out-Null
   $outputFile=[IO.Path]::GetFullPath((Join-Path $post04Folder 'hero.png'))
+ }
+ if($Only -eq 'post05'){
+  $post05Folder=Join-Path $designRoot '../../posts/05-dia-2-dados-que-enganam/prints'
+  New-Item -ItemType Directory -Force $post05Folder | Out-Null
+  $outputFile=[IO.Path]::GetFullPath((Join-Path $post05Folder 'hero.png'))
  }
  $outputFiles[$name]=$outputFile
  $profile=Join-Path $designRoot '.audit/chrome-render'
@@ -41,7 +47,7 @@ foreach($target in $targets){
  $graphics=[Drawing.Graphics]::FromImage($small)
  $graphics.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
  $graphics.DrawImage($original,0,0,$small.Width,$small.Height)
- $smallFile=if($FinalHeroes -or $Only -eq 'post04'){Join-Path ([IO.Path]::GetDirectoryName($sourceFile)) 'hero-360.png'}else{Join-Path $designRoot "proposals/$name-360.png"}
+ $smallFile=if($FinalHeroes -or $Only -eq 'post04' -or $Only -eq 'post05'){Join-Path ([IO.Path]::GetDirectoryName($sourceFile)) 'hero-360.png'}else{Join-Path $designRoot "proposals/$name-360.png"}
  $small.Save($smallFile,[Drawing.Imaging.ImageFormat]::Png)
  $graphics.Dispose();$small.Dispose();$original.Dispose()
 }

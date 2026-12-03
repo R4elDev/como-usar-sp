@@ -30,7 +30,7 @@ assert(curved.strokes[0].points.length>24);
 // Also exercise words not currently present in the poster, for future captions.
 // "é"/"e" and "nó"/"no" are valid word pairs. Exact caption comparisons
 // below enforce their contextual spelling without rejecting a valid contraction.
-const required=['decisão','decisões','fundação','lápis','não','até','ônibus','metrô','única','paráfrase','conclusão','código','instruções','informação','Bússola','conferência','verificações'];
+const required=['Mauá','Jundiaí','também','comparação','decisão','decisões','fundação','lápis','não','até','ônibus','metrô','única','paráfrase','conclusão','código','instruções','informação','Bússola','conferência','verificações'];
 const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 function assertPortugueseAccents(text){
  const lookup=new Map(required.map(word=>[fold(word),word]));
@@ -44,6 +44,7 @@ const seriesCaptions={
  'post02-hero.html':['Antes do código,','as instruções.','CLAUDE.md','passos + verificações','Skill é procedimento.','10 skills','delegar','nó do grafo','decisão','avaliar','curar dados','relatar','tarifas','publicar','GTFS','fechar o dia','contexto','como agir'],
  'post03-hero.html':['Delegar pesquisa.','Conferir os fatos.','Maestro','fonte independente','Pesquisa pede conferência.','Farol','pesquisa','Trilho','pesquisa','Bússola','pesquisa','Pena','relata','conferir','tarifas bateram'],
  'post04-hero.html':['A fundação','antes do código.','1.351','7','9','11','12','8','lápis','Do dado validado ao blog no ar.','DADOS','DECISÕES','HARNESS','AGENTES','DESIGN','BLOG NO AR','ônibus','trem','metrô','registradas','skills','como-usar-sp-blog.netlify.app','premissa','corrigida','em','equipe','Dia 2'],
+ 'post05-hero.html':['Dia 2','Dado oficial','também erra.','214','139','Mauá a Jundiaí','Antes: com desvio','min','ESTIMATIVA','modelo','revisto','Depois','min','ESTIMATIVA','COMPARAÇÃO EDITORIAL','Sem conferência independente do tempo.'],
 };
 for(const [filename,expected]of Object.entries(seriesCaptions)){
  const url=new URL(filename,import.meta.url);
@@ -53,6 +54,10 @@ for(const [filename,expected]of Object.entries(seriesCaptions)){
  const captions=[...markup.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(m=>m[1]);
  assert.deepEqual([...headings,...captions],expected,'Reviewed Portuguese copy: '+filename);
  [...headings,...captions].forEach(assertPortugueseAccents);
+ if(filename==='post05-hero.html'){
+  assert.equal(captions.filter(s=>s==='ESTIMATIVA').length,2,'Both estimates must carry their own label');
+  assert(captions.includes('Sem conferência independente do tempo.'),'Keep the uncertainty visible');
+ }
 }
 const a3URL=new URL('post01-A3.html',import.meta.url);
 if(fs.existsSync(a3URL)){
@@ -90,7 +95,7 @@ function glyphID(buffer,codePoint){
 }
 for(const filename of ['ReenieBeanie.ttf','WaitingfortheSunrise.ttf']){
  const fontBuffer=fs.readFileSync(new URL('../fonts/'+filename,import.meta.url));
- for(const char of 'ãçõéôáú')assert(glyphID(fontBuffer,char.codePointAt(0))>0,filename+' must have '+char);
+ for(const char of 'ãçõéôáúí')assert(glyphID(fontBuffer,char.codePointAt(0))>0,filename+' must have '+char);
 }
 console.log('Portuguese accent guard passed, including negative cases, A3 captions and real TTF coverage: ã ç õ é ô á ú.');
 console.log('Validated deterministic output, ordered pen lifts, pressure, segment widths, accents, cubic sampling and missing glyph errors.');
