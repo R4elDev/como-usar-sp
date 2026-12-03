@@ -1,0 +1,47 @@
+DIJKSTRA, PASSO A PASSO — DUAS IMAGENS
+
+Ordem de leitura:
+1. dijkstra-passo-a-passo.png — 1080x1350; definição, regra, passos A e B.
+2. dijkstra-passo-a-passo-02.png — 1080x1350; passos C e D, caminho final.
+Prévias: dijkstra-passo-a-passo-360.png e dijkstra-passo-a-passo-02-360.png.
+
+Foram usadas duas imagens porque a definição, a regra e quatro mapas com
+suas frases não caberiam legíveis numa única imagem. Ambas mantêm o título
+Como o caminho é escolhido e o apoio Algoritmo de Dijkstra, passo a passo.
+Texto explicativo na própria arte; não depende da legenda do post.
+
+Conteúdo exclusivamente de assets/design/brief-dijkstra.md:
+- Origem A, destino D; A→B 2, A→C 5, B→C 1, B→D 7, C→D 2.
+- A: custo 0; vizinhos B=2, C=5, D desconhecido.
+- B: custo 2; C passa de 5 para 3, D=9.
+- C: custo 3; D passa de 9 para 5.
+- D: custo 5; caminho A→B→C→D destacado em vermelho.
+- Círculo vermelho destaca o ponto resolvido naquele passo. As setas
+  preservam direção e custo em todos os quatro mapas.
+- Exemplo ilustrativo e custos sem unidade escritos nas duas imagens.
+- Biblioteca NetworkX creditada na primeira imagem. Não se atribui a criação
+  do algoritmo ao projeto. O gerador só confere os cálculos do exemplo.
+- Fecho: Mais paradas, menos custo. No Como Usar SP: tempo estimado,
+  em segundos. Não há minutos reais ou uma rede real neste exemplo.
+
+Revisão:
+- PNGs abertos em tamanho integral e em 360px; frases, pesos e setas legíveis,
+  sem cortes, sobreposições de texto ou logo dentro de uma caixa.
+- Acentos conferidos: é, escolhido, ligações, Começo, vizinhos, Círculo,
+  ilustrativo, biblioteca. Tipografia de traço nos títulos; fonte de leitura
+  nos parágrafos longos para manter a explicação legível no celular.
+- Custos intermediários e soma final 2+1+2=5 conferidos pelo gerador.
+- Legenda posts/05-dia-2-dados-que-enganam/dijkstra.md preservada por SHA-256:
+  783cc5debb13a6266c8fef8d93bdb36b705636f7ab9b4bb2a713c8508ef99c8c.
+- Nada de IA, chat, tela entregue, dados pessoais, terminal ou publicação.
+- Sem git. Nenhum herói anterior alterado.
+
+Reprodução:
+node assets/design/build-dijkstra-study.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File assets/design/render-dijkstra-study.ps1
+
+SVGs intermediários ficam em assets/design/.audit/dijkstra-1.svg e dijkstra-2.svg,
+ignorados; não são material de publicação. O gerador reutiliza a textura e o
+logo fundido do post01-A3.html, já presente no workspace. Avisos Hershey em
+assets/design/vendor/NOTICE-hershey.txt e no cabeçalho de lettering.mjs;
+fontes digitais com OFL em assets/fonts/. Publicação fica com o dono.
