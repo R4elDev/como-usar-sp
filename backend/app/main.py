@@ -5,6 +5,10 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
 
+from app.agents.modelos import criar_bedrock
+from app.config import Configuracao
+from app.observabilidade import criar_rastreio
+from app.schemas.conversa import PedidoConversa, RespostaConversa
 from app.schemas.rede import Estacao, EstacoesDaLinha, Linha, Modal
 from app.schemas.trajeto import (
     MesmaEstacao,
@@ -16,6 +20,7 @@ from app.schemas.trajeto import (
     Tarifa,
     TrajetoEncontrado,
 )
+from app.services.conversa import Assistente
 from app.services.grafo import Rede, carregar_curado, construir_rede
 from app.services.gtfs import carregar
 from app.services.rotas import planejar
@@ -32,9 +37,16 @@ TARIFAS = carregar_tabela(Path(os.getenv("TARIFAS_PATH", RAIZ / "datasets" / "ta
 async def lifespan(app: FastAPI):
     # Monta o grafo uma vez, na subida. Sem o feed, a API sobe mas /trajeto responde 503.
     app.state.rede = None
+    app.state.assistente = None
     if GTFS_DIR.exists():
         app.state.rede = construir_rede(carregar(GTFS_DIR), carregar_curado(CURADO))
+    cfg = Configuracao()
+    cliente, rastreio = criar_rastreio(cfg)
+    if app.state.rede and cfg.tem_bedrock:
+        app.state.assistente = Assistente(criar_bedrock(cfg), app.state.rede, TARIFAS, rastreio)
     yield
+    if cliente:
+        cliente.flush()
 
 
 app = FastAPI(title="Como Usar SP", version="0.1.0", lifespan=lifespan)
@@ -92,3 +104,11 @@ def trajeto(
     resposta = TrajetoEncontrado.model_validate(t)
     resposta.tarifa = Tarifa.model_validate(calcular(t, TARIFAS, perfil))
     return resposta
+
+
+@app.post("/conversa", responses={503: {"description": "IA ou dados indisponíveis"}})
+def conversa(pedido: PedidoConversa) -> RespostaConversa:
+    assistente = getattr(app.state, "assistente", None)
+    if assistente is None:
+        raise HTTPException(503, "A conversa está indisponível: IA ou dados não configurados.")
+    return assistente.perguntar(pedido.mensagem, pedido.conversa_id)

@@ -17,9 +17,10 @@ e trocar de linha paga. Todos os tempos são médias, nunca horário exato.
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import networkx as nx
@@ -35,6 +36,14 @@ def normalizar(texto: str) -> str:
         c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn"
     )
     return " ".join(sem_acento.split())
+
+
+_PREFIXO = re.compile(r"^(?:(?:a|o|na|no) )?(?:(?:estacao|metro|trem)(?: (?:da|de|do))? )?(?=\S)")
+
+
+def simplificar(texto: str) -> str:
+    """normalizar + ignora hífen e prefixos como "estação da"."""
+    return _PREFIXO.sub("", " ".join(normalizar(texto).replace("-", " ").split()))
 
 
 def headway_medio(faixas: list[tuple[int, int, int]]) -> tuple[int, bool]:
@@ -70,6 +79,8 @@ class Rede:
     # nome ou apelido normalizado -> stop_ids de metrô/trem
     estacoes: dict[str, set[str]]
     nomes_oficiais: dict[str, str]
+    # termo que aponta para mais de uma estação -> opções a oferecer
+    ambiguos: dict[str, list[str]] = field(default_factory=dict)
 
 
 def _estacoes_trilhos(feed: Feed, curado: dict) -> tuple[dict[str, set[str]], dict[str, str]]:
@@ -149,12 +160,20 @@ def construir_rede(feed: Feed, curado: dict | None = None) -> Rede:
                                custo=m["segundos"], fonte=m["fonte"])
 
     g.graph["viagens_sem_frequencia"] = sem_frequencia
-    return Rede(g, feed, estacoes, oficiais)
+    ambiguos = {}
+    for termo, opcoes in curado.get("nomes_ambiguos", {}).items():
+        conhecidas = [oficiais[normalizar(o)] for o in opcoes if normalizar(o) in oficiais]
+        if conhecidas:
+            ambiguos[simplificar(termo)] = conhecidas
+    return Rede(g, feed, estacoes, oficiais, ambiguos)
 
 
 def achar_estacao(rede: Rede, texto: str) -> tuple[str, set[str]] | None:
     """Acha uma estação de metrô/trem pelo nome ou apelido. None = não sabemos."""
     chave = normalizar(texto)
+    if chave not in rede.estacoes:
+        simples = simplificar(texto)
+        chave = next((k for k in rede.estacoes if " ".join(k.replace("-", " ").split()) == simples), "")
     ids = rede.estacoes.get(chave)
     if not ids:
         return None

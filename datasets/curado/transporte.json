@@ -25,8 +25,14 @@
     {"de": "Pinheiros", "para": "Pinheiros Metrô", "segundos": 240, "fonte": "estimado"},
     {"de": "Vila Prudente", "para": "Vila Prudente (monotrilho)", "segundos": 240, "fonte": "estimado"}
   ],
+  "nomes_ambiguos": {
+    "_por_que": "Termos que servem a várias estações: o assistente pergunta em vez de escolher. Lista escrita à mão, não verificada.",
+    "avenida paulista": ["Consolação", "Trianon-masp", "Brigadeiro"],
+    "av paulista": ["Consolação", "Trianon-masp", "Brigadeiro"]
+  },
+  "_sobre_nomes_alternativos": "Apelidos escritos à mão, sem fonte consultada.",
   "nomes_alternativos": {
-    "Trianon-masp": ["masp", "trianon", "avenida paulista"],
+    "Trianon-masp": ["masp", "trianon"],
     "Palmeiras - Barra Funda": ["barra funda", "terminal barra funda"],
     "Sé": ["se", "praca da se", "catedral da se"],
     "Corinthians-itaquera": ["itaquera", "arena corinthians"],

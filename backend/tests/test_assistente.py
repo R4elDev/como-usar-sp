@@ -1,0 +1,174 @@
+"""Grafo de IA com LLM de mentira: sem rede, sem chave e sem custo."""
+
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
+
+from app.agents.modelos import criar_simulado
+from app.agents.resposta import conferir_texto
+from app.evaluation.validador import validar_trajeto
+from app.main import app
+from app.schemas.trajeto import TrajetoEncontrado
+from app.services.conversa import Assistente
+from app.services.grafo import construir_rede
+from app.services.gtfs import carregar
+from app.services.rotas import planejar
+from app.services.tarifas import carregar_tabela
+from app.tools.resolver import resolver
+
+FIXTURE = Path(__file__).parent / "fixtures" / "gtfs"
+TARIFAS = carregar_tabela(Path(__file__).resolve().parents[2] / "datasets" / "tarifas.json")
+CURADO = {
+    "baldeacao_mesmo_nome": {"segundos": 240, "fonte": "estimado"},
+    "nomes_ambiguos": {"avenida": ["Estação A", "Estação C"]},
+    "nomes_alternativos": {"Estação D": ["fim da linha"]},
+}
+REDE = construir_rede(carregar(FIXTURE), CURADO)
+
+
+def llm(*intencoes, texto=""):
+    """Devolve as intenções em ordem; para a redação, devolve `texto`."""
+    fila = list(intencoes)
+    pedidos = []
+
+    def responder(mensagens):
+        pedidos.append(mensagens)
+        if '"tipo"' in mensagens[0].content:
+            return AIMessage(json.dumps(fila.pop(0)))
+        return AIMessage(texto)
+
+    modelo = RunnableLambda(responder)
+    return modelo, pedidos
+
+
+def trajeto(origem="Estação A", destino="Estação D", **extra):
+    return {"tipo": "trajeto", "origem": origem, "destino": destino, **extra}
+
+
+def assistente(*intencoes, texto=""):
+    modelo, pedidos = llm(*intencoes, texto=texto)
+    return Assistente(modelo, REDE, TARIFAS), pedidos
+
+
+def test_trajeto_completo_com_dados_do_planejador():
+    a, pedidos = assistente(trajeto())
+    r = a.perguntar("como vou da A até a D?")
+    assert r.situacao == "respondido" and r.trajeto.num_baldeacoes == 1
+    assert r.trajeto.tarifa is not None
+    assert "Fontes:" in r.resposta and "Tempo estimado: 18 min" in r.resposta
+    assert len(pedidos) == 2  # só duas chamadas de LLM: entender e redigir
+
+
+def test_falta_origem_pergunta_e_a_memoria_completa():
+    a, pedidos = assistente(
+        {"tipo": "trajeto", "destino": "Estação D"}, {"tipo": "trajeto", "origem": "Estação A"}
+    )
+    r1 = a.perguntar("quero ir para a D")
+    assert r1.situacao == "precisa_info" and "De qual estação" in r1.resposta
+    assert len(pedidos) == 1  # pergunta de esclarecimento não gasta redação
+    r2 = a.perguntar("saio da A", r1.conversa_id)
+    assert r2.trajeto.origem == "Estação A" and r2.trajeto.destino == "Estação D"
+
+
+def test_continuacao_inverte_e_troca_perfil():
+    a, _ = assistente(trajeto(), {"tipo": "trajeto", "inverter": True, "perfil": "estudante"})
+    r1 = a.perguntar("de A para D")
+    r2 = a.perguntar("e a volta, como estudante?", r1.conversa_id)
+    estado = a.grafo.get_state(a.configuracao(r1.conversa_id)).values
+    assert (estado["origem"], estado["destino"]) == ("Estação D", "Estação A")
+    assert estado["perfil"] == "estudante"
+    # a rede de teste só tem viagens de ida: a volta não existe e isso é dito, não inventado
+    assert r2.situacao == "nao_sei" and r2.trajeto is None
+
+
+def test_continuacao_troca_so_o_perfil():
+    a, _ = assistente(trajeto(), {"tipo": "trajeto", "perfil": "estudante"})
+    r1 = a.perguntar("de A para D")
+    r2 = a.perguntar("e como estudante?", r1.conversa_id)
+    assert r2.trajeto.destino == "Estação D" and r2.trajeto.tarifa.perfil == "estudante"
+
+
+def test_conversas_diferentes_nao_se_misturam():
+    a, _ = assistente(trajeto(), {"tipo": "trajeto", "inverter": True})
+    a.perguntar("de A para D")
+    assert a.perguntar("e a volta?").situacao == "precisa_info"
+
+
+def test_lugar_desconhecido_nao_inventa():
+    a, _ = assistente(trajeto(destino="Atlântida"))
+    r = a.perguntar("de A para Atlântida")
+    assert r.situacao == "precisa_info" and r.trajeto is None and "Não encontrei" in r.resposta
+
+
+def test_nome_ambiguo_pergunta_em_vez_de_escolher():
+    a, _ = assistente(trajeto(destino="avenida"))
+    r = a.perguntar("de A para a avenida")
+    assert r.trajeto is None and "Estação A ou Estação C" in r.resposta
+
+
+def test_status_de_linha_e_declarado_como_desconhecido():
+    a, _ = assistente({"tipo": "status", "linha": "1"})
+    r = a.perguntar("a linha 1 está parada?")
+    assert r.situacao == "nao_sei" and "tempo real" in r.resposta
+
+
+def test_informa_estacoes_da_linha():
+    a, _ = assistente({"tipo": "linha", "linha": "linha 1"})
+    assert "Estação B" in a.perguntar("quais estações da linha 1?").resposta
+
+
+def test_ia_devolvendo_lixo_vira_erro_amigavel():
+    a = Assistente(RunnableLambda(lambda _: AIMessage("não sei fazer JSON")), REDE, TARIFAS)
+    r = a.perguntar("oi")
+    assert r.situacao == "erro" and r.trajeto is None
+
+
+def test_texto_da_ia_que_inventa_linha_e_descartado():
+    a, _ = assistente(trajeto(), texto="Pegue a Linha 9 até Estação B e Estação D.")
+    r = a.perguntar("de A para D")
+    assert "Linha 9" not in r.resposta and "1. Em Estação A" in r.resposta
+
+
+def test_texto_correto_da_ia_e_mantido():
+    texto = "Suba na Estação A, desça na Estação B e siga até a Estação D."
+    a, _ = assistente(trajeto(), texto=texto)
+    assert a.perguntar("de A para D").resposta.startswith(texto)
+
+
+def test_conferencia_rejeita_preco_escrito_pela_ia():
+    t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação C"))
+    assert conferir_texto("Vá até Estação C por R$ 3,00", t) == "escreveu um preço"
+
+
+def test_validador_reprova_trajeto_adulterado():
+    t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação D"))
+    assert validar_trajeto(REDE, t) == []
+    falso = t.etapas[0].model_copy(update={"desembarque": "Estação E"})
+    assert validar_trajeto(REDE, t.model_copy(update={"etapas": [falso, t.etapas[1]]}))
+
+
+def test_resolver_ignora_prefixo_e_sugere_parecidas():
+    assert resolver(REDE, "estação da Estação A").nome == "Estação A"
+    assert resolver(REDE, "o fim da linha").nome == "Estação D"
+    parecida = resolver(REDE, "fim da linhaa")
+    assert parecida.nome is None and parecida.opcoes == ["Estação D"]
+
+
+def test_llm_simulada_entende_o_formato_simples():
+    r = Assistente(criar_simulado(), REDE, TARIFAS).perguntar("de Estação A para Estação C")
+    assert r.trajeto.destino == "Estação C"
+
+
+def test_api_conversa_sem_ia_configurada_responde_503():
+    app.state.assistente = None
+    assert TestClient(app).post("/conversa", json={"mensagem": "oi"}).status_code == 503
+
+
+def test_api_conversa():
+    app.state.assistente = Assistente(criar_simulado(), REDE, TARIFAS)
+    r = TestClient(app).post("/conversa", json={"mensagem": "de Estação A para Estação C"})
+    assert r.status_code == 200 and r.json()["situacao"] == "respondido"
+    app.state.assistente = None

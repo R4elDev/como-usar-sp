@@ -1,0 +1,64 @@
+"""Contratos da conversa: o que a IA pode devolver e o estado que percorre o grafo."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, StringConstraints
+
+from app.schemas.trajeto import Perfil, TrajetoEncontrado
+
+Mensagem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+Situacao = Literal["respondido", "precisa_info", "nao_sei", "erro"]
+
+
+class Intencao(BaseModel):
+    """O que o Intent Analyzer (LLM) entendeu. Só texto da pessoa: nada aqui é dado confirmado."""
+
+    tipo: Literal["trajeto", "estacao", "linha", "status", "fora_do_escopo"]
+    origem: str | None = Field(default=None, max_length=100)
+    destino: str | None = Field(default=None, max_length=100)
+    estacao: str | None = Field(default=None, max_length=100)
+    linha: str | None = Field(default=None, max_length=40)
+    perfil: Perfil | None = None
+    inverter: bool = False
+
+
+class Turno(BaseModel):
+    autor: Literal["pessoa", "assistente"]
+    texto: str
+
+
+class Estado(BaseModel):
+    """Estado do grafo. Os campos de memória sobrevivem entre as mensagens da mesma conversa;
+    os demais são zerados a cada nova mensagem."""
+
+    mensagem: str = ""
+
+    # memória da conversa
+    historico: list[Turno] = Field(default_factory=list)
+    origem: str | None = None
+    destino: str | None = None
+    perfil: Perfil = "comum"
+
+    # desta mensagem
+    intencao: Intencao | None = None
+    proximo: Literal["planejar", "informar", "responder"] = "responder"
+    trajeto: TrajetoEncontrado | None = None
+    informacao: str | None = None
+    problemas: list[str] = Field(default_factory=list)
+    aviso_interno: str | None = None  # por que caímos num texto pronto, se caímos
+    resposta: str = ""
+    situacao: Situacao = "respondido"
+
+
+class PedidoConversa(BaseModel):
+    mensagem: Mensagem
+    conversa_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9-]{8,64}$")
+
+
+class RespostaConversa(BaseModel):
+    conversa_id: str
+    situacao: Situacao
+    resposta: str
+    trajeto: TrajetoEncontrado | None = None
