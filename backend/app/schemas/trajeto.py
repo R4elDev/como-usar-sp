@@ -65,6 +65,7 @@ class TrajetoEncontrado(_DoDominio):
     minutos_total: float = Field(ge=0)
     aviso: str = AVISO_TEMPOS
     tarifa: Tarifa | None = None
+    lugares: list[str] = Field(default_factory=list)  # origem ou destino achados no mapa
 
 
 class MesmaEstacao(BaseModel):

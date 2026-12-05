@@ -151,3 +151,12 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Mudança (05/12/2026):** a pedido do dono, o juiz passou a conferir toda fala livre e também se ela faz sentido para o que a pessoa disse (`judge-conversa-v4`). O código reconhece as estações da mensagem, obriga a ferramenta quando a IA só fala e barra dúvida sobre estação que existe. O juiz ainda aprovou, na calibração, negar uma estação, trocar origem por destino e perguntar de novo o que foi dito.
 - **Revisitar se:** a cota limitar o uso publicado, aparecer invenção que as regras deixem passar, ou a espera incomodar.
 
+## ADR-019 — Lugares são achados no OpenStreetMap e levados à estação mais próxima
+
+- **Data:** 05/12/2026
+- **Status:** aceita pelo dono em 05/12/2026.
+- **Contexto:** a pessoa quer ir a lugares (loja, museu, endereço), não só a estações. A IA não pode dizer de memória onde um lugar fica.
+- **Decisão:** quando origem ou destino não é estação nem nome parecido, consultar o Nominatim público, limitado à Grande São Paulo, e escolher a estação mais próxima em linha reta (até 3 km). A resposta mostra o nome e o endereço achados.
+- **Consequências:** o texto do lugar digitado é enviado a um serviço externo. O serviço pede no máximo uma busca por segundo, identificação e crédito; não serve para muito tráfego. Linha reta não é o caminho a pé, e o resultado pode ser o lugar errado: por isso o endereço fica à vista.
+- **Revisitar se:** o uso passar do limite do serviço, os resultados errarem com frequência ou for preciso rota a pé.
+

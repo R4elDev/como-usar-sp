@@ -25,6 +25,13 @@ describe("apresentação da resposta", () => {
     });
   });
 
+  it("deixa à vista o lugar achado no mapa", () => {
+    const comLugar = { ...trajeto(5), lugares: ["Achei a Loja no OpenStreetMap."] };
+    expect(apresentar(mensagem({ trajeto: comLugar })).frase).toBe(
+      "Achei a Loja no OpenStreetMap. Achei seu caminho até Higienópolis. Olha só:",
+    );
+  });
+
   it("mostra inteiro sem rota, em erro ou na fala da pessoa", () => {
     for (const parte of [{ trajeto: null }, { situacao: "erro" as const }, { autor: "pessoa" as const }]) {
       expect(apresentar(mensagem(parte))).toEqual({ frase: "Texto longo.", explicacao: null });

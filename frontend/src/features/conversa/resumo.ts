@@ -12,7 +12,9 @@ export interface Apresentacao {
 export function apresentar({ autor, texto, situacao, trajeto }: Mensagem): Apresentacao {
   // Só resume resposta com rota: pergunta, "não sei" e erro aparecem inteiros.
   if (autor !== "assistente" || situacao !== "respondido" || !trajeto) return { frase: texto, explicacao: null };
-  return { frase: `Achei seu caminho até ${trajeto.destino}. Olha só:`, explicacao: texto };
+  const achado = trajeto.lugares ?? [];
+  const frase = [...achado, `Achei seu caminho até ${trajeto.destino}. Olha só:`].join(" ");
+  return { frase, explicacao: texto };
 }
 
 const simples = (nome: string) => nome.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();

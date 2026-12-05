@@ -42,14 +42,14 @@ def _proximo_passo(no: str, saida: dict) -> str | None:
 
 
 class Assistente:
-    def __init__(self, llm, rede: Rede, tarifas: dict, rastreio=None, cliente=None):
+    def __init__(self, llm, rede: Rede, tarifas: dict, rastreio=None, cliente=None, lugares=None):
         # memória em processo: some quando o servidor reinicia (ADR-014)
         memoria = InMemorySaver(
             serde=JsonPlusSerializer(
                 allowed_msgpack_modules=[(t.__module__, t.__name__) for t in _TIPOS_DO_ESTADO]
             )
         )
-        self.grafo = montar_grafo(llm, rede, tarifas, memoria)
+        self.grafo = montar_grafo(llm, rede, tarifas, memoria, lugares)
         self.rastreio = rastreio
         self.cliente = cliente
 

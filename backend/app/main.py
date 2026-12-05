@@ -34,6 +34,7 @@ from app.tools.estacoes import (
     listar_linhas,
     motivo_sem_trajeto,
 )
+from app.tools.lugares import Nominatim
 
 RAIZ = Path(__file__).resolve().parents[2]
 GTFS_DIR = Path(os.getenv("GTFS_DIR", RAIZ / "datasets" / "raw" / "_sptrans_gtfs"))
@@ -51,7 +52,7 @@ async def lifespan(app: FastAPI):
     cfg = Configuracao()
     cliente, rastreio = criar_rastreio(cfg)
     if app.state.rede and cfg.tem_bedrock:
-        app.state.assistente = Assistente(criar_bedrock(cfg), app.state.rede, TARIFAS, rastreio, cliente)
+        app.state.assistente = Assistente(criar_bedrock(cfg), app.state.rede, TARIFAS, rastreio, cliente, lugares=Nominatim())
     yield
     if cliente:
         cliente.flush()

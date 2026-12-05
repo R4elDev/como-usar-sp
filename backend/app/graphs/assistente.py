@@ -32,6 +32,13 @@ from app.services.grafo import Rede
 from app.services.rotas import planejar
 from app.services.tarifas import calcular
 from app.tools.estacoes import consultar_estacao, estacoes_da_linha, listar_linhas
+from app.tools.lugares import (
+    LONGE_DEMAIS_M,
+    Buscador,
+    MapaIndisponivel,
+    estacao_mais_proxima,
+    explicar,
+)
 from app.tools.resolver import resolver
 
 log = logging.getLogger(__name__)
@@ -62,21 +69,42 @@ def montar_grafo(
     rede: Rede,
     tarifas: dict,
     memoria: BaseCheckpointSaver | None = None,
+    lugares: Buscador | None = None,
 ):
+    def pelo_mapa(texto: str) -> tuple[str | None, str]:
+        """(estação mais próxima, o que dizer). Sem estação quando o lugar não serve."""
+        pedir = "Qual estação fica perto?"
+        try:
+            lugar = lugares(texto) if lugares else None
+        except MapaIndisponivel:
+            return None, f'Não consegui consultar o mapa para achar "{texto}". {pedir}'
+        if lugar is None:
+            resto = "Ainda não busco endereços nem pontos de ônibus. " if not lugares else ""
+            onde = "entre as estações de metrô e trem" + (" nem no mapa" if lugares else "")
+            return None, f'Não encontrei "{texto}" {onde}. {resto}{pedir}'
+        estacao, distancia = estacao_mais_proxima(rede, lugar)
+        if distancia > LONGE_DEMAIS_M:
+            return None, f"{explicar(lugar, estacao, distancia)} É longe para ir a pé. {pedir}"
+        return estacao, explicar(lugar, estacao, distancia)
+
     def pedir_rota(args: dict, memo: dict) -> tuple[str, str, bool]:
         """(retorno da ferramenta, situação, pronto para planejar). Atualiza a memória."""
         origem, destino = memo["origem"], memo["destino"]
+        notas = {"origem": memo.get("nota_origem"), "destino": memo.get("nota_destino")}
         if args.get("inverter"):
             origem, destino = destino, origem
+            notas = {"origem": notas["destino"], "destino": notas["origem"]}
         origem, destino = args.get("origem") or origem, args.get("destino") or destino
         if args.get("perfil") in PERFIS:
             memo["perfil"] = args["perfil"]
-        perguntas = []
+        perguntas, achados = [], []
         for campo, texto, falta in (
             ("origem", origem, "De qual estação você vai sair?"),
             ("destino", destino, "Para qual estação você quer ir?"),
         ):
             memo[campo] = None
+            nova = args.get(campo)  # a nota do mapa só vale enquanto o lugar for o mesmo
+            memo[f"nota_{campo}"] = None if nova else notas[campo]
             if not texto:
                 perguntas.append(falta)
                 continue
@@ -86,12 +114,14 @@ def montar_grafo(
             elif r.opcoes:
                 perguntas.append(f'Sobre "{texto}", você quis dizer {_ou(r.opcoes)}?')
             else:
-                perguntas.append(
-                    f'Não encontrei "{texto}" entre as estações de metrô e trem. '
-                    "Ainda não busco endereços nem pontos de ônibus. Qual estação fica perto?"
-                )
+                estacao, fala = pelo_mapa(texto)
+                if estacao:
+                    memo[campo], memo[f"nota_{campo}"] = estacao, fala
+                    achados.append(fala)
+                else:
+                    perguntas.append(fala)
         if perguntas:
-            return "\n".join(perguntas), "precisa_info", False
+            return "\n".join([*achados, *perguntas]), "precisa_info", False
         return "ok", "respondido", True
 
     def info_estacao(nome: str) -> tuple[str, str]:
@@ -199,7 +229,10 @@ def montar_grafo(
         return {**saida, "resposta": texto, "proximo": "responder"}
 
     def ferramentas(estado: Estado) -> dict:
-        memo = {"origem": estado.origem, "destino": estado.destino, "perfil": estado.perfil}
+        memo = {
+            campo: getattr(estado, campo)
+            for campo in ("origem", "destino", "perfil", "nota_origem", "nota_destino")
+        }
         passos = list(estado.passos)
         extra: dict = {"proximo": "conversar"}
         for chamada in passos[-1].tool_calls:
@@ -230,8 +263,12 @@ def montar_grafo(
                 "situacao": "nao_sei",
             }
         if not t.etapas:
-            return {"resposta": f"Você já está em {t.destino}.", "situacao": "respondido"}
-        return {"trajeto": TrajetoEncontrado.model_validate(t)}
+            notas = [n for n in (estado.nota_origem, estado.nota_destino) if n]
+            fim = f"Você já está em {t.destino}."
+            return {"resposta": " ".join([*notas, fim]), "situacao": "respondido"}
+        notas = [n for n in (estado.nota_origem, estado.nota_destino) if n]
+        trajeto = TrajetoEncontrado.model_validate(t)
+        return {"trajeto": trajeto.model_copy(update={"lugares": notas})}
 
     def tarifar(estado: Estado) -> dict:
         valor = Tarifa.model_validate(calcular(estado.trajeto, tarifas, estado.perfil))

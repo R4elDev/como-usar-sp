@@ -41,6 +41,9 @@ class Estado(BaseModel):
     origem: str | None = None
     destino: str | None = None
     perfil: Perfil = "comum"
+    # quando a origem ou o destino veio de um lugar, o que foi achado no mapa
+    nota_origem: str | None = None
+    nota_destino: str | None = None
 
     # desta mensagem
     passos: list[AnyMessage] = Field(default_factory=list)  # chamadas de ferramenta e retornos

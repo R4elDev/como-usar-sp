@@ -41,6 +41,8 @@ export interface Trajeto {
   minutos_total: number;
   aviso: string;
   tarifa: Tarifa | null;
+  /** Origem ou destino achados no mapa: precisa ficar à vista. */
+  lugares?: string[];
 }
 
 export interface RespostaConversa {

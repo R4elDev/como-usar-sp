@@ -141,6 +141,8 @@ def rodape(t: TrajetoEncontrado) -> str:
     partes.append(t.aviso)
     partes.append("Não tenho informação em tempo real sobre o funcionamento das linhas.")
     fontes = "GTFS da SPTrans, com complementos nossos"
+    if t.lugares:
+        fontes += "; locais por © colaboradores do OpenStreetMap"
     if f:
         fontes += f"; tabela de tarifas vigente desde {f.vigente_desde} ({f.fonte_url})"
     partes.append(f"Fontes: {fontes}.")
@@ -163,4 +165,4 @@ def redigir(
         motivo = f"IA indisponível ({type(erro).__name__})"
     if motivo:
         texto = explicar_sem_ia(t)
-    return f"{texto}\n\n{rodape(t)}", motivo
+    return "\n\n".join([*t.lugares, texto, rodape(t)]), motivo
