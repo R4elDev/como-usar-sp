@@ -87,31 +87,6 @@ def citadas(texto: str, estacoes: tuple[str, ...]) -> set[str]:
     return achadas
 
 
-_CONVITE = re.compile(r"^\W*(?:me (?:conta|diz|fala|manda|passa)|conta|diga|fala|posso|eu (?:te )?ajudo|assim|se )")
-_ASSUNTO = re.compile(
-    r"\b(?:estac|linha|metro|trem|trens|cptm|onibus|baldea|tarifa|passagem|bilhete|integrac|saida"
-    r"|horario|abre|fecha|funciona|aeroporto|terminal)"
-)
-
-
-# confirmar o que a pessoa disse ou falar do próprio trabalho: os fatos aí já passam pelas regras
-_SEM_NOVIDADE = re.compile(
-    r"\b(?:voce (?:esta|ta|quer ir)|monto|montar|calculo|calcular|ajudo|ajudar|planejar|preparo"
-    r"|nao (?:tenho|sei|busco|consigo)|canais oficiais)\b"
-)
-
-
-def afirma_algo(texto: str, estacoes: tuple[str, ...]) -> bool:
-    """A fala declara algo sobre transporte? Perguntas e convites não declaram nada."""
-    for frase in re.findall(r"[^.!?\n]+[.!?]?", texto):
-        simples = normalizar(frase.replace("*", ""))
-        if frase.rstrip().endswith("?") or _CONVITE.search(simples) or _SEM_NOVIDADE.search(simples):
-            continue
-        if _ASSUNTO.search(simples) or citadas(frase, estacoes):
-            return True
-    return False
-
-
 _HORA = re.compile(r"\b\d{1,2}\s?h(?:\d{2})?\b|\b\d{1,2}:\d{2}\b|meia[- ]noite")
 # assuntos sem nenhuma fonte nos dados: só podem aparecer em pergunta ou dizendo que não sabe
 _SEM_FONTE = re.compile(
@@ -132,6 +107,37 @@ def _afirma_sem_fonte(texto: str) -> bool:
         if _SEM_FONTE.search(simples):
             return True
     return False
+
+
+_DUVIDA = re.compile(
+    r"\bnao (?:e|eh) (?:uma )?estacao\b|\bse\b[^.?!]*\b(?:e|eh)\b[^.?!]*\bestacao\b"
+    r"|\bconfirmar se\b[^.?!]*\bestacao\b"
+)
+
+
+def _duvida_de_estacao(texto: str, estacoes: tuple[str, ...]) -> str | None:
+    """A IA negou ou perguntou se um nome é estação, sendo que ele está nos dados."""
+    for frase in re.findall(r"[^.!?\n]+[.!?]?", texto.replace("*", "")):
+        if _DUVIDA.search(normalizar(frase)) and (nomes := sorted(citadas(frase, estacoes))):
+            return nomes[0]
+    return None
+
+
+def mencionadas(pergunta: str, estacoes: tuple[str, ...]) -> list[str]:
+    """Estações que a pessoa escreveu, em qualquer caixa. Nomes longos valem sem acento."""
+    escrito, limpo = pergunta.lower(), normalizar(pergunta)
+    achadas = []
+    for nome in estacoes:
+        base = nome.split(" (")[0].strip()
+        formas = [(base.lower(), escrito)]
+        if len(base) >= 5:  # "se" sem acento não é a Sé
+            formas.append((normalizar(base), limpo))
+        if base not in achadas and any(
+            re.search(rf"(?<!\w){re.escape(forma)}(?!\w)", onde) for forma, onde in formas
+        ):
+            achadas.append(base)
+    # "Campo Limpo Paulista" não é também "Campo Limpo" nem "Paulista"
+    return [n for n in achadas if not any(n != m and n.lower() in m.lower() for m in achadas)]
 
 
 def conferir_conversa(
@@ -164,6 +170,8 @@ def conferir_conversa(
         return "escreveu um horário que não veio das ferramentas"
     if _afirma_sem_fonte(texto):
         return "afirmou uma regra da rede sem ter fonte: diga que não sabe"
+    if nome := _duvida_de_estacao(texto, estacoes):
+        return f"pôs em dúvida que {nome} seja estação, e ela existe nos dados"
     if _ORIENTACAO.search(simples) and not base:
         return "deu orientação de caminho sem consultar o trajeto"
     for frase in re.split(r"[.!?\n]", simples):
@@ -172,8 +180,15 @@ def conferir_conversa(
     return None
 
 
-def mensagens_para_ia(estado: Estado, recusa: str | None = None) -> list[BaseMessage]:
+def mensagens_para_ia(
+    estado: Estado, recusa: str | None = None, reconhecidas: list[str] | None = None
+) -> list[BaseMessage]:
     sistema = CONVERSA.format(origem=estado.origem, destino=estado.destino, perfil=estado.perfil)
+    if reconhecidas:
+        sistema += (
+            f"\n\nO sistema reconheceu nesta mensagem, como estações que existem: "
+            f"{', '.join(reconhecidas)}. Não pergunte se são estações."
+        )
     if recusa:  # vai no system prompt: como mensagem, a IA respondia ao aviso na frente da pessoa
         sistema += (
             f"\n\nUma resposta que você ia enviar foi barrada: {recusa}. A pessoa não a viu e não "
@@ -187,6 +202,13 @@ def mensagens_para_ia(estado: Estado, recusa: str | None = None) -> list[BaseMes
     return [SystemMessage(sistema), *antes, HumanMessage(estado.mensagem), *estado.passos]
 
 
-def falar(llm: LanguageModelLike, mensagens: list[BaseMessage], config: RunnableConfig) -> AIMessage:
-    com_ferramentas = llm.bind_tools(FERRAMENTAS) if hasattr(llm, "bind_tools") else llm
+def falar(
+    llm: LanguageModelLike,
+    mensagens: list[BaseMessage],
+    config: RunnableConfig,
+    obrigar: bool = False,
+) -> AIMessage:
+    """`obrigar` exige que a IA responda pedindo uma ferramenta."""
+    extra = {"tool_choice": "any"} if obrigar else {}
+    com_ferramentas = llm.bind_tools(FERRAMENTAS, **extra) if hasattr(llm, "bind_tools") else llm
     return com_ferramentas.invoke(mensagens, {**config, "run_name": VERSAO_CONVERSA})

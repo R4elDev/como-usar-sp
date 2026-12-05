@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
 
-from app.agents.conversa import conferir_conversa
+from app.agents.conversa import conferir_conversa, mencionadas
 from app.agents.modelos import agente_de_mentira, chamada_para, criar_bedrock, criar_simulado
 from app.agents.prompts import JUDGE_CONVERSA
 from app.agents.resposta import conferir_texto, explicar_sem_ia, sem_emojis
@@ -170,12 +170,6 @@ def test_limite_da_aws_avisa_para_esperar():
     assert r.situacao == "erro" and "Espere um minutinho" in r.resposta
 
 
-def test_confirmar_o_que_a_pessoa_disse_nao_chama_o_juiz():
-    a, _ = falante("Você está na Estação A. Eu monto o caminho pela rede de metrô.")
-    a.perguntar("to na Estação A")
-    assert julgados == []
-
-
 def falante(*falas, aprova=True):
     fila = list(falas)
     pedidos = []
@@ -254,10 +248,48 @@ def test_estacao_que_ninguem_disse_e_barrada():
     assert conferir_conversa("Você está na Luz?", "", "to na luz", ESTACOES) is None
 
 
-def test_pergunta_e_convite_nao_chamam_o_juiz():
-    a, _ = falante("Oi! Me conta de qual estação você sai. Para onde vai?")
+@pytest.mark.parametrize(
+    "fala",
+    [
+        "O Jardim Silveira não é uma estação de trem.",
+        "Preciso confirmar se o Jardim Silveira é uma estação ou um ponto próximo.",
+    ],
+)
+def test_duvidar_de_estacao_que_existe_e_barrado(fala):
+    nomes = ("Jardim Silveira",)
+    assert "dúvida" in conferir_conversa(fala, "", "estou no jardim silveira", nomes)
+
+
+def test_toda_fala_livre_passa_pelo_juiz():
+    a, _ = falante("Oi! De qual estação você sai?")
     a.perguntar("oi")
-    assert julgados == []
+    assert julgados == ["Oi! De qual estação você sai?"]
+
+
+def test_estacoes_que_a_pessoa_escreveu_sao_reconhecidas():
+    nomes = ("Sé", "Luz", "Jardim Silveira", "Campo Limpo", "Campo Limpo Paulista", "Jundiai")
+    assert mencionadas("estou no jardim silveira e vou pra luz", nomes) == ["Luz", "Jardim Silveira"]
+    assert mencionadas("se der, vou a jundiaí", nomes) == ["Jundiai"]
+    assert mencionadas("campo limpo paulista", nomes) == ["Campo Limpo Paulista"]
+
+
+def test_citou_estacao_e_a_ia_so_falou_ela_e_obrigada_a_usar_a_ferramenta():
+    fila = [
+        AIMessage("A Estação A é mesmo uma estação?"),
+        chamada_para({"tipo": "trajeto", "origem": "Estação A", "destino": "mec 1000"}),
+    ]
+
+    def responder(mensagens):
+        if mensagens[0].content == JUDGE_CONVERSA:
+            return AIMessage('{"motivo": "ok", "aprovada": true}')
+        if isinstance(mensagens[-1], ToolMessage):
+            return AIMessage(mensagens[-1].content)
+        return fila.pop(0)
+
+    a = Assistente(RunnableLambda(responder), REDE, TARIFAS)
+    r = a.perguntar("estou na Estação A e preciso ir para o mec 1000")
+    assert "mec 1000" in r.resposta and "mesmo uma estação" not in r.resposta
+    assert a.grafo.get_state(a.configuracao(r.conversa_id)).values["origem"] == "Estação A"
 
 
 def test_fala_que_afirma_passa_pelo_juiz():

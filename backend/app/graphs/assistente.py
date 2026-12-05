@@ -17,9 +17,9 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
 from app.agents.conversa import (
-    afirma_algo,
     conferir_conversa,
     falar,
+    mencionadas,
     mensagens_para_ia,
     texto_de,
 )
@@ -124,17 +124,19 @@ def montar_grafo(
     def conferir_fala(
         texto: str, estado: Estado, fontes: str, config: RunnableConfig
     ) -> str | None:
-        """Motivo para não enviar a fala, ou None. Primeiro as regras; o juiz só se ela afirma."""
+        """Motivo para não enviar a fala, ou None. Primeiro as regras, depois o juiz."""
         if estado.passos and texto == str(estado.passos[-1].content):
             return None  # repetiu o retorno da ferramenta: é texto escrito pelo código
         ditas = [t.texto for t in estado.historico if t.autor == "pessoa"]
         ditas += [estado.mensagem, estado.origem or "", estado.destino or ""]
         if motivo := conferir_conversa(texto, fontes, "\n".join(ditas), estacoes):
             return motivo
-        if not afirma_algo(texto, estacoes):
-            return None
         anterior = [t.model_dump() for t in estado.historico[-4:]]
-        guardado = f"origem guardada: {estado.origem}; destino guardado: {estado.destino}"
+        ditas_agora = mencionadas(estado.mensagem, estacoes)
+        guardado = (
+            f"origem guardada: {estado.origem}; destino guardado: {estado.destino}; "
+            f"estações reconhecidas na mensagem: {', '.join(ditas_agora) or 'nenhuma'}"
+        )
         try:
             veredito = julgar_conversa(
                 llm, estado.mensagem, anterior, f"{fontes}\n{guardado}", texto, config
@@ -152,7 +154,8 @@ def montar_grafo(
             }
             estado = estado.model_copy(update=saida)
         retornos = [p.content for p in estado.passos if isinstance(p, ToolMessage)]
-        mensagens = mensagens_para_ia(estado)
+        reconhecidas = mencionadas(estado.mensagem, estacoes)
+        mensagens = mensagens_para_ia(estado, reconhecidas=reconhecidas)
         fontes = "\n".join(
             [t.texto for t in estado.historico if t.autor == "assistente"] + retornos
         )
@@ -161,10 +164,22 @@ def montar_grafo(
             if ia.tool_calls and len(retornos) < LIMITE_DE_RODADAS:
                 return {**saida, "passos": [*estado.passos, ia], "proximo": "ferramentas"}
             texto = texto_de(ia)
-            motivo = conferir_fala(texto, estado, fontes, config)
+            # citou estação e a IA só falou: sem a ferramenta nada é conferido nem guardado
+            sem_ferramenta = bool(reconhecidas) and not retornos
+            if sem_ferramenta:
+                motivo = (
+                    f"a pessoa citou {', '.join(reconhecidas)} e nenhuma ferramenta foi chamada"
+                )
+            else:
+                motivo = conferir_fala(texto, estado, fontes, config)
             if motivo:  # uma segunda chance, dizendo à IA o que estava errado
                 log.warning("primeira fala recusada: %s", motivo)
-                ia = falar(llm, mensagens_para_ia(estado, motivo), config)
+                ia = falar(
+                    llm,
+                    mensagens_para_ia(estado, motivo, reconhecidas),
+                    config,
+                    obrigar=sem_ferramenta,
+                )
                 if ia.tool_calls and len(retornos) < LIMITE_DE_RODADAS:
                     return {**saida, "passos": [*estado.passos, ia], "proximo": "ferramentas"}
                 texto = texto_de(ia)

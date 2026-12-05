@@ -7,7 +7,7 @@ import re
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
 
-from app.agents.prompts import RESPOSTA
+from app.agents.prompts import JUDGE_CONVERSA, RESPOSTA
 from app.config import Configuracao
 
 TEMPO_LIMITE_S = 20  # por tentativa
@@ -49,6 +49,8 @@ def agente_de_mentira(proxima_intencao):
     """Função que imita o agente: pede a ferramenta e depois repete o que ela devolveu."""
 
     def responder(mensagens, redacao: str = "") -> AIMessage:
+        if mensagens[0].content == JUDGE_CONVERSA:
+            return AIMessage('{"motivo": "simulado", "aprovada": true}')
         if mensagens[0].content == RESPOSTA:
             return AIMessage(redacao)  # vazio: o grafo usa o texto pronto
         if isinstance(mensagens[-1], ToolMessage):
