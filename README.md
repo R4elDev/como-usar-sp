@@ -104,6 +104,16 @@ Documentação interativa em `http://127.0.0.1:8000/docs`. O GTFS da SPTrans nã
 | `GET /linhas/{linha}/estacoes` | Estações de uma linha, em ordem |
 | `GET /estacoes/{nome}` | Linhas e ligações a pé de uma estação |
 
+**Site** (precisa de Node 24 ou mais novo), com a API no ar em outra janela:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abra `http://localhost:3000`. O endereço da API pode ser trocado pela variável `BACKEND_URL` (padrão `http://127.0.0.1:8000`).
+
 **Ver o cálculo no terminal, etapa por etapa:** `cd backend && uv run python demo.py "Vila Madalena" "Sé"` (precisa do GTFS).
 
 **Conversar pelo grafo de IA, vendo cada nó:** `cd backend && uv run python conversar.py`. Precisa de `AWS_REGION` e `BEDROCK_MODEL_ID` no `.env` e de credenciais AWS configuradas na máquina. Com `--simulado` roda sem IA (só entende "de X para Y"). Com as chaves do Langfuse no `.env`, cada conversa vira um trace.

@@ -103,6 +103,7 @@ Ilustrações à mão, texturas de grafite e lápis de cor, elementos de mapa de
 | `usar-langchain-bedrock` | Mexer em chamada de LLM, modelo, erro de acesso ou conexão com a AWS |
 | `usar-langfuse` | Trace, máscara, custo, latência ou experimento |
 | `langfuse` | Skill oficial do Langfuse: consultar dados, auditar traces, datasets e avaliadores |
+| `usar-nextjs` | Escrever, depurar ou explicar qualquer coisa em `frontend/` |
 | `avaliar-qualidade` | Adicionar cenário de avaliação ou rodar avaliações |
 | `relatar-no-linkedin` | Acontecer mudança significativa que vira post |
 | `validar-antes-de-publicar` | Antes de qualquer push ou publicação |
