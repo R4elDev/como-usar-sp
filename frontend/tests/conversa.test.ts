@@ -129,3 +129,13 @@ describe("digitação", () => {
     }
   });
 });
+
+describe("memória da conversa", () => {
+  it("guarda o pacote do servidor e o leva junto ao reabrir", () => {
+    let e = reduzir(INICIAL, { tipo: "enviar", id: "1", texto: "oi", conversaId: "abc-12345" });
+    e = reduzir(e, { tipo: "evento", id: "2", evento: { tipo: "fim", dados: { ...fim, situacao: "respondido", memoria: "pacote" } } });
+    const [salva] = ler(JSON.stringify([resumir(e.conversaId!, e.mensagens, e.memoria)]));
+    const aberta = reduzir(INICIAL, { tipo: "abrir", conversaId: salva.id, mensagens: salva.mensagens, memoria: salva.memoria });
+    expect(aberta.memoria).toBe("pacote");
+  });
+});

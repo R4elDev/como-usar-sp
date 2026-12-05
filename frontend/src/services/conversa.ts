@@ -9,13 +9,14 @@ export async function enviarMensagem(
   conversaId: string | null,
   aoReceber: (evento: Evento) => void,
   sinal?: AbortSignal,
+  memoria: string | null = null,
 ): Promise<void> {
   const falhar = () => aoReceber({ tipo: "erro", dados: { mensagem: FALHA } });
   try {
     const resposta = await fetch("/api/conversa/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensagem, conversa_id: conversaId }),
+      body: JSON.stringify({ mensagem, conversa_id: conversaId, memoria }),
       signal: sinal,
     });
     if (!resposta.ok || !resposta.body) return falhar();

@@ -23,8 +23,8 @@ from app.schemas.trajeto import (
     TrajetoEncontrado,
 )
 from app.services.conversa import Assistente
-from app.services.grafo import Rede, carregar_curado, construir_rede
-from app.services.gtfs import carregar
+from app.services.grafo import Rede
+from app.services.pronta import obter
 from app.services.rotas import planejar
 from app.services.tarifas import calcular, carregar_tabela
 from app.tools.estacoes import (
@@ -45,14 +45,22 @@ TARIFAS = carregar_tabela(Path(os.getenv("TARIFAS_PATH", RAIZ / "datasets" / "ta
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Monta o grafo uma vez, na subida. Sem o feed, a API sobe mas /trajeto responde 503.
-    app.state.rede = None
+    pronta = os.getenv("REDE_PRONTA")
+    app.state.rede = obter(Path(pronta) if pronta else None, GTFS_DIR, CURADO)
     app.state.assistente = None
-    if GTFS_DIR.exists():
-        app.state.rede = construir_rede(carregar(GTFS_DIR), carregar_curado(CURADO))
     cfg = Configuracao()
     cliente, rastreio = criar_rastreio(cfg)
     if app.state.rede and cfg.tem_bedrock:
-        app.state.assistente = Assistente(criar_bedrock(cfg), app.state.rede, TARIFAS, rastreio, cliente, lugares=Nominatim())
+        segredo = cfg.segredo_memoria
+        app.state.assistente = Assistente(
+            criar_bedrock(cfg),
+            app.state.rede,
+            TARIFAS,
+            rastreio,
+            cliente,
+            lugares=Nominatim(),
+            segredo=segredo.get_secret_value().encode() if segredo else None,
+        )
     yield
     if cliente:
         cliente.flush()
@@ -125,7 +133,7 @@ def _assistente() -> Assistente:
 
 @app.post("/conversa", responses={503: {"description": "IA ou dados indisponíveis"}})
 def conversa(pedido: PedidoConversa) -> RespostaConversa:
-    return _assistente().perguntar(pedido.mensagem, pedido.conversa_id)
+    return _assistente().perguntar(pedido.mensagem, pedido.conversa_id, pedido.memoria)
 
 
 @app.post(
@@ -138,7 +146,7 @@ def conversa(pedido: PedidoConversa) -> RespostaConversa:
 )
 def conversa_em_partes(pedido: PedidoConversa) -> StreamingResponse:
     """A mesma conversa por Server-Sent Events (ADR-009 e ADR-016)."""
-    eventos = _assistente().transmitir(pedido.mensagem, pedido.conversa_id)
+    eventos = _assistente().transmitir(pedido.mensagem, pedido.conversa_id, pedido.memoria)
     return StreamingResponse(
         (f"event: {tipo}\ndata: {json.dumps(dados, ensure_ascii=False)}\n\n" for tipo, dados in eventos),
         media_type="text/event-stream",

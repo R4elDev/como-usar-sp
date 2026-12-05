@@ -1,5 +1,5 @@
 // Ponte entre o navegador e a API: o endereço do backend fica só no servidor.
-import { LIMITE_DA_MENSAGEM } from "@/types/conversa";
+import { LIMITE_DA_MEMORIA, LIMITE_DA_MENSAGEM } from "@/types/conversa";
 
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -14,13 +14,18 @@ export async function POST(pedido: Request) {
   if (!mensagem || mensagem.length > LIMITE_DA_MENSAGEM) return erro(422, "Mensagem inválida.");
   if (id !== null && (typeof id !== "string" || !ID.test(id))) return erro(422, "Conversa inválida.");
 
+  const memoria = corpo?.memoria ?? null;
+  if (memoria !== null && (typeof memoria !== "string" || memoria.length > LIMITE_DA_MEMORIA)) {
+    return erro(422, "Conversa inválida.");
+  }
+
   const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
   try {
     const origem = await fetch(new URL("/conversa/stream", backend), {
       method: "POST",
       redirect: "error",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensagem, conversa_id: id }),
+      body: JSON.stringify({ mensagem, conversa_id: id, memoria }),
       signal: pedido.signal,
     });
     if (!origem.ok || !origem.body) return erro(origem.status === 503 ? 503 : 502, "Assistente indisponível.");

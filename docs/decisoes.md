@@ -160,3 +160,12 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Consequências:** o texto do lugar digitado é enviado a um serviço externo. O serviço pede no máximo uma busca por segundo, identificação e crédito; não serve para muito tráfego. Linha reta não é o caminho a pé, e o resultado pode ser o lugar errado: por isso o endereço fica à vista.
 - **Revisitar se:** o uso passar do limite do serviço, os resultados errarem com frequência ou for preciso rota a pé.
 
+## ADR-020 — Vercel para o MVP, com a memória da conversa no navegador
+
+- **Data:** 05/12/2026
+- **Status:** aceita pelo dono em 05/12/2026 (Vercel em vez de EC2).
+- **Contexto:** a hospedagem sem estado pode atender cada mensagem em uma cópia diferente do backend; a memória em processo (ADR-014) se perderia.
+- **Decisão:** a resposta devolve a memória assinada (HMAC, `SEGREDO_MEMORIA`) e o navegador a envia de volta. A rede montada pode ser guardada em `datasets/processed/rede.pkl` (`preparar_rede.py`) para o servidor subir rápido.
+- **Consequências:** a conversa continua em qualquer cópia e depois de reinício; o pacote cresce com o histórico e não é cifrado. Carga medida: cerca de 3 s a partir do GTFS e 0,5 s do arquivo pronto. O arquivo pronto deriva do GTFS e segue fora do Git.
+- **Revisitar se:** entrar banco de dados ou o projeto sair da Vercel.
+

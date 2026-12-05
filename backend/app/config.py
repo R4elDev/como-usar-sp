@@ -16,6 +16,8 @@ class Configuracao(BaseSettings):
     aws_region: str | None = None
     aws_profile: str | None = None
     bedrock_model_id: str | None = None
+    # assina a memória que vai ao navegador; sem ele, vale só enquanto o processo viver
+    segredo_memoria: SecretStr | None = None
     langfuse_public_key: str | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str = "https://cloud.langfuse.com"

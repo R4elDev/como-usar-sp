@@ -47,6 +47,8 @@ export interface Trajeto {
 
 export interface RespostaConversa {
   conversa_id: string;
+  /** Pacote assinado pelo servidor: devolva na próxima mensagem, sem mexer. */
+  memoria?: string | null;
   situacao: Situacao;
   resposta: string;
   trajeto: Trajeto | null;
@@ -60,3 +62,4 @@ export type Evento =
   | { tipo: "erro"; dados: { mensagem: string } };
 
 export const LIMITE_DA_MENSAGEM = 500;
+export const LIMITE_DA_MEMORIA = 40_000;

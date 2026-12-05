@@ -59,6 +59,7 @@ class Estado(BaseModel):
 class PedidoConversa(BaseModel):
     mensagem: Mensagem
     conversa_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9-]{8,64}$")
+    memoria: str | None = Field(default=None, max_length=40_000)  # devolvida pela resposta anterior
 
 
 class RespostaConversa(BaseModel):
@@ -66,3 +67,4 @@ class RespostaConversa(BaseModel):
     situacao: Situacao
     resposta: str
     trajeto: TrajetoEncontrado | None = None
+    memoria: str | None = None

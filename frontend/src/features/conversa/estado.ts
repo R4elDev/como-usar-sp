@@ -11,6 +11,7 @@ export interface Mensagem {
 
 export interface EstadoDaConversa {
   conversaId: string | null;
+  memoria: string | null;
   mensagens: Mensagem[];
   /** Frase do passo atual ("Calculando o caminho"); null quando não há nada em andamento. */
   andamento: string | null;
@@ -22,6 +23,7 @@ export interface EstadoDaConversa {
 
 export const INICIAL: EstadoDaConversa = {
   conversaId: null,
+  memoria: null,
   mensagens: [],
   andamento: null,
   trajetoParcial: null,
@@ -31,7 +33,7 @@ export const INICIAL: EstadoDaConversa = {
 export type Acao =
   | { tipo: "enviar"; id: string; texto: string; conversaId: string }
   | { tipo: "evento"; id: string; evento: Evento }
-  | { tipo: "abrir"; conversaId: string; mensagens: Mensagem[] }
+  | { tipo: "abrir"; conversaId: string; mensagens: Mensagem[]; memoria?: string | null }
   | { tipo: "nova" };
 
 const doAssistente = (
@@ -43,7 +45,9 @@ const doAssistente = (
 
 export function reduzir(estado: EstadoDaConversa, acao: Acao): EstadoDaConversa {
   if (acao.tipo === "nova") return INICIAL;
-  if (acao.tipo === "abrir") return { ...INICIAL, conversaId: acao.conversaId, mensagens: acao.mensagens };
+  if (acao.tipo === "abrir") {
+    return { ...INICIAL, conversaId: acao.conversaId, mensagens: acao.mensagens, memoria: acao.memoria ?? null };
+  }
   if (acao.tipo === "enviar") {
     const pergunta: Mensagem = { id: acao.id, autor: "pessoa", texto: acao.texto, trajeto: null, situacao: null };
     return {
@@ -70,8 +74,13 @@ export function reduzir(estado: EstadoDaConversa, acao: Acao): EstadoDaConversa 
     case "trajeto":
       return { ...estado, trajetoParcial: evento.dados };
     case "fim": {
-      const { resposta, situacao, trajeto, conversa_id } = evento.dados;
-      return { ...encerrar(doAssistente(id, resposta, situacao, trajeto)), conversaId: conversa_id, digitando: id };
+      const { resposta, situacao, trajeto, conversa_id, memoria } = evento.dados;
+      return {
+        ...encerrar(doAssistente(id, resposta, situacao, trajeto)),
+        conversaId: conversa_id,
+        memoria: memoria ?? estado.memoria,
+        digitando: id,
+      };
     }
     case "erro":
       return encerrar(doAssistente(id, evento.dados.mensagem, "erro"));

@@ -22,9 +22,9 @@ export function useConversa() {
   useEffect(() => {
     if (!porSalvar.current || !estado.conversaId) return;
     if (estado.andamento === null) porSalvar.current = false;
-    const conversa = resumir(estado.conversaId, estado.mensagens);
+    const conversa = resumir(estado.conversaId, estado.mensagens, estado.memoria);
     if (conversa) guardar(conversa);
-  }, [estado.andamento, estado.conversaId, estado.mensagens, guardar]);
+  }, [estado.andamento, estado.conversaId, estado.mensagens, estado.memoria, guardar]);
 
   const enviar = useCallback(
     async (texto: string, conversaId: string | null = estado.conversaId) => {
@@ -45,11 +45,12 @@ export function useConversa() {
           despachar({ tipo: "evento", id, evento });
         },
         controle.signal,
+        estado.memoria,
       );
       if (emAndamento.current === controle) emAndamento.current = null;
       return true;
     },
-    [estado.conversaId],
+    [estado.conversaId, estado.memoria],
   );
 
   const interromper = useCallback(() => {
@@ -69,7 +70,7 @@ export function useConversa() {
       const conversa = recentes.find((r) => r.id === id);
       if (!conversa) return;
       interromper();
-      despachar({ tipo: "abrir", conversaId: conversa.id, mensagens: conversa.mensagens });
+      despachar({ tipo: "abrir", conversaId: conversa.id, mensagens: conversa.mensagens, memoria: conversa.memoria });
     },
     [interromper, recentes],
   );

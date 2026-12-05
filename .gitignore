@@ -27,6 +27,7 @@ docker-data/
 
 # Dados brutos (GTFS etc.)
 datasets/raw/
+datasets/processed/
 
 # Sistema
 .DS_Store

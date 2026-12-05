@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import queue
+import secrets
 import threading
 import uuid
 from collections.abc import Callable, Iterator
@@ -17,6 +18,7 @@ from app.graphs.assistente import montar_grafo
 from app.schemas.conversa import RespostaConversa, Turno
 from app.schemas.trajeto import Baldeacao, Etapa, Tarifa, TrajetoEncontrado
 from app.services.grafo import Rede
+from app.services.memoria import abrir, selar
 
 _TIPOS_DO_ESTADO = (Turno, TrajetoEncontrado, Etapa, Baldeacao, Tarifa)
 
@@ -42,7 +44,7 @@ def _proximo_passo(no: str, saida: dict) -> str | None:
 
 
 class Assistente:
-    def __init__(self, llm, rede: Rede, tarifas: dict, rastreio=None, cliente=None, lugares=None):
+    def __init__(self, llm, rede: Rede, tarifas: dict, rastreio=None, cliente=None, lugares=None, segredo=None):
         # memória em processo: some quando o servidor reinicia (ADR-014)
         memoria = InMemorySaver(
             serde=JsonPlusSerializer(
@@ -50,6 +52,7 @@ class Assistente:
             )
         )
         self.grafo = montar_grafo(llm, rede, tarifas, memoria, lugares)
+        self.segredo = segredo or secrets.token_bytes(32)
         self.rastreio = rastreio
         self.cliente = cliente
 
@@ -87,23 +90,31 @@ class Assistente:
         if falha:
             raise falha
 
-    def perguntar(self, mensagem: str, conversa_id: str | None = None) -> RespostaConversa:
+    def entrada(self, mensagem: str, conversa_id: str, memoria: str | None) -> dict:
+        """O que entra no grafo. A memória devolvida pelo navegador, se válida, vale mais."""
+        return {"mensagem": mensagem, **abrir(memoria, conversa_id, self.segredo)}
+
+    def perguntar(
+        self, mensagem: str, conversa_id: str | None = None, memoria: str | None = None
+    ) -> RespostaConversa:
         conversa_id = conversa_id or str(uuid.uuid4())
         with self.turno(mensagem, conversa_id) as (config, registrar):
-            estado = self.grafo.invoke({"mensagem": mensagem}, config)
+            estado = self.grafo.invoke(self.entrada(mensagem, conversa_id, memoria), config)
             registrar(estado["resposta"])
         return self._resposta(conversa_id, estado)
 
-    @staticmethod
-    def _resposta(conversa_id: str, estado: dict) -> RespostaConversa:
+    def _resposta(self, conversa_id: str, estado: dict) -> RespostaConversa:
         return RespostaConversa(
             conversa_id=conversa_id,
             situacao=estado["situacao"],
             resposta=estado["resposta"],
             trajeto=estado.get("trajeto"),
+            memoria=selar(conversa_id, estado, self.segredo),
         )
 
-    def transmitir(self, mensagem: str, conversa_id: str | None = None) -> Iterator[tuple[str, dict]]:
+    def transmitir(
+        self, mensagem: str, conversa_id: str | None = None, memoria: str | None = None
+    ) -> Iterator[tuple[str, dict]]:
         """Eventos da conversa à medida que o grafo anda: inicio, etapa, trajeto, fim ou erro.
 
         O texto da IA só sai no "fim", depois de conferido: nada que possa ser rejeitado é
@@ -119,7 +130,7 @@ class Assistente:
                 with self.turno(mensagem, conversa_id) as (config, registrar):
                     trajeto = None
                     for passo in self.grafo.stream(
-                        {"mensagem": mensagem}, config, stream_mode="updates"
+                        self.entrada(mensagem, conversa_id, memoria), config, stream_mode="updates"
                     ):
                         for no, saida in passo.items():
                             saida = saida or {}
