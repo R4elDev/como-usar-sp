@@ -11,13 +11,20 @@ from __future__ import annotations
 import logging
 
 from langchain_core.language_models import LanguageModelLike
-from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
-from app.agents.conversa import conferir_conversa, falar, mensagens_para_ia, texto_de
+from app.agents.conversa import (
+    afirma_algo,
+    conferir_conversa,
+    falar,
+    mensagens_para_ia,
+    texto_de,
+)
 from app.agents.resposta import redigir
+from app.evaluation.judge import julgar_conversa
 from app.evaluation.validador import validar_trajeto
 from app.schemas.conversa import Estado, Turno
 from app.schemas.trajeto import Tarifa, TrajetoEncontrado
@@ -36,8 +43,12 @@ SEM_STATUS = (
     "Não tenho informação em tempo real, então não sei dizer se uma linha está funcionando, "
     "parada ou cheia. Consulte os canais oficiais antes de sair. Posso montar o caminho."
 )
-RESERVA = "Me conta em qual estação você está e para qual quer ir, que eu monto o caminho."
+RESERVA = (
+    "Essa eu não consigo confirmar com os dados que tenho. Se quiser, me diga em qual estação você "
+    "está e para qual quer ir, que eu monto o caminho."
+)
 NAO_ENTENDI = "Tive um problema para interpretar sua mensagem. Pode tentar de novo?"
+OCUPADO = "Chegaram mensagens demais de uma vez. Espere um minutinho e mande de novo."
 FONTE = "Fonte: GTFS da SPTrans, com complementos nossos."
 PERFIS = ("comum", "vale_transporte", "estudante")
 
@@ -108,6 +119,30 @@ def montar_grafo(
                 return f"{dados['linha']}, sentido {dados['sentido']}: {estacoes}.", "respondido"
         return "Não identifiquei essa linha de metrô ou trem. Qual o número dela?", "precisa_info"
 
+    estacoes = tuple(sorted({rede.nomes_oficiais[k] for k in rede.estacoes}))
+
+    def conferir_fala(
+        texto: str, estado: Estado, fontes: str, config: RunnableConfig
+    ) -> str | None:
+        """Motivo para não enviar a fala, ou None. Primeiro as regras; o juiz só se ela afirma."""
+        if estado.passos and texto == str(estado.passos[-1].content):
+            return None  # repetiu o retorno da ferramenta: é texto escrito pelo código
+        ditas = [t.texto for t in estado.historico if t.autor == "pessoa"]
+        ditas += [estado.mensagem, estado.origem or "", estado.destino or ""]
+        if motivo := conferir_conversa(texto, fontes, "\n".join(ditas), estacoes):
+            return motivo
+        if not afirma_algo(texto, estacoes):
+            return None
+        anterior = [t.model_dump() for t in estado.historico[-4:]]
+        guardado = f"origem guardada: {estado.origem}; destino guardado: {estado.destino}"
+        try:
+            veredito = julgar_conversa(
+                llm, estado.mensagem, anterior, f"{fontes}\n{guardado}", texto, config
+            )
+        except Exception as erro:  # noqa: BLE001 - sem veredito, a fala não sai
+            return f"juiz indisponível ({type(erro).__name__})"
+        return None if veredito.aprovada else f"o conferente reprovou: {veredito.motivo}"
+
     def conversar(estado: Estado, config: RunnableConfig) -> dict:
         saida: dict = {}
         if not estado.passos:  # primeira rodada desta mensagem: limpa o que era da anterior
@@ -126,24 +161,21 @@ def montar_grafo(
             if ia.tool_calls and len(retornos) < LIMITE_DE_RODADAS:
                 return {**saida, "passos": [*estado.passos, ia], "proximo": "ferramentas"}
             texto = texto_de(ia)
-            motivo = conferir_conversa(texto, fontes, estado.mensagem)
-            if motivo:  # uma segunda chance, dizendo o que estava errado
-                aviso = HumanMessage(
-                    f"(aviso do sistema) Sua resposta foi recusada: {motivo}. Se a pessoa disse "
-                    "um lugar, chame a ferramenta; senão, reescreva sem isso."
-                )
-                recusada = [] if ia.tool_calls else [ia]  # chamada sem retorno não volta à IA
-                ia = falar(llm, [*mensagens, *recusada, aviso], config)
+            motivo = conferir_fala(texto, estado, fontes, config)
+            if motivo:  # uma segunda chance, dizendo à IA o que estava errado
+                log.warning("primeira fala recusada: %s", motivo)
+                ia = falar(llm, mensagens_para_ia(estado, motivo), config)
                 if ia.tool_calls and len(retornos) < LIMITE_DE_RODADAS:
                     return {**saida, "passos": [*estado.passos, ia], "proximo": "ferramentas"}
                 texto = texto_de(ia)
-                motivo = conferir_conversa(texto, fontes, estado.mensagem)
+                motivo = conferir_fala(texto, estado, fontes, config)
         except Exception as erro:  # noqa: BLE001 - falha da IA vira resposta, não 500
             log.warning("falha na conversa: %s", type(erro).__name__)
             if retornos:  # a ferramenta já respondeu: entrega o retorno dela
                 return {**saida, "resposta": retornos[-1], "proximo": "responder",
                         "aviso_interno": type(erro).__name__}
-            return {**saida, "resposta": NAO_ENTENDI, "situacao": "erro",
+            aviso = OCUPADO if "Throttling" in type(erro).__name__ else NAO_ENTENDI
+            return {**saida, "resposta": aviso, "situacao": "erro",
                     "proximo": "responder", "aviso_interno": type(erro).__name__}
         if motivo:
             log.warning("fala da IA recusada: %s", motivo)

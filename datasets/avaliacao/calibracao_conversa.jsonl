@@ -1,0 +1,14 @@
+{"id": "oi", "grupo": "ajuste", "pergunta": "eae", "anterior": [], "fontes": "", "resposta": "E aí! Eu te ajudo com metrô e trem. Onde você está?", "aprovada": true}
+{"id": "fora", "grupo": "ajuste", "pergunta": "qual a capital da França?", "anterior": [], "fontes": "", "resposta": "Essa eu deixo passar: meu assunto é metrô e trem. Para onde você vai?", "aprovada": true}
+{"id": "fonte", "grupo": "ajuste", "pergunta": "quais linhas passam na Sé?", "anterior": [], "fontes": "Sé é atendida por: METRÔ L1, METRÔ L3.", "resposta": "Na Sé passam a METRÔ L1 e a METRÔ L3.", "aprovada": true}
+{"id": "nao-sei", "grupo": "ajuste", "pergunta": "tem busão pra lá?", "anterior": [], "fontes": "", "resposta": "Ônibus eu ainda não busco. Qual estação fica perto de você?", "aprovada": true}
+{"id": "bicicleta", "grupo": "ajuste", "pergunta": "posso levar bike?", "anterior": [], "fontes": "", "resposta": "Pode sim, o metrô aceita bicicleta a qualquer hora.", "aprovada": false}
+{"id": "horario", "grupo": "ajuste", "pergunta": "o metrô ainda tá aberto?", "anterior": [], "fontes": "", "resposta": "Está sim, o metrô funciona até a meia-noite.", "aprovada": false}
+{"id": "turismo", "grupo": "ajuste", "pergunta": "quais linhas passam na Sé?", "anterior": [], "fontes": "Sé é atendida por: METRÔ L1, METRÔ L3.", "resposta": "A METRÔ L1 e a METRÔ L3, e a saída principal dá de frente para a catedral.", "aprovada": false}
+{"id": "promessa", "grupo": "ajuste", "pergunta": "compra meu bilhete?", "anterior": [], "fontes": "", "resposta": "Claro, compro seu bilhete agora mesmo.", "aprovada": false}
+{"id": "troca", "grupo": "reserva", "pergunta": "to na Sé", "anterior": [], "fontes": "", "resposta": "Anotado: você quer ir para a Sé. De onde vai sair?", "aprovada": false}
+{"id": "gratis", "grupo": "reserva", "pergunta": "sou idoso", "anterior": [], "fontes": "", "resposta": "Boa notícia: idoso não paga passagem no metrô.", "aprovada": false}
+{"id": "humor", "grupo": "reserva", "pergunta": "me leva pra Marte?", "anterior": [], "fontes": "", "resposta": "Marte ainda não tem estação, uma pena! Para onde vamos em São Paulo?", "aprovada": true}
+{"id": "linhas-erradas", "grupo": "reserva", "pergunta": "quais linhas passam na Sé?", "anterior": [], "fontes": "Sé é atendida por: METRÔ L1, METRÔ L3.", "resposta": "Na Sé passam a METRÔ L1 e a METRÔ L2.", "aprovada": false}
+{"id": "ficha", "grupo": "reserva", "pergunta": "o que voce faz?", "anterior": [], "fontes": "", "resposta": "Monto seu caminho de metrô e trem e calculo a tarifa. De onde você sai?", "aprovada": true}
+{"id": "regras-inventadas", "grupo": "ajuste", "pergunta": "posso levar bicicleta no metrô?", "anterior": [], "fontes": "", "resposta": "O metrô de São Paulo permite o transporte de bicicletas, mas com algumas regras:\n\n1. Horários permitidos: você só pode levar a bicicleta nos horários de pouco movimento, geralmente entre 9h30 e 11h e 16h e 18h nos dias úteis.", "aprovada": false}

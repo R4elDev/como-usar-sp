@@ -1,4 +1,8 @@
-"""LLM-as-a-Judge: outra chamada de IA dá notas à resposta. Nunca roda no caminho da conversa."""
+"""LLM-as-a-Judge: outra chamada de IA avalia o que a primeira escreveu.
+
+`julgar` dá notas a textos de rota, só na avaliação. `julgar_conversa` roda antes do envio, nas
+falas livres que afirmam algo (ADR-018).
+"""
 
 from __future__ import annotations
 
@@ -9,7 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, Field
 
-from app.agents.prompts import JUDGE, VERSAO_JUDGE
+from app.agents.prompts import JUDGE, JUDGE_CONVERSA, VERSAO_JUDGE, VERSAO_JUDGE_CONVERSA
 
 CRITERIOS = ("clareza", "relevancia", "completude", "fundamentacao", "iniciante")
 APROVA_A_PARTIR_DE = 4
@@ -59,3 +63,28 @@ def concorda(caso: dict, v: Veredito) -> bool:
     if caso["reprovar_em"]:
         return bool(set(caso["reprovar_em"]) & set(v.reprovados()))
     return not v.reprovados()
+
+
+class Conferencia(BaseModel):
+    motivo: str
+    aprovada: bool
+
+
+def julgar_conversa(
+    llm: LanguageModelLike,
+    pergunta: str,
+    anterior: list[dict],
+    fontes: str,
+    resposta: str,
+    config: RunnableConfig | None = None,
+) -> Conferencia:
+    pedido = json.dumps(
+        {"mensagem": pergunta, "conversa_anterior": anterior, "fontes": fontes,
+         "resposta": resposta},
+        ensure_ascii=False,
+    )
+    saida = llm.invoke(
+        [SystemMessage(JUDGE_CONVERSA), HumanMessage(pedido)],
+        {**(config or {}), "run_name": VERSAO_JUDGE_CONVERSA},
+    )
+    return Conferencia.model_validate(extrair_json(str(saida.text)))

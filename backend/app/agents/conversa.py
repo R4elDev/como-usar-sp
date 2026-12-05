@@ -7,6 +7,7 @@ passa por uma conferência antes de ser entregue.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from langchain_core.language_models import LanguageModelLike
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -65,12 +66,82 @@ def texto_de(mensagem: AIMessage) -> str:
     return corrigir_portugues(_sem_pensamento(str(mensagem.text)))
 
 
-def conferir_conversa(texto: str, fontes: str, pergunta: str) -> str | None:
+def citadas(texto: str, estacoes: tuple[str, ...]) -> set[str]:
+    """Estações escritas no texto como nome próprio. A inicial maiúscula separa "Sé" de "se"."""
+    sem_acento = "".join(
+        c for c in unicodedata.normalize("NFD", texto) if not unicodedata.combining(c)
+    )
+    achadas = set()
+    for nome in estacoes:
+        base = nome.split(" (")[0].strip()
+        formas = [(base, texto)]
+        if len(base) >= 6:  # nomes longos valem também sem acento; os curtos se confundiriam
+            limpa = "".join(
+                c for c in unicodedata.normalize("NFD", base) if not unicodedata.combining(c)
+            )
+            formas.append((limpa, sem_acento))
+        for forma, onde in formas:
+            padrao = rf"(?<!\w){re.escape(forma[0])}(?i:{re.escape(forma[1:])})(?!\w)"
+            if re.search(padrao, onde):
+                achadas.add(base)
+    return achadas
+
+
+_CONVITE = re.compile(r"^\W*(?:me (?:conta|diz|fala|manda|passa)|conta|diga|fala|posso|eu (?:te )?ajudo|assim|se )")
+_ASSUNTO = re.compile(
+    r"\b(?:estac|linha|metro|trem|trens|cptm|onibus|baldea|tarifa|passagem|bilhete|integrac|saida"
+    r"|horario|abre|fecha|funciona|aeroporto|terminal)"
+)
+
+
+# confirmar o que a pessoa disse ou falar do próprio trabalho: os fatos aí já passam pelas regras
+_SEM_NOVIDADE = re.compile(
+    r"\b(?:voce (?:esta|ta|quer ir)|monto|montar|calculo|calcular|ajudo|ajudar|planejar|preparo"
+    r"|nao (?:tenho|sei|busco|consigo)|canais oficiais)\b"
+)
+
+
+def afirma_algo(texto: str, estacoes: tuple[str, ...]) -> bool:
+    """A fala declara algo sobre transporte? Perguntas e convites não declaram nada."""
+    for frase in re.findall(r"[^.!?\n]+[.!?]?", texto):
+        simples = normalizar(frase.replace("*", ""))
+        if frase.rstrip().endswith("?") or _CONVITE.search(simples) or _SEM_NOVIDADE.search(simples):
+            continue
+        if _ASSUNTO.search(simples) or citadas(frase, estacoes):
+            return True
+    return False
+
+
+_HORA = re.compile(r"\b\d{1,2}\s?h(?:\d{2})?\b|\b\d{1,2}:\d{2}\b|meia[- ]noite")
+# assuntos sem nenhuma fonte nos dados: só podem aparecer em pergunta ou dizendo que não sabe
+_SEM_FONTE = re.compile(
+    r"\b(?:permit|proib|pode levar|gratis|gratuit|de graca|nao paga|isent|bicicl|bagage|animais"
+    r"|funciona (?:de|das|ate)|abre as|fecha as)"
+)
+_NAO_SEI = re.compile(
+    r"\bnao (?:tenho|sei|busco|consigo|posso confirmar|faco)\b|\bsem (?:dados|informac)"
+    r"|canais oficiais|\bconfira\b|\bconsulte\b"
+)
+
+
+def _afirma_sem_fonte(texto: str) -> bool:
+    for frase in re.findall(r"[^.!?\n]+[.!?]?", texto):
+        simples = normalizar(frase.replace("*", ""))
+        if frase.rstrip().endswith("?") or _NAO_SEI.search(simples):
+            continue
+        if _SEM_FONTE.search(simples):
+            return True
+    return False
+
+
+def conferir_conversa(
+    texto: str, fontes: str, pergunta: str, estacoes: tuple[str, ...] = ()
+) -> str | None:
     """Motivo para rejeitar uma fala livre da IA, ou None.
 
     `fontes` é o que veio das ferramentas (agora ou antes na conversa). Pega as invenções mais
-    graves: preço, tempo, linha, cor, instrução de embarque e situação de linha. Não confere
-    cada nome de estação citado.
+    graves: preço, tempo, linha, cor, estação, instrução de embarque e situação de linha.
+    `pergunta` é tudo o que a pessoa disse ou o sistema guardou.
     """
     if not texto:
         return "texto vazio"
@@ -86,6 +157,13 @@ def conferir_conversa(texto: str, fontes: str, pergunta: str) -> str | None:
         return "citou uma linha que não veio das ferramentas"
     if any(cor not in citado for cor in _COR.findall(simples)):
         return "citou cor ou apelido de linha"
+    for nome in sorted(citadas(texto, estacoes)):
+        if not re.search(rf"(?<!\w){re.escape(normalizar(nome))}(?!\w)", citado):
+            return f"citou a estação {nome}, que não veio da pessoa nem das ferramentas"
+    if any(hora not in base for hora in _HORA.findall(simples)):
+        return "escreveu um horário que não veio das ferramentas"
+    if _afirma_sem_fonte(texto):
+        return "afirmou uma regra da rede sem ter fonte: diga que não sabe"
     if _ORIENTACAO.search(simples) and not base:
         return "deu orientação de caminho sem consultar o trajeto"
     for frase in re.split(r"[.!?\n]", simples):
@@ -94,8 +172,14 @@ def conferir_conversa(texto: str, fontes: str, pergunta: str) -> str | None:
     return None
 
 
-def mensagens_para_ia(estado: Estado) -> list[BaseMessage]:
+def mensagens_para_ia(estado: Estado, recusa: str | None = None) -> list[BaseMessage]:
     sistema = CONVERSA.format(origem=estado.origem, destino=estado.destino, perfil=estado.perfil)
+    if recusa:  # vai no system prompt: como mensagem, a IA respondia ao aviso na frente da pessoa
+        sistema += (
+            f"\n\nUma resposta que você ia enviar foi barrada: {recusa}. A pessoa não a viu e não "
+            "sabe disso: não peça desculpa nem comente. Responda sem esse problema; se ela disse um "
+            "lugar, chame a ferramenta."
+        )
     antes = [
         HumanMessage(t.texto) if t.autor == "pessoa" else AIMessage(t.texto[:700])
         for t in estado.historico

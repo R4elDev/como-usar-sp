@@ -11,7 +11,7 @@ from app.agents.prompts import RESPOSTA
 from app.config import Configuracao
 
 TEMPO_LIMITE_S = 20  # por tentativa
-REPETICOES = 2  # além da primeira; a AWS espera cada vez mais entre elas
+REPETICOES = 3  # além da primeira; a AWS espera cada vez mais entre elas
 
 
 def criar_bedrock(cfg: Configuracao):

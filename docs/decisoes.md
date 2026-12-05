@@ -140,3 +140,12 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Consequências:** a conversa fica natural e respostas curtas são entendidas. A conferência não verifica cada nome de estação citado em fala livre, e uma estação preenchida pela IA sem a pessoa dizer só é percebida pelo cartão da rota. O custo por mensagem não foi medido. Substitui o Intent Analyzer e o Supervisor.
 - **Revisitar se:** a avaliação real mostrar invenções, ferramenta não chamada ou custo alto.
 
+## ADR-018 — Fala livre conferida por regras e, quando afirma algo, por um juiz antes do envio
+
+- **Data:** 05/12/2026
+- **Status:** aceita pelo dono em 05/12/2026.
+- **Contexto:** a conversa livre (ADR-017) podia citar estações ou afirmar fatos sem fonte. Em teste real, a IA inventou horários para levar bicicleta e o juiz aprovou, alegando "fontes oficiais" que não existiam.
+- **Decisão:** primeiro regras em código (inclui estação não dita pela pessoa nem vinda das ferramentas, horários e regras da rede sem fonte); depois, só se a fala afirma algo sobre transporte, o juiz `judge-conversa`. Reprovada, a IA tenta mais uma vez; persistindo, ou sem veredito, sai um texto escrito por código. As notas do juiz de trajeto continuam só na avaliação.
+- **Consequências:** mensagens afirmativas ganham uma chamada a mais, com mais espera e gasto. O juiz não é confiável sozinho: errou a troca entre origem e destino nos casos guardados. As regras são por padrões e não pegam toda invenção. A cota da conta para o modelo é de 20 pedidos por minuto, e testes seguidos já receberam `ThrottlingException`.
+- **Revisitar se:** a cota limitar o uso publicado, aparecer invenção que as regras deixem passar, ou a espera incomodar.
+

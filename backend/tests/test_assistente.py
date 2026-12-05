@@ -1,5 +1,6 @@
 """Grafo de IA com LLM de mentira: sem rede, sem chave e sem custo."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from langchain_core.runnables import RunnableLambda
 
 from app.agents.conversa import conferir_conversa
 from app.agents.modelos import agente_de_mentira, chamada_para, criar_bedrock, criar_simulado
+from app.agents.prompts import JUDGE_CONVERSA
 from app.agents.resposta import conferir_texto, explicar_sem_ia
 from app.config import Configuracao
 from app.evaluation.validador import validar_trajeto
@@ -145,11 +147,35 @@ def test_ia_fora_do_ar_vira_erro_amigavel():
     assert r.situacao == "erro" and r.trajeto is None
 
 
-def falante(*falas):
+julgados: list[str] = []
+
+
+def test_limite_da_aws_avisa_para_esperar():
+    class ThrottlingException(Exception):
+        pass
+
+    def cair(_):
+        raise ThrottlingException
+
+    r = Assistente(RunnableLambda(cair), REDE, TARIFAS).perguntar("oi")
+    assert r.situacao == "erro" and "Espere um minutinho" in r.resposta
+
+
+def test_confirmar_o_que_a_pessoa_disse_nao_chama_o_juiz():
+    a, _ = falante("Você está na Estação A. Eu monto o caminho pela rede de metrô.")
+    a.perguntar("to na Estação A")
+    assert julgados == []
+
+
+def falante(*falas, aprova=True):
     fila = list(falas)
     pedidos = []
+    julgados.clear()
 
     def responder(mensagens):
+        if mensagens[0].content == JUDGE_CONVERSA:
+            julgados.append(json.loads(mensagens[-1].content)["resposta"])
+            return AIMessage(json.dumps({"motivo": "teste", "aprovada": aprova}))
         pedidos.append(mensagens)
         return AIMessage(fila.pop(0))
 
@@ -207,6 +233,67 @@ def test_fala_que_insiste_na_invencao_vira_frase_reserva():
 )
 def test_conferencia_da_conversa_barra_invencoes(fala):
     assert conferir_conversa(fala, "", "oi")
+
+
+ESTACOES = ("Sé", "Estação A", "Luz", "Jundiai")
+
+
+def test_estacao_que_ninguem_disse_e_barrada():
+    assert "Luz" in conferir_conversa("Que tal descer na Luz?", "", "oi", ESTACOES)
+    assert conferir_conversa("Jundiaí é longe!", "", "oi", ESTACOES)
+    assert conferir_conversa("Se quiser, me diga a estação.", "", "oi", ESTACOES) is None
+    assert conferir_conversa("Você está na Luz?", "", "to na luz", ESTACOES) is None
+
+
+def test_pergunta_e_convite_nao_chamam_o_juiz():
+    a, _ = falante("Oi! Me conta de qual estação você sai. Para onde vai?")
+    a.perguntar("oi")
+    assert julgados == []
+
+
+def test_fala_que_afirma_passa_pelo_juiz():
+    a, _ = falante("O metrô tem wi-fi.")
+    assert a.perguntar("e bicicleta?").resposta == "O metrô tem wi-fi."
+    assert julgados == ["O metrô tem wi-fi."]
+
+
+def test_fala_reprovada_pelo_juiz_nao_chega_a_pessoa():
+    a, _ = falante("O metrô tem wi-fi.", "O trem tem tomada.", aprova=False)
+    r = a.perguntar("e bicicleta?")
+    assert r.resposta.startswith("Essa eu não consigo confirmar") and len(julgados) == 2
+
+
+def test_sem_veredito_a_fala_nao_sai():
+    def responder(mensagens):
+        if mensagens[0].content == JUDGE_CONVERSA:
+            return AIMessage("sem json")
+        return AIMessage("O metrô tem wi-fi.")
+
+    r = Assistente(RunnableLambda(responder), REDE, TARIFAS).perguntar("e bicicleta?")
+    assert "wi-fi" not in r.resposta
+
+
+@pytest.mark.parametrize(
+    "fala",
+    [
+        "O metrô permite bicicletas.",
+        "Idoso não paga passagem.",
+        "Vá entre 9h30 e 11h.",
+        "Fica aberto até meia-noite.",
+    ],
+)
+def test_regra_ou_horario_sem_fonte_e_barrado_sem_depender_do_juiz(fala):
+    assert conferir_conversa(fala, "", "posso?")
+
+
+def test_dizer_que_nao_sabe_a_regra_e_aceito():
+    assert conferir_conversa("Não sei as regras para bicicleta, confira nos canais oficiais.", "", "bike?") is None
+
+
+def test_segunda_chance_nao_vira_mensagem_para_a_pessoa():
+    a, pedidos = falante("Pegue a linha 9.", "Onde você está?")
+    a.perguntar("oi")
+    assert [m.content for m in pedidos[1][1:]] == ["oi"] and "barrada" in pedidos[1][0].content
 
 
 def test_conferencia_da_conversa_aceita_o_que_veio_das_ferramentas():
@@ -327,4 +414,4 @@ def test_chamada_ao_bedrock_tem_tempo_limite_e_repeticao(monkeypatch):
     )
     ajustes = criar_bedrock(cfg).client.meta.config
     assert ajustes.read_timeout == ajustes.connect_timeout == 20
-    assert ajustes.retries["total_max_attempts"] == 3
+    assert ajustes.retries["total_max_attempts"] == 4
