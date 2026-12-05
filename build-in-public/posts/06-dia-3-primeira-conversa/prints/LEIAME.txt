@@ -1,0 +1,80 @@
+Post 06 — Dia 3: primeira conversa com a IA real.
+
+Fonte factual: ../fatos.md (relativo a esta pasta). Medições de 04/12/2026, em uma conversa real de duas mensagens; amostra pequena.
+
+Lista de prints a tirar ou recortes a preparar pelo responsável pelas imagens:
+
+1. Recorte documental de fatos.md, seção Medido em 04/12/2026, com as duas perguntas: Vila Madalena–Sé e a continuação sobre o MASP. Mostrar que a origem foi mantida. Se incluir os tempos, identificá-los como estimativas; não apresentar como duração real conferida. Ainda não há interface de chat: não criar uma tela fictícia como evidência do teste.
+2. Recorte documental de fatos.md, seção Erros e aprendizados, com o episódio das cores verde e azul: estavam certas, mas não constavam dos dados enviados. Incluir a revisão do prompt, a trava e o erro inicial do teste. Não inventar uma transcrição completa da resposta do modelo; o arquivo não a contém.
+3. Recorte documental de fatos.md, seção Limites, mostrando que a conferência não detecta todo erro: estação ou horário inventado ainda pode passar. Evitar uma composição que sugira alucinação totalmente resolvida.
+4. Se houver captura real disponível e revisada, recortar somente o conteúdo da conversa no Langfuse, agrupado por conversa. Conferir a ausência de endereço real e demais dados sensíveis inclusive em eventos de erro: o registro informa que a máscara não alcança esses eventos. Não afirmar que todo conteúdo enviado é mascarado. Custo ainda não calculado; não exibir zero como custo medido.
+
+Sugestão para hero.png (1080 x 1350): composição editorial do fluxo entender [IA] → planejar/tarifar/validar [código e dados] → responder [IA e conferência por código], destacando o acréscimo das cores sem suporte nos dados recebidos. A imagem deve distinguir fluxo ilustrado de print real. Design e geração ficam com o agente responsável; a agente de relatos não gerou imagens.
+
+Não capturar terminal, barra de endereço, console da AWS, número ou identificador de conta, caminhos pessoais, e-mails, chaves, tokens ou dados brutos do feed. Não incluir endereço real nem eventos de erro sem revisão. Não sugerir tela pronta, busca por endereço, ônibus na conversa ou status de linha em tempo real.
+
+-------------------------------------------------------------------------
+DESIGN ENTREGUE — TRAÇO — 04/12/2026
+Este registro foi acrescentado ao briefing da Pena, sem apagar seu conteúdo.
+
+ARQUIVOS
+hero.png e comunicacao.png: 1080x1350 cada.
+hero-360.png e comunicacao-360.png: prévias de conferência 360x450.
+Fontes dos desenhos: assets/design/post06-hero.svg e post06-comunicacao.svg.
+Gerador: assets/design/build-post06-images.mjs.
+Render: assets/design/render-post06-images.ps1.
+
+HERO
+Título: IA escreve. Código confere.
+Apoio: Uma mensagem, papéis diferentes dentro do grafo.
+Pessoa envia uma mensagem ao grafo. Dentro dele, as três fases visuais são
+IA entende, código calcula + confere, IA escreve. A seta responde volta à
+pessoa. O rodapé explicita que o texto da IA também passa por conferência
+e que a conferência não pega todo erro. É composição editorial, não print
+de aplicativo, transcrição ou prova de uma execução.
+
+COMUNICAÇÃO
+Título: Por onde passa uma mensagem.
+Apoio: Uma mensagem de trajeto, passo a passo.
+Cinco nós agrupados: Pessoa, Grafo (LangGraph), Amazon Bedrock, GTFS/tarifas,
+Langfuse. Etapas internas em texto dentro do Grafo, sem novos serviços:
+1 entender (IA); 2 planejar, tarifar + validar (código); 3 responder (IA).
+Cinco ligações, cada qual com uma palavra:
+- Pessoa → Grafo: envia.
+- Grafo → Pessoa: responde.
+- Grafo ↔ Amazon Bedrock: chama (chamada e retorno, para entender/redigir).
+- Grafo ↔ GTFS/tarifas: consulta (consulta e retorno dos dados).
+- Grafo → Langfuse: registra (os passos do grafo agrupados num único vínculo).
+O marcador literal [endereço] mostra a máscara nos registros ilustrados;
+nenhum endereço real é usado. Não é uma garantia de mascaramento de todo
+conteúdo ou de eventos de erro. A limitação desses eventos continua válida,
+conforme o briefing da Pena acima e os fatos do dia.
+O rodapé também explicita que o texto da IA é conferido.
+
+FONTES DOS FATOS E DAS LIGAÇÕES
+- fatos.md, seção Caminho de uma mensagem: pessoa, assistente/grafo, entender,
+  planejar/tarifar/validar, responder, retorno à pessoa e registros no Langfuse.
+- fatos.md, Entregue: duas etapas usam IA, Amazon Bedrock, LangGraph, registros
+  com marcador [endereço]. Nenhum modelo, conta, identificador ou chave na arte.
+- backend/app/graphs/assistente.py: chamadas analisar e redigir, funções
+  planejador/tarifar/validar e ordem das arestas do ramo de trajeto.
+- fatos.md, Limites: a conferência do texto não detecta todo erro.
+São resumos do fluxo de trajeto, não diagramas exaustivos de todas as saídas
+condicionais. Supervisor e informar existem no código e não foram inventados,
+renomeados como serviços externos ou apresentados como ausentes: suas
+ramificações estão fora deste resumo solicitado.
+Nenhuma mensagem real, tempo, tarifa, conta ou dado de feed bruto foi incluído.
+
+QA
+Sistema da série preservado: papel creme, grafite com grão, vermelho,
+lettering por traço nos títulos, fontes de lápis no apoio, logo fundido ao papel,
+tag Dia 3. Área de respiro preservada; diagramas com poucos componentes.
+PNGs abertos em tamanho integral e em 360px: sem cortes, colisões de acentos,
+textos sobrepostos ou logo dentro de caixa. Rótulos, etapas e [endereço] legíveis.
+Acentos conferidos: Código, código, papéis, também, conferência, não, endereço.
+Validação: cinco nós (abaixo do máximo sete), cinco rótulos de ligação com uma
+palavra cada, textos essenciais, marcador mascarado e dimensões dos quatro PNGs.
+SVGs validados como XML. Recursos tipográficos e licenças são os mesmos da série;
+avisos Hershey em vendor/NOTICE-hershey.txt e no cabeçalho de lettering.mjs.
+Não houve captura de tela. Os PNGs são rasterizações dos desenhos SVG locais.
+Nenhum git executado, nada publicado, post.md e fatos.md preservados.
