@@ -1,0 +1,81 @@
+﻿
+PARTE DA PENA — TEXTO E ORIENTAÇÕES EDITORIAIS DO DIA 4
+
+Fonte única do post e destas orientações: fatos.md nesta pasta. Preservar as orientações de design da Traço; esta seção apenas acrescenta contexto editorial.
+
+Tema do post: 16/16 nas regras não impediu uma resposta errada. A leitura manual encontrou a instrução de embarcar no destino.
+
+Recortes sugeridos, sem inventar transcrição ou resultado:
+1. fatos.md, seção Medido: o resultado de 16/16 junto da frase exata “Embarque e desembre em Trianon-masp”. Não corrigir a grafia ao representar o erro original. Clareza 4 e fundamentação 5 são notas dadas a essa resposta, não uma prova de correção.
+2. fatos.md, calibração do juiz: 12/12 no conjunto inicial; erro real acrescentado e não detectado; versão v2 com dois erros perdidos e descartada. Não apresentar os 12/12 como resultado final ou como cumprimento da meta no conjunto ampliado. O juiz é o mesmo modelo que escreve, com uma rodada por configuração.
+3. fatos.md, correção: regra que barra mandar embarcar no destino e substituição de “desembre” por “desça”. Mostrar como correção específica; não afirmar que o código elimina todos os erros.
+4. fatos.md, streaming: cartão em 1,1 s e resposta completa em 2,1 s, em uma única medição local. Não apresentar como média, garantia ou desempenho em produção.
+
+Se a imagem usar uma composição dos fatos, identificá-la como ilustração editorial. Um print real deve ter origem em captura real revisada; o arquivo de fatos não contém capturas. Imagens e design ficam com a Traço.
+
+Limites a preservar: tela nova em andamento, app não publicado; sem estações próximas, caminhos salvos ou status de linha em tempo real. Sem terminal, barra de endereço, caminhos pessoais, e-mails, chaves ou outros dados sensíveis.
+
+-------------------------------------------------------------------------
+PARTE DA TRAÇO — IMAGENS ENTREGUES — 05/12/2026
+Acrescentado ao LEIAME existente; a parte da Pena acima foi preservada.
+
+Arquivos finais (relativos a esta pasta):
+prints/hero.png e prints/conferencia.png — 1080x1350.
+prints/hero-360.png e prints/conferencia-360.png — prévias 360x450.
+Fontes SVG: assets/design/post07-hero.svg e post07-conferencia.svg, dentro de
+build-in-public. Gerador: assets/design/build-post07-images.mjs.
+Renderização: assets/design/render-post07-images.ps1.
+
+HERO
+Título: Passou nas regras. Ainda tinha erro.
+Apoio: A leitura humana encontrou o erro.
+Mostra 16/16 nas regras, a frase real errada entre aspas e a descoberta pela
+leitura humana. A frase preserva desembre deliberadamente: é a citação do erro
+registrado, não uma falha nova de revisão. A anotação destino destaca o erro
+semântico de mandar embarcar onde a pessoa deveria chegar. O contexto da
+primeira rodada e da amostra pequena permanece na imagem.
+
+DIAGRAMA — TRÊS CAMADAS DE CONFERÊNCIA
+Regras: distingue o texto errado que antes passou com 16/16 da correção
+posterior, a nova trava que barra mandar embarcar no destino. Agora barra
+refere-se a essa correção específica, não à eliminação de todo erro.
+Juiz: 12/12 aparece explicitamente como calibração inicial; a falha no erro
+real e os dois erros perdidos pela v2 também aparecem. A v2 foi descartada;
+as notas são sinal, não bloqueio. Não apresenta o conjunto ampliado como
+aprovado, nem os 12/12 como medição final do juiz.
+Leitura humana: encontrou a instrução de embarcar no destino. O que deixou
+passar está marcado não registrado nos fatos; não foi inventada uma medição
+nem se afirmou que a leitura humana não falha.
+A linha vermelha apenas une as três camadas de comparação; não representa
+uma sequência de execução, aprovação cumulativa ou três bloqueios do app.
+
+PROVENIÊNCIA E LIMITES
+Fonte factual única: fatos.md desta pasta, seções Medido (amostras pequenas),
+Correção e Lições. Os únicos resultados numéricos mostrados são 16/16 nas
+regras, 12/12 na calibração inicial e dois erros perdidos pela v2.
+As duas imagens estão identificadas como ILUSTRAÇÃO EDITORIAL. Não são prints
+ou transcrições completas de execução, nem prova de correção geral.
+Não há promessa de tela pronta, app publicado, funções de estações próximas,
+caminhos salvos ou status operacional. Nenhuma imagem do frontend foi usada.
+Não houve escrita no frontend, alteração de post.md ou de fatos.md.
+
+CONFERÊNCIA VISUAL
+PNGs abertos em 1080px e em 360px: sem cortes, acentos colidindo, texto
+sobreposto ou caixa visível no logo. A barra de 16/16 foi posicionada para
+não alcançar a legenda. Legibilidade mantida nas três camadas.
+Acentos conferidos: Três, conferência, cenários, ilustração, calibração,
+são, não, código (quando referido neste registro). A grafia desembre e o
+nome Trianon-masp foram mantidos exatamente como no erro citado.
+Validados os textos essenciais, as três camadas, os resultados, as dimensões
+dos quatro PNGs e os dois SVGs como XML.
+Sistema da série: tag Dia 4, papel creme, grafite com grão, vermelho, Hershey
+por traço e fontes de lápis, logo fundido ao papel. Composições abertas,
+com área de respiro preservada. Licenças e recursos já existentes da série.
+Nenhuma instalação, operação git ou publicação realizada.
+
+CORREÇÃO PÚBLICA — 05/12/2026
+No diagrama, a nota interna não registrado nos fatos foi substituída por
+Limite: não dá para ler todas as respostas., conforme o acréscimo feito pelo
+dono em fatos.md. Esta atualização substitui a descrição anterior dessa linha.
+conferencia.png e conferencia-360.png regenerados e abertos em 1080/360px;
+frase completa, legível e sem corte. SVG e gerador atualizados. Hero PNG intacto.
