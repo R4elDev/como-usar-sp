@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
 from app.agents.modelos import criar_bedrock, criar_simulado
-from app.agents.resposta import conferir_texto
+from app.agents.resposta import conferir_texto, explicar_sem_ia
 from app.config import Configuracao
 from app.evaluation.validador import validar_trajeto
 from app.main import app
@@ -104,6 +104,23 @@ def test_lugar_desconhecido_nao_inventa():
     assert r.situacao == "precisa_info" and r.trajeto is None and "Não encontrei" in r.resposta
 
 
+def test_conversa_cita_o_nome_que_nao_achou_no_trajeto():
+    a, _ = assistente(trajeto(destino="Atlântida"))
+    assert '"Atlântida"' in a.perguntar("de A para Atlântida").resposta
+
+
+def test_conversa_aceita_terminal_e_vl_e_segue_o_trajeto():
+    a, _ = assistente(trajeto(origem="term. Estação A"))
+    r = a.perguntar("de term. Estação A para D")
+    assert r.trajeto is not None and r.trajeto.origem == "Estação A"
+
+
+def test_pergunta_sobre_estacao_desconhecida_cita_o_nome():
+    a, _ = assistente({"tipo": "estacao", "estacao": "Atlântida"})
+    r = a.perguntar("o que tem em Atlântida?")
+    assert r.situacao == "precisa_info" and '"Atlântida"' in r.resposta
+
+
 def test_nome_ambiguo_pergunta_em_vez_de_escolher():
     a, _ = assistente(trajeto(destino="avenida"))
     r = a.perguntar("de A para a avenida")
@@ -176,6 +193,26 @@ def test_desembre_vira_desca_no_texto_entregue():
     a, _ = assistente(trajeto(), texto=texto)
     r = a.perguntar("de A para D").resposta
     assert r.startswith("Suba na Estação A, desça na Estação B. Desça na Estação D.")
+
+
+def test_troca_entre_nomes_diferentes_manda_descer_e_caminhar():
+    # sem a baldeação de mesmo nome, A -> D só existe andando de C até a Estação B
+    rede = construir_rede(
+        carregar(FIXTURE),
+        {"baldeacoes_manuais": [{"de": "Estação C", "para": "Estação B", "segundos": 300,
+                                 "fonte": "estimado"}]},
+    )
+    t = TrajetoEncontrado.model_validate(planejar(rede, "Estação A", "Estação D"))
+    texto = explicar_sem_ia(t)
+    assert "Desça em Estação C e caminhe até Estação B (cerca de 5 min a pé)." in texto
+    assert texto.index("Desça em Estação C") > texto.index("1. Em Estação A")
+
+
+def test_troca_com_mesmo_nome_nao_ganha_frase_de_caminhada():
+    t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação D"))
+    texto = explicar_sem_ia(t)
+    assert "caminhe" not in texto and "Desça em" not in texto
+    assert texto.startswith("1. Em Estação A, pegue a")
 
 
 def test_validador_reprova_trajeto_adulterado():

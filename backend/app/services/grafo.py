@@ -38,7 +38,13 @@ def normalizar(texto: str) -> str:
     return " ".join(sem_acento.split())
 
 
-_PREFIXO = re.compile(r"^(?:(?:a|o|na|no) )?(?:(?:estacao|metro|trem)(?: (?:da|de|do))? )?(?=\S)")
+_PREFIXO = re.compile(
+    r"^(?:(?:a|o|na|no) )?(?:(?:estacao|est|metro|trem)\.?(?: (?:da|de|do))? )?(?=\S)"
+)
+# abreviações comuns de nome de lugar: "vl" é sempre "vila" em nomes de estação de SP
+_VL = re.compile(r"(?<!\S)vl\.?(?=\s|$)")
+# "term"/"terminal" antes do nome: só é tirado quando o nome completo não existe
+_TERMO = re.compile(r"^(?:terminal|term)\.?\s+")
 
 
 def simplificar(texto: str) -> str:
@@ -168,13 +174,22 @@ def construir_rede(feed: Feed, curado: dict | None = None) -> Rede:
     return Rede(g, feed, estacoes, oficiais, ambiguos)
 
 
+def _forma(texto: str) -> str:
+    return " ".join(texto.replace("-", " ").split())
+
+
+def _candidatas(texto: str) -> list[str]:
+    """Jeitos de ler o texto, do mais literal ao mais livre. Só abreviação conhecida; nada de chute."""
+    base = [_forma(normalizar(texto)), _forma(simplificar(texto))]
+    base += [_forma(_VL.sub("vila", b)) for b in base]
+    sem_termo = [_TERMO.sub("", b) for b in base]
+    return list(dict.fromkeys(base + sem_termo))
+
+
 def achar_estacao(rede: Rede, texto: str) -> tuple[str, set[str]] | None:
     """Acha uma estação de metrô/trem pelo nome ou apelido. None = não sabemos."""
-    chave = normalizar(texto)
-    if chave not in rede.estacoes:
-        simples = simplificar(texto)
-        chave = next((k for k in rede.estacoes if " ".join(k.replace("-", " ").split()) == simples), "")
-    ids = rede.estacoes.get(chave)
-    if not ids:
-        return None
-    return rede.nomes_oficiais[chave], ids
+    for forma in _candidatas(texto):
+        chave = next((k for k in rede.estacoes if _forma(k) == forma), None)
+        if chave and rede.estacoes[chave]:
+            return rede.nomes_oficiais[chave], rede.estacoes[chave]
+    return None

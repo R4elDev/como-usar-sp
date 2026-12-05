@@ -37,13 +37,37 @@ def _paradas(n: int) -> str:
     return "1 parada" if n == 1 else f"{n} paradas"
 
 
+def _tempo_a_pe(minutos: float) -> str:
+    n = round(minutos)
+    return "menos de 1 min a pé" if n < 1 else f"cerca de {n} min a pé"
+
+
+def _caminhada(t: TrajetoEncontrado, i: int) -> str:
+    """Frase da troca depois da etapa i, quando as paradas têm nomes diferentes; senão ''.
+
+    Os minutos vêm da baldeação que sai da parada de desembarque. Se ela não existir nos dados,
+    a frase sai sem tempo: o tempo não é inventado.
+    """
+    if i + 1 >= len(t.etapas):
+        return ""
+    saida, chegada = t.etapas[i].desembarque, t.etapas[i + 1].embarque
+    if normalizar(saida) == normalizar(chegada):
+        return ""
+    frase = f"Desça em {saida} e caminhe até {chegada}"
+    minutos = next((b.minutos for b in t.baldeacoes if b.estacao == saida and b.minutos > 0), None)
+    return f"{frase} ({_tempo_a_pe(minutos)})." if minutos is not None else f"{frase}."
+
+
 def explicar_sem_ia(t: TrajetoEncontrado) -> str:
     linhas = []
-    for i, e in enumerate(t.etapas, 1):
-        linhas.append(
-            f"{i}. Em {e.embarque}, pegue a {e.rota} sentido {e.sentido}. "
+    for n, e in enumerate(t.etapas, 1):
+        texto = (
+            f"{n}. Em {e.embarque}, pegue a {e.rota} sentido {e.sentido}. "
             f"{'É' if e.paradas == 1 else 'São'} {_paradas(e.paradas)} até {e.desembarque}."
         )
+        if caminhada := _caminhada(t, n - 1):
+            texto += " " + caminhada
+        linhas.append(texto)
     if t.baldeacoes:
         linhas.append("Baldeações: " + ", ".join(b.estacao for b in t.baldeacoes) + ".")
     return "\n".join(linhas)

@@ -43,6 +43,18 @@ def estacoes_da_linha(rede: Rede, linha: str) -> dict | None:
     return None
 
 
+def motivo_sem_trajeto(rede: Rede, origem: str, destino: str) -> str:
+    """Diz qual nome não foi reconhecido, ou que não há caminho entre nomes que existem."""
+    faltam = [t for t in (origem, destino) if achar_estacao(rede, t) is None]
+    if faltam:
+        nomes = " e ".join(f'"{t}"' for t in faltam)
+        return (
+            f"Não encontrei {nomes} entre as estações de metrô e trem. "
+            "Ainda não busco endereços nem pontos de ônibus."
+        )
+    return f"Não achei caminho entre {origem} e {destino} nos dados que tenho."
+
+
 def consultar_estacao(rede: Rede, texto: str) -> dict | None:
     """Linhas que passam na estação e ligações a pé conhecidas. None = não conhecemos."""
     achada = achar_estacao(rede, texto)

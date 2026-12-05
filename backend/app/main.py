@@ -27,7 +27,13 @@ from app.services.grafo import Rede, carregar_curado, construir_rede
 from app.services.gtfs import carregar
 from app.services.rotas import planejar
 from app.services.tarifas import calcular, carregar_tabela
-from app.tools.estacoes import TRILHOS, consultar_estacao, estacoes_da_linha, listar_linhas
+from app.tools.estacoes import (
+    TRILHOS,
+    consultar_estacao,
+    estacoes_da_linha,
+    listar_linhas,
+    motivo_sem_trajeto,
+)
 
 RAIZ = Path(__file__).resolve().parents[2]
 GTFS_DIR = Path(os.getenv("GTFS_DIR", RAIZ / "datasets" / "raw" / "_sptrans_gtfs"))
@@ -84,7 +90,7 @@ def linha_estacoes(linha: str) -> EstacoesDaLinha:
 def estacao(nome: str) -> Estacao:
     achada = consultar_estacao(_rede(), nome)
     if achada is None:
-        raise HTTPException(404, "Não conheço essa estação de metrô ou trem.")
+        raise HTTPException(404, f'Não encontrei "{nome}" entre as estações de metrô e trem.')
     return achada
 
 
@@ -98,9 +104,10 @@ def trajeto(
     destino: Annotated[NomeDeEstacao, Query(description="Estação de metrô ou trem")],
     perfil: Perfil = "comum",
 ) -> TrajetoEncontrado | MesmaEstacao | NaoEncontrado:
-    t = planejar(_rede(), origem, destino)
+    rede = _rede()
+    t = planejar(rede, origem, destino)
     if t is None:
-        return NaoEncontrado()
+        return NaoEncontrado(motivo=motivo_sem_trajeto(rede, origem, destino))
     if not t.etapas:
         return MesmaEstacao(motivo=f"Origem e destino são a mesma estação: {t.origem}.")
     resposta = TrajetoEncontrado.model_validate(t)

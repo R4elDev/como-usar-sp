@@ -149,9 +149,16 @@ def montar_grafo(
             }
         r = resolver(rede, i.estacao or "")
         if not r.nome:
-            pergunta = (
-                f"Você quis dizer {_ou(r.opcoes)}?" if r.opcoes else "Qual é a estação?"
-            )
+            texto = i.estacao or ""
+            if r.opcoes:
+                pergunta = f'Sobre "{texto}", você quis dizer {_ou(r.opcoes)}?'
+            elif texto:
+                pergunta = (
+                    f'Não encontrei "{texto}" entre as estações de metrô e trem. '
+                    "Ainda não busco endereços nem pontos de ônibus. Qual é a estação?"
+                )
+            else:
+                pergunta = "Qual é a estação?"
             return {"resposta": pergunta, "situacao": "precisa_info"}
         dados = consultar_estacao(rede, r.nome)
         texto = f"{dados['nome']} é atendida por: {', '.join(dados['linhas'])}."
