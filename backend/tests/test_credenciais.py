@@ -22,6 +22,15 @@ def test_o_token_do_pedido_fica_guardado():
     assert token() == "abc"
 
 
+def test_com_chave_configurada_so_quem_a_traz_entra(monkeypatch):
+    monkeypatch.setenv("CHAVE_DA_API", "segredo-de-teste")
+    cliente = TestClient(app)
+    assert cliente.get("/health").status_code == 200
+    assert cliente.get("/linhas").status_code == 401
+    assert cliente.get("/linhas", headers={"x-chave-da-api": "errada"}).status_code == 401
+    assert cliente.get("/linhas", headers={"x-chave-da-api": "segredo-de-teste"}).status_code != 401
+
+
 def test_com_papel_o_modelo_nasce_sem_perfil_e_sem_chamar_a_aws():
     cfg = Configuracao(
         _env_file=None,

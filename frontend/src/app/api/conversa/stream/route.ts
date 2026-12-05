@@ -20,11 +20,12 @@ export async function POST(pedido: Request) {
   }
 
   const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
+  const chave = process.env.CHAVE_DA_API;
   try {
     const origem = await fetch(new URL("/conversa/stream", backend), {
       method: "POST",
       redirect: "error",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(chave && { "x-chave-da-api": chave }) },
       body: JSON.stringify({ mensagem, conversa_id: id, memoria }),
       signal: pedido.signal,
     });

@@ -1,11 +1,12 @@
 import json
 import os
 from contextlib import asynccontextmanager
+from hmac import compare_digest
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.agents.modelos import criar_bedrock
 from app.config import Configuracao
@@ -76,6 +77,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Como Usar SP", version="0.1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def so_o_site(pedido: Request, seguir):
+    """Publicada, a API só atende quem traz a chave do site; /health fica aberto."""
+    chave = os.getenv("CHAVE_DA_API")
+    trazida = pedido.headers.get("x-chave-da-api", "")
+    if chave and pedido.url.path != "/health" and not compare_digest(trazida.encode(), chave.encode()):
+        return JSONResponse({"detail": "Acesso não autorizado."}, status_code=401)
+    return await seguir(pedido)
 
 
 @app.middleware("http")

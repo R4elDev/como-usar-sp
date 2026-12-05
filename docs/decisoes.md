@@ -170,3 +170,5 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Revisitar se:** entrar banco de dados ou o projeto sair da Vercel.
 
 **Complemento (05/12/2026):** na Vercel, a API usa a identidade OIDC do projeto para assumir um papel da AWS (`AWS_ROLE_ARN`), sem chave guardada. O pacote publicado é montado por `montar_publicacao.py`. O envio da rede derivada do GTFS para a Vercel depende do ok do dono.
+
+**Publicação (05/12/2026):** site em https://como-usar-sp.vercel.app e API em https://como-usar-sp-api.vercel.app, publicados por linha de comando, sem publicação automática pelo GitHub (o pacote da API precisa dos dados, que não estão no repositório). A API só atende quem traz `CHAVE_DA_API`. Para republicar a API: `uv run python montar_publicacao.py` e, em `datasets/processed/vercel-api`, `npx vercel deploy --prod`. O site: `npx vercel deploy --prod` em `frontend/`.
