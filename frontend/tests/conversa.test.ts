@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "@/app/api/conversa/stream/route";
 import { INICIAL, reduzir } from "@/features/conversa/estado";
-import { MAXIMO_DE_RECENTES, incluir, ler } from "@/features/conversa/recentes";
+import { MAXIMO_DE_RECENTES, incluir, ler, resumir } from "@/features/conversa/recentes";
 import { enviarMensagem } from "@/services/conversa";
 import { criarLeitorDeEventos } from "@/services/sse";
 import type { Evento } from "@/types/conversa";
@@ -57,12 +57,30 @@ describe("estado", () => {
 });
 
 describe("recentes", () => {
-  it("não repete, limita e aguenta lixo no armazenamento", () => {
+  const rota = (destino: string) => ({
+    origem: "Sé", destino, etapas: [], baldeacoes: [], num_baldeacoes: 0, minutos_total: 5, aviso: "", tarifa: null,
+  });
+  const conversa = (id: string, destino: string) =>
+    resumir(id, [{ id: "m", autor: "assistente", texto: "ok", situacao: "respondido", trajeto: rota(destino) }])!;
+
+  it("guarda uma entrada por conversa, a mais nova primeiro, com limite", () => {
     let lista = ler("lixo");
-    for (const destino of ["A", "B", "A", "C", "D", "E", "F"]) lista = incluir(lista, { origem: "Sé", destino });
+    for (const id of ["1", "2", "1", "3", "4", "5", "6"]) lista = incluir(lista, conversa(id, "Luz"));
     expect(lista).toHaveLength(MAXIMO_DE_RECENTES);
-    expect(lista.filter((r) => r.destino === "A").length).toBeLessThanOrEqual(1);
-    expect(ler('[{"origem":1}]')).toEqual([]);
+    expect(lista.map((r) => r.id)).toEqual(["6", "5", "4", "3", "1"]);
+  });
+
+  it("não lista conversa sem caminho e descarta o formato antigo", () => {
+    expect(resumir("1", [])).toBeNull();
+    expect(ler('[{"origem":"Sé","destino":"Luz"}]')).toEqual([]);
+  });
+
+  it("reabre a conversa salva com as mensagens, sem enviar nada", () => {
+    const [salva] = ler(JSON.stringify([conversa("abc-12345", "Luz")]));
+    const estado = reduzir(INICIAL, { tipo: "abrir", conversaId: salva.id, mensagens: salva.mensagens });
+    expect(salva.titulo).toBe("Sé - Luz");
+    expect(estado).toMatchObject({ conversaId: "abc-12345", andamento: null });
+    expect(estado.mensagens).toEqual(salva.mensagens);
   });
 });
 

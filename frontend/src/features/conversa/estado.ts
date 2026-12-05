@@ -28,6 +28,7 @@ export const INICIAL: EstadoDaConversa = {
 export type Acao =
   | { tipo: "enviar"; id: string; texto: string }
   | { tipo: "evento"; id: string; evento: Evento }
+  | { tipo: "abrir"; conversaId: string; mensagens: Mensagem[] }
   | { tipo: "nova" };
 
 const doAssistente = (
@@ -39,6 +40,7 @@ const doAssistente = (
 
 export function reduzir(estado: EstadoDaConversa, acao: Acao): EstadoDaConversa {
   if (acao.tipo === "nova") return INICIAL;
+  if (acao.tipo === "abrir") return { ...INICIAL, conversaId: acao.conversaId, mensagens: acao.mensagens };
   if (acao.tipo === "enviar") {
     const pergunta: Mensagem = { id: acao.id, autor: "pessoa", texto: acao.texto, trajeto: null, situacao: null };
     return { ...estado, mensagens: [...estado.mensagens, pergunta], andamento: "Enviando", trajetoParcial: null };

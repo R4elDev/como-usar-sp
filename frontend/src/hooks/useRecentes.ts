@@ -2,8 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
-import { incluir, ler } from "@/features/conversa/recentes";
-import type { Trajeto } from "@/types/conversa";
+import { incluir, ler, type Recente } from "@/features/conversa/recentes";
 
 const CHAVE = "como-usar-sp:recentes";
 const MUDOU = "como-usar-sp:recentes-mudou";
@@ -28,9 +27,9 @@ function guardado(): string | null {
 export function useRecentes() {
   const texto = useSyncExternalStore(assinar, guardado, () => null);
   const recentes = useMemo(() => ler(texto), [texto]);
-  const guardar = useCallback((t: Trajeto) => {
+  const guardar = useCallback((conversa: Recente) => {
     try {
-      window.localStorage.setItem(CHAVE, JSON.stringify(incluir(ler(guardado()), t)));
+      window.localStorage.setItem(CHAVE, JSON.stringify(incluir(ler(guardado()), conversa)));
       window.dispatchEvent(new Event(MUDOU));
     } catch {
       // sem armazenamento, a conversa segue normalmente

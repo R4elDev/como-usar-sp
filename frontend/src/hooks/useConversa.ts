@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 
 import { INICIAL, reduzir } from "@/features/conversa/estado";
+import { resumir } from "@/features/conversa/recentes";
 import { useRecentes } from "@/hooks/useRecentes";
 import { enviarMensagem } from "@/services/conversa";
 import { LIMITE_DA_MENSAGEM } from "@/types/conversa";
@@ -13,7 +14,17 @@ export function useConversa() {
   const { recentes, guardar } = useRecentes();
   const emAndamento = useRef<AbortController | null>(null);
 
+  /** Só salva depois de uma resposta nova: reabrir uma conversa não mexe na lista. */
+  const porSalvar = useRef(false);
+
   useEffect(() => () => emAndamento.current?.abort(), []);
+
+  useEffect(() => {
+    if (!porSalvar.current || estado.andamento !== null || !estado.conversaId) return;
+    porSalvar.current = false;
+    const conversa = resumir(estado.conversaId, estado.mensagens);
+    if (conversa) guardar(conversa);
+  }, [estado.andamento, estado.conversaId, estado.mensagens, guardar]);
 
   const enviar = useCallback(
     async (texto: string, conversaId: string | null = estado.conversaId) => {
@@ -28,7 +39,7 @@ export function useConversa() {
         conversaId,
         (evento) => {
           if (controle.signal.aborted) return;
-          if (evento.tipo === "fim" && evento.dados.trajeto) guardar(evento.dados.trajeto);
+          if (evento.tipo === "fim") porSalvar.current = true;
           despachar({ tipo: "evento", id, evento });
         },
         controle.signal,
@@ -36,23 +47,30 @@ export function useConversa() {
       if (emAndamento.current === controle) emAndamento.current = null;
       return true;
     },
-    [estado.conversaId, guardar],
+    [estado.conversaId],
   );
 
-  const novaConversa = useCallback(() => {
+  const interromper = useCallback(() => {
     emAndamento.current?.abort();
     emAndamento.current = null;
-    despachar({ tipo: "nova" });
+    porSalvar.current = false;
   }, []);
 
-  /** Um trajeto recente abre uma conversa nova com a mesma pergunta. */
-  const repetir = useCallback(
-    (pergunta: string) => {
-      novaConversa();
-      return enviar(pergunta, null);
+  const novaConversa = useCallback(() => {
+    interromper();
+    despachar({ tipo: "nova" });
+  }, [interromper]);
+
+  /** Mostra uma conversa salva, sem enviar nada. */
+  const abrir = useCallback(
+    (id: string) => {
+      const conversa = recentes.find((r) => r.id === id);
+      if (!conversa) return;
+      interromper();
+      despachar({ tipo: "abrir", conversaId: conversa.id, mensagens: conversa.mensagens });
     },
-    [enviar, novaConversa],
+    [interromper, recentes],
   );
 
-  return { ...estado, enviando: estado.andamento !== null, recentes, enviar, novaConversa, repetir };
+  return { ...estado, enviando: estado.andamento !== null, recentes, enviar, novaConversa, abrir };
 }

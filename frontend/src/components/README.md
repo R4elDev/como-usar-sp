@@ -2,7 +2,7 @@
 
 `TelaConversa` é a fronteira cliente. Consome `useConversa`, guarda apenas o rascunho visual e coordena foco, nova conversa e repetição. Não há chamada de rede em componentes. A página e o layout continuam componentes de servidor; Poppins e Pangolin são carregadas com `next/font/google` e servidas pelo app.
 
-- `Lateral`, `NovaConversa`, `Recentes`: navegação e exemplos reais guardados pelo hook; menu mobile nativo recolhido. `titulo` e `perguntaDe` vêm da camada de regras.
+- `Lateral`, `NovaConversa`, `Recentes`: navegação e conversas guardadas pelo hook, que reabrem sem reenviar a pergunta; menu mobile nativo recolhido. O formato vem da camada de regras.
 - `BoasVindas`, `Mascote`, `CartaoAcao`: composição inicial do modelo final. `Mascote` permanece montado também na conversa, com etiqueta “Como Usar SP”. Os cartões ativos preenchem e focam o campo; estações próximas e caminhos salvos estão identificados como em breve.
 - `LinhasDecorativas`: três paths e sete círculos, com os IDs do protótipo. Uma única escala mantém as estações redondas; a folga horizontal vira espaço e extensão dos segmentos até as bordas.
 - `CampoMensagem`: controle HTML real, limite compartilhado `LIMITE_DA_MENSAGEM`, Enter envia, Shift+Enter permite outra linha e composição de texto é respeitada. Borda de 2 px, sombra, foco explícito, texto de 20 px e botão com estados distintos.

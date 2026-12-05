@@ -7,10 +7,10 @@ import { Recentes } from "./Recentes";
 interface LateralProps {
   recentes: Recente[];
   onNova: () => void;
-  onRepetir: (pergunta: string) => void;
+  onAbrir: (id: string) => void;
 }
 
-function ConteudoLateral({ recentes, onNova, onRepetir }: LateralProps) {
+function ConteudoLateral({ recentes, onNova, onAbrir }: LateralProps) {
   return (
     <>
       <Image className="logo-lateral" src="/marca/logo.png" alt="Como Usar SP" width={1752} height={897} unoptimized loading="eager" />
@@ -19,7 +19,7 @@ function ConteudoLateral({ recentes, onNova, onRepetir }: LateralProps) {
         <h2>Caminhos Salvos</h2>
         <span className="selo-breve">em breve</span>
       </section>
-      <Recentes recentes={recentes} onRepetir={onRepetir} />
+      <Recentes recentes={recentes} onAbrir={onAbrir} />
     </>
   );
 }
@@ -38,7 +38,7 @@ export function Lateral(props: LateralProps) {
           </summary>
           <aside className="painel-mobile" aria-label="Suas conversas">
             <button className="fechar-menu" type="button" onClick={fechar} aria-label="Fechar menu">×</button>
-            <ConteudoLateral {...props} onNova={() => { fechar(); props.onNova(); }} onRepetir={(pergunta) => { fechar(); props.onRepetir(pergunta); }} />
+            <ConteudoLateral {...props} onNova={() => { fechar(); props.onNova(); }} onAbrir={(id) => { fechar(); props.onAbrir(id); }} />
           </aside>
         </details>
       </header>

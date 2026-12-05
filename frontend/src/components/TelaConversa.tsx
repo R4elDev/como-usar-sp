@@ -11,7 +11,7 @@ import { LinhasDecorativas } from "./LinhasDecorativas";
 import { Mascote } from "./Mascote";
 
 export function TelaConversa() {
-  const { mensagens, andamento, trajetoParcial, enviando, recentes, enviar, novaConversa, repetir } = useConversa();
+  const { mensagens, andamento, trajetoParcial, enviando, recentes, enviar, novaConversa, abrir } = useConversa();
   const [rascunho, setRascunho] = useState("");
   const campo = useRef<HTMLTextAreaElement>(null);
   const inicial = mensagens.length === 0;
@@ -24,9 +24,14 @@ export function TelaConversa() {
     novaConversa();
     preparar("");
   }
-  function repetirPergunta(pergunta: string) {
+  function abrirRecente(id: string) {
     setRascunho("");
-    void repetir(pergunta);
+    abrir(id);
+    campo.current?.focus();
+  }
+  // tentar de novo continua na mesma conversa
+  function repetirPergunta(pergunta: string) {
+    void enviar(pergunta);
     campo.current?.focus();
   }
   async function enviarRascunho() {
@@ -39,7 +44,7 @@ export function TelaConversa() {
   return (
     <div className={`tela ${inicial ? "tela-inicial" : "tela-conversa"}`}>
       <a className="pular-conteudo" href="#mensagem">Ir para a mensagem</a>
-      <Lateral recentes={recentes} onNova={comecarDeNovo} onRepetir={repetirPergunta} />
+      <Lateral recentes={recentes} onNova={comecarDeNovo} onAbrir={abrirRecente} />
       <main className="area-principal" aria-label={inicial ? "Planeje seu caminho" : "Conversa"}>
         <Mascote emConversa={!inicial} />
         <div className="camada-inicial" aria-hidden={!inicial} inert={!inicial}>

@@ -1,27 +1,38 @@
-// Trajetos recentes ficam só no navegador da pessoa.
-import type { Trajeto } from "@/types/conversa";
+// Conversas recentes ficam só no navegador da pessoa: dá para reabrir sem perguntar de novo.
+import type { Mensagem } from "./estado";
 
 export interface Recente {
-  origem: string;
-  destino: string;
+  /** O mesmo id que o servidor usa: reabrir continua a conversa de onde parou. */
+  id: string;
+  titulo: string;
+  mensagens: Mensagem[];
 }
 
 export const MAXIMO_DE_RECENTES = 5;
+export const MAXIMO_DE_MENSAGENS = 40;
 
-export const titulo = (r: Recente) => `${r.origem} - ${r.destino}`;
-export const perguntaDe = (r: Recente) => `Como vou de ${r.origem} para ${r.destino}?`;
-
-export function incluir(lista: Recente[], t: Pick<Trajeto, "origem" | "destino">): Recente[] {
-  const novo = { origem: t.origem, destino: t.destino };
-  return [novo, ...lista.filter((r) => titulo(r) !== titulo(novo))].slice(0, MAXIMO_DE_RECENTES);
+/** A conversa como entrada da lista, ou null se ainda não tem nenhum caminho. */
+export function resumir(id: string, mensagens: Mensagem[]): Recente | null {
+  const rota = [...mensagens].reverse().find((m) => m.trajeto)?.trajeto;
+  if (!rota) return null;
+  return { id, titulo: `${rota.origem} - ${rota.destino}`, mensagens: mensagens.slice(-MAXIMO_DE_MENSAGENS) };
 }
+
+export function incluir(lista: Recente[], novo: Recente): Recente[] {
+  return [novo, ...lista.filter((r) => r.id !== novo.id)].slice(0, MAXIMO_DE_RECENTES);
+}
+
+const mensagemValida = (m: Partial<Mensagem> | null) =>
+  typeof m?.id === "string" && typeof m.texto === "string" && (m.autor === "pessoa" || m.autor === "assistente") &&
+  (m.trajeto === null || (Array.isArray(m.trajeto?.etapas) && Array.isArray(m.trajeto?.baldeacoes)));
 
 export function ler(texto: string | null): Recente[] {
   try {
     const lista: unknown = JSON.parse(texto ?? "[]");
     if (!Array.isArray(lista)) return [];
     return lista
-      .filter((r) => typeof r?.origem === "string" && typeof r?.destino === "string")
+      .filter((r) => typeof r?.id === "string" && typeof r?.titulo === "string" &&
+        Array.isArray(r?.mensagens) && r.mensagens.every(mensagemValida))
       .slice(0, MAXIMO_DE_RECENTES);
   } catch {
     return [];
