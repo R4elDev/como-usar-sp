@@ -86,6 +86,21 @@ O cronograma pode mudar. Mudanças relevantes serão registradas em `build-in-pu
 
 ## Como rodar
 
+**Com Docker** (site, API e banco sobem juntos; precisa do Docker Desktop):
+
+```bash
+cp .env.example .env            # opcional: chaves da AWS, Langfuse etc.
+docker compose up -d --build
+```
+
+- Site: `http://127.0.0.1:3000`. API: `http://127.0.0.1:8000/docs`. As portas só respondem na própria máquina.
+- O `.env` é opcional: sem ele, a API sobe, mas a conversa com IA fica indisponível.
+- A conversa com IA usa o perfil AWS `como-usar-sp`, lido da pasta `~/.aws` da sua máquina (montada só leitura, exceto `login/`, onde o token temporário é renovado). Entre antes com `aws login --profile como-usar-sp`.
+- O GTFS da SPTrans fica em `datasets/raw/_sptrans_gtfs/` e é montado na API como somente leitura. Sem ele, as consultas respondem 503.
+- Ver o estado: `docker compose ps`. Logs: `docker compose logs -f api web`. Parar: `docker compose down`.
+
+**Sem Docker**, para desenvolver:
+
 **API** (precisa do [uv](https://docs.astral.sh/uv/); ele baixa o Python 3.12 sozinho):
 
 ```bash

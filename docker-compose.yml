@@ -1,6 +1,9 @@
-# Banco PostgreSQL de desenvolvimento.
-# Guarda o checkpoint do LangGraph (estado dos grafos de agentes) e os dados do app.
+# Ambiente local: banco, API e site.
+# Sobe tudo com: docker compose up -d --build
+# Nenhum segredo fica neste arquivo. Chaves vêm do .env da raiz (opcional) e do ~/.aws (só leitura, exceto login/).
 services:
+  # Banco PostgreSQL de desenvolvimento.
+  # Guarda o checkpoint do LangGraph (estado dos grafos de agentes) e os dados do app.
   db:
     image: postgres:17
     restart: unless-stopped
@@ -9,7 +12,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-comousar_dev}
       POSTGRES_DB: ${POSTGRES_DB:-comousar}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORTA:-5433}:5432"  # 5433 para não bater com outro Postgres
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -17,6 +20,62 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # API FastAPI. Ainda não usa o Postgres: por isso não depende do db.
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      # perfil do ~/.aws montado abaixo; sobrescreve o AWS_PROFILE do .env
+      AWS_PROFILE: como-usar-sp
+    volumes:
+      # credenciais AWS: só leitura, e nunca copiadas para a imagem
+      - type: bind
+        source: ${USERPROFILE:-${HOME}}/.aws
+        target: /home/app/.aws
+        read_only: true
+      # exceção: o "aws login" renova o token temporário nesta subpasta e precisa gravar nela
+      - type: bind
+        source: ${USERPROFILE:-${HOME}}/.aws/login
+        target: /home/app/.aws/login
+      # GTFS da SPTrans: fica fora da imagem, só leitura
+      - type: bind
+        source: ./datasets/raw
+        target: /app/datasets/raw
+        read_only: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  # Site Next.js (standalone). Fala com a API pela rede interna do compose.
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://api:8000
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
 
 volumes:
   db_data:
