@@ -26,7 +26,7 @@ export function CartaoTrajeto({ trajeto, parcial = false }: { trajeto: Trajeto; 
         <p className="rotulo-pequeno">{parcial ? "Caminho encontrado · preparando a resposta" : "Seu caminho"}</p>
         <h2>{trajeto.origem} <span aria-hidden="true">→</span><span className="sr-only">para</span> {trajeto.destino}</h2>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <p><strong>{numero.format(trajeto.minutos_total)} min</strong><span>estimados</span></p>
+          <p><strong>{numero.format(Math.round(trajeto.minutos_total))} min</strong><span>estimados</span></p>
           <p><strong>{trajeto.num_baldeacoes}</strong><span>{trajeto.num_baldeacoes === 1 ? "baldeação" : "baldeações"}</span></p>
           <p><strong>{tarifa?.valor_brl != null ? moeda.format(tarifa.valor_brl) : "Tarifa não confirmada"}</strong>{tarifa?.valor_brl != null && <span>tarifa · {tarifa.perfil.replaceAll("_", " ")}</span>}</p>
         </div>
