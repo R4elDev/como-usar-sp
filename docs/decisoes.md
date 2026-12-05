@@ -121,3 +121,12 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Decisão:** usar `global.amazon.nova-2-lite-v1:0`, definido no `.env`; o código não fixa o modelo.
 - **Consequências:** o Dia 3 fecha com IA real. Em uma conversa de 2 mensagens, cada chamada levou de 0,7 a 1,3 s (amostra pequena). O perfil `global.` pode processar o pedido fora da região de origem. Preço e qualidade ainda não foram medidos nem comparados. O acesso local usa `aws login`, com sessão que expira; o deploy vai precisar de outra credencial.
 - **Revisitar se:** a avaliação mostrar invenções ou erros de interpretação, o custo medido pesar, ou o Claude ficar disponível e valer a comparação.
+
+## ADR-016 — O texto da IA não é transmitido palavra por palavra
+
+- **Data:** 04/12/2026
+- **Status:** proposta.
+- **Contexto:** o ADR-009 escolheu SSE. O texto da IA é conferido por código depois de pronto e pode ser trocado pelo texto padrão (ADR-013); transmitir token a token mostraria algo que ainda pode ser rejeitado.
+- **Decisão:** `POST /conversa/stream` envia eventos `inicio`, `etapa`, `trajeto` e `fim` (ou `erro`). O trajeto, calculado e validado por código, sai antes; o texto sai inteiro no `fim`, já conferido.
+- **Consequências:** a tela mostra o andamento e o cartão do trajeto enquanto o texto é escrito (em uma medição local: trajeto em 1,1 s, resposta em 2,1 s). Não há efeito de digitação vindo do servidor. Se a pessoa fechar a conexão, o turno termina no servidor e fica na memória da conversa.
+- **Revisitar se:** as respostas ficarem longas a ponto de a espera pelo texto incomodar.

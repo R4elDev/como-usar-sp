@@ -98,6 +98,7 @@ Documentação interativa em `http://127.0.0.1:8000/docs`. O GTFS da SPTrans nã
 | Rota | O que faz |
 |---|---|
 | `POST /conversa` | Pergunta em texto livre, com memória (precisa do Bedrock no `.env`) |
+| `POST /conversa/stream` | A mesma conversa em eventos (SSE): andamento, trajeto e resposta |
 | `GET /trajeto?origem=&destino=&perfil=` | Caminho, baldeações, tempo estimado e tarifa |
 | `GET /linhas` | Linhas de metrô e trem |
 | `GET /linhas/{linha}/estacoes` | Estações de uma linha, em ordem |

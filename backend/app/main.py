@@ -1,9 +1,11 @@
+import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import StreamingResponse
 
 from app.agents.modelos import criar_bedrock
 from app.config import Configuracao
@@ -106,9 +108,31 @@ def trajeto(
     return resposta
 
 
-@app.post("/conversa", responses={503: {"description": "IA ou dados indisponíveis"}})
-def conversa(pedido: PedidoConversa) -> RespostaConversa:
+def _assistente() -> Assistente:
     assistente = getattr(app.state, "assistente", None)
     if assistente is None:
         raise HTTPException(503, "A conversa está indisponível: IA ou dados não configurados.")
-    return assistente.perguntar(pedido.mensagem, pedido.conversa_id)
+    return assistente
+
+
+@app.post("/conversa", responses={503: {"description": "IA ou dados indisponíveis"}})
+def conversa(pedido: PedidoConversa) -> RespostaConversa:
+    return _assistente().perguntar(pedido.mensagem, pedido.conversa_id)
+
+
+@app.post(
+    "/conversa/stream",
+    response_class=StreamingResponse,
+    responses={
+        200: {"content": {"text/event-stream": {}}},
+        503: {"description": "IA ou dados indisponíveis"},
+    },
+)
+def conversa_em_partes(pedido: PedidoConversa) -> StreamingResponse:
+    """A mesma conversa por Server-Sent Events (ADR-009 e ADR-016)."""
+    eventos = _assistente().transmitir(pedido.mensagem, pedido.conversa_id)
+    return StreamingResponse(
+        (f"event: {tipo}\ndata: {json.dumps(dados, ensure_ascii=False)}\n\n" for tipo, dados in eventos),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

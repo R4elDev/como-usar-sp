@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+import queue
+import threading
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -16,6 +19,28 @@ from app.schemas.trajeto import Baldeacao, Etapa, Tarifa, TrajetoEncontrado
 from app.services.grafo import Rede
 
 _TIPOS_DO_ESTADO = (Intencao, Turno, TrajetoEncontrado, Etapa, Baldeacao, Tarifa)
+
+log = logging.getLogger(__name__)
+
+COMECO = "Entendendo sua pergunta"
+FALHA = "Tive um problema para responder. Pode tentar de novo?"
+
+
+def _proximo_passo(no: str, saida: dict) -> str | None:
+    """O que dizer à pessoa quando um nó termina: o que vem agora."""
+    if no == "entender":
+        return "Conferindo as estações" if saida.get("intencao") else None
+    if no == "supervisor":
+        return {"planejar": "Calculando o caminho", "informar": "Consultando os dados"}.get(
+            saida.get("proximo")
+        )
+    if no == "planejar":
+        return "Calculando a tarifa" if saida.get("trajeto") else None
+    if no == "tarifar":
+        return "Conferindo o trajeto"
+    if no in ("validar", "informar"):
+        return "Escrevendo a resposta"
+    return None
 
 
 class Assistente:
@@ -69,9 +94,52 @@ class Assistente:
         with self.turno(mensagem, conversa_id) as (config, registrar):
             estado = self.grafo.invoke({"mensagem": mensagem}, config)
             registrar(estado["resposta"])
+        return self._resposta(conversa_id, estado)
+
+    @staticmethod
+    def _resposta(conversa_id: str, estado: dict) -> RespostaConversa:
         return RespostaConversa(
             conversa_id=conversa_id,
             situacao=estado["situacao"],
             resposta=estado["resposta"],
             trajeto=estado.get("trajeto"),
         )
+
+    def transmitir(self, mensagem: str, conversa_id: str | None = None) -> Iterator[tuple[str, dict]]:
+        """Eventos da conversa à medida que o grafo anda: inicio, etapa, trajeto, fim ou erro.
+
+        O texto da IA só sai no "fim", depois de conferido: nada que possa ser rejeitado é
+        mostrado antes. O trajeto sai mais cedo porque é calculado e validado por código.
+        """
+        conversa_id = conversa_id or str(uuid.uuid4())
+        fila: queue.Queue = queue.Queue()
+
+        def rodar():
+            # o grafo roda inteiro numa só thread: o contexto do trace não pode pular de uma
+            # para outra, o que aconteceria se o servidor consumisse o gerador diretamente
+            try:
+                with self.turno(mensagem, conversa_id) as (config, registrar):
+                    trajeto = None
+                    for passo in self.grafo.stream(
+                        {"mensagem": mensagem}, config, stream_mode="updates"
+                    ):
+                        for no, saida in passo.items():
+                            saida = saida or {}
+                            trajeto = saida.get("trajeto") or trajeto
+                            if no == "validar" and not saida.get("problemas"):
+                                fila.put(("trajeto", trajeto.model_dump(mode="json")))
+                            if texto := _proximo_passo(no, saida):
+                                fila.put(("etapa", {"no": no, "texto": texto}))
+                    estado = self.grafo.get_state(config).values
+                    registrar(estado["resposta"])
+                fila.put(("fim", self._resposta(conversa_id, estado).model_dump(mode="json")))
+            except Exception as erro:  # noqa: BLE001 - quem ouve recebe um aviso, nunca o erro cru
+                log.error("falha ao transmitir: %s", type(erro).__name__)
+                fila.put(("erro", {"mensagem": FALHA}))
+            finally:
+                fila.put(None)
+
+        yield "inicio", {"conversa_id": conversa_id, "texto": COMECO}
+        threading.Thread(target=rodar, daemon=True).start()
+        while (evento := fila.get()) is not None:
+            yield evento
