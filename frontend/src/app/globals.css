@@ -57,10 +57,6 @@ button:focus-visible, summary:focus-visible, a:focus-visible, .conversa:focus-vi
 .botao-enviar svg { width: 30px; height: 30px; }
 .botao-enviar:disabled { background: #e1e2e6; border-color: #989ba6; color: #535762; }
 .contador-mensagem { position: absolute; right: 8px; bottom: -25px; color: #555864; font-size: 11px; }
-.tela-conversa .area-principal { display: flex; flex-direction: column; }
-.cabecalho-conversa { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 75px; padding: 16px 32px; border-bottom: 1px solid #e1dcd7; }
-.cabecalho-conversa h1 { margin: 0; font-size: 26px; font-weight: 400; }
-.cabecalho-conversa>span { font-size: 11px; color: #555864; }
 .conversa { min-height: 0; overflow-y: auto; overscroll-behavior: contain; flex: 1; padding: 25px 32px 8px; scrollbar-width: thin; }
 .conteudo-conversa { width: 100%; max-width: 740px; margin: 0 auto; }
 .mensagem { margin-bottom: 22px; min-width: 0; }
@@ -73,7 +69,6 @@ button:focus-visible, summary:focus-visible, a:focus-visible, .conversa:focus-vi
 .andamento { min-height: 1px; margin: 0 0 12px; color: #555864; font-size: 18px; }
 .tentar-novamente { padding: 9px 12px; border: 1px solid #b60101; color: #a00000; border-radius: 6px; margin-top: 9px; font-size: 17px; }
 .tentar-novamente:disabled { color: #555864; border-color: #989ba6; background: #eee; }
-.tela-conversa .campo-mensagem { position: relative; left: auto; top: auto; flex-shrink: 0; width: min(calc(100% - 64px), 740px); margin: 16px auto 30px; }
 .cartao-trajeto { margin-top: 13px; border: 1px solid #bcb4ac; border-radius: 9px; overflow: hidden; background: white; overflow-wrap: anywhere; }
 .resumo-trajeto { padding: 18px 21px; background: #f5ede2; }
 .rotulo-pequeno { font: 600 10px/1.5 var(--font-poppins), sans-serif; margin: 0 0 8px; }
@@ -130,11 +125,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, .conversa:focus-vi
   .campo-mensagem textarea { font-size: 20px; }
   .tela-conversa { min-height: 0; }
   .tela-conversa .area-principal { height: auto; }
-  .cabecalho-conversa { min-height: 58px; padding: 12px 20px; }
-  .cabecalho-conversa h1 { font-size: 23px; }
-  .cabecalho-conversa>span { display: none; }
   .conversa { padding: 19px 20px 6px; }
-  .tela-conversa .campo-mensagem { width: calc(100% - 40px); margin: 12px auto 24px; bottom: auto; }
   .balao-mensagem { font-size: 18px; padding: 12px 14px; }
   .resumo-trajeto { padding: 15px; }
   .resumo-trajeto h2 { font-size: 25px; }
@@ -144,4 +135,68 @@ button:focus-visible, summary:focus-visible, a:focus-visible, .conversa:focus-vi
   .baldeacoes-trajeto, .aviso-trajeto { margin-left: 15px; margin-right: 15px; }
   .observacoes-tarifa { margin-left: 15px; margin-right: 15px; }
   .fontes-trajeto { padding: 12px 15px; }
+}
+
+/* Os mesmos elementos atravessam a troca de tela; o envio não depende da transição. */
+.area-principal { --curva-chegada: cubic-bezier(.22, 1, .36, 1); --mascote-base: 100px; --mascote-topo: 12px; }
+.camada-inicial { position: absolute; inset: 0; }
+.tela-conversa .camada-inicial { pointer-events: none; }
+.boas-vindas { top: calc(460 * var(--u)); }
+.mascote-ancora {
+  position: absolute; z-index: 4; left: 50%; top: var(--mascote-topo);
+  width: var(--mascote-base); height: calc(var(--mascote-base) * 1199 / 1312); margin: 0;
+  transform-origin: 50% 0;
+  transform: translate(calc(-50% - 13 * var(--u)), calc(65 * var(--u) - var(--mascote-topo))) scale(calc(432 * var(--u) / var(--mascote-base)));
+  transition: transform 360ms var(--curva-chegada); pointer-events: none;
+}
+.mascote-ancora #mascote { width: 100%; height: 100%; object-fit: contain; }
+.tela-conversa .mascote-ancora { transform: translate(-50%, 0) scale(1); transition-duration: 820ms; }
+.mascote-etiqueta {
+  position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%);
+  padding: 4px 11px; border: 1px solid #ded6cf; border-radius: 999px;
+  background: #fff; box-shadow: 0 2px 7px rgb(32 32 36 / .05); color: #202024;
+  font: 500 12px/18px var(--font-poppins), sans-serif; white-space: nowrap;
+  opacity: 0; transition: opacity 120ms ease-out;
+}
+.tela-conversa .mascote-etiqueta { opacity: 1; transition-duration: 220ms; transition-delay: 420ms; }
+.boas-vindas h1, .boas-vindas p { opacity: 1; transform: translateY(0); transition: opacity 220ms ease-out, transform 280ms var(--curva-chegada); }
+.tela-conversa .boas-vindas h1, .tela-conversa .boas-vindas p { opacity: 0; transform: translateY(-10px); transition-duration: 350ms, 420ms; }
+.tela-conversa .boas-vindas p { transition-delay: 50ms; }
+.cartao-acao { opacity: 1; transform: translateY(0) scale(1); transition: opacity 220ms ease-out, transform 320ms var(--curva-chegada); }
+.tela-conversa .cartao-acao { opacity: 0; transform: translateY(12px) scale(.96); transition-duration: 380ms, 480ms; }
+.tela-conversa #cartao-rota { transition-delay: 60ms; }
+.tela-conversa #cartao-estacoes { transition-delay: 135ms; }
+.tela-conversa #cartao-tarifa { transition-delay: 210ms; }
+.linhas-decorativas path { opacity: 1; transition: opacity 320ms ease-out; }
+.tela-conversa .linhas-decorativas path { opacity: 0; transition-duration: 500ms; }
+.tela-conversa #linha-verde { transition-delay: 140ms; }
+.tela-conversa #linha-azul { transition-delay: 210ms; }
+.tela-conversa #linha-vermelha { transition-delay: 280ms; }
+.linhas-decorativas circle { opacity: 1; transform: scale(1); transform-box: fill-box; transform-origin: center; transition: opacity 220ms ease-out, transform 320ms var(--curva-chegada); }
+.tela-conversa .linhas-decorativas circle { opacity: 0; transform: scale(.65); transition-duration: 260ms, 380ms; }
+.tela-conversa #estacao-2 { transition-delay: 24ms; }
+.tela-conversa #estacao-3 { transition-delay: 48ms; }
+.tela-conversa #estacao-4 { transition-delay: 72ms; }
+.tela-conversa #estacao-5 { transition-delay: 96ms; }
+.tela-conversa #estacao-6 { transition-delay: 120ms; }
+.tela-conversa #estacao-7 { transition-delay: 144ms; }
+.campo-mensagem { z-index: 6; transform: translate(0, 0); transition: transform 360ms var(--curva-chegada); }
+.tela-conversa .campo-mensagem { transform: translate(calc(8.5 * var(--u)), calc(100dvh - 90px - 1803 * var(--u))); transition-duration: 760ms; }
+.camada-conversa { position: absolute; inset: 0 0 112px; visibility: hidden; pointer-events: none; }
+.tela-conversa .camada-conversa { visibility: visible; pointer-events: auto; }
+.conversa {
+  height: 100%; padding-top: 190px;
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 132px, #000 178px, #000 calc(100% - 8px), transparent 100%);
+}
+@media (max-width: 700px) {
+  .area-principal { --mascote-base: 76px; --mascote-topo: 8px; }
+  .boas-vindas { padding-top: 157.5px; }
+  .mascote-ancora { transform: translate(-50%, 16px) scale(calc(146px / var(--mascote-base))); }
+  .mascote-etiqueta { font-size: 11px; line-height: 17px; padding: 3px 9px; }
+  .tela-conversa .campo-mensagem { transform: translateY(4px); }
+  .camada-conversa { bottom: 108px; }
+  .conversa { padding-top: 146px; mask-image: linear-gradient(to bottom, transparent 0, transparent 112px, #000 138px, #000 calc(100% - 8px), transparent 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .area-principal *, .area-principal *::before, .area-principal *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

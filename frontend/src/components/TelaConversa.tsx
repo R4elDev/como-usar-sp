@@ -8,6 +8,7 @@ import { CartaoAcao } from "./CartaoAcao";
 import { Conversa } from "./Conversa";
 import { Lateral } from "./Lateral";
 import { LinhasDecorativas } from "./LinhasDecorativas";
+import { Mascote } from "./Mascote";
 
 export function TelaConversa() {
   const { mensagens, andamento, trajetoParcial, enviando, recentes, enviar, novaConversa, repetir } = useConversa();
@@ -40,25 +41,20 @@ export function TelaConversa() {
       <a className="pular-conteudo" href="#mensagem">Ir para a mensagem</a>
       <Lateral recentes={recentes} onNova={comecarDeNovo} onRepetir={repetirPergunta} />
       <main className="area-principal" aria-label={inicial ? "Planeje seu caminho" : "Conversa"}>
-        {inicial ? (
-          <>
-            <BoasVindas />
-            <section className="cartoes-acoes" aria-label="Sugestões de conversa">
-              <CartaoAcao id="cartao-rota" titulo="Traçar uma rota" subtitulo="Descubra como chegar" onClick={() => preparar("Como vou de ")} />
-              <CartaoAcao id="cartao-estacoes" titulo="Estações próximas" subtitulo="Encontre sua estação" emBreve />
-              <CartaoAcao id="cartao-tarifa" titulo="Calcular tarifa" subtitulo="Quanto vou gastar?" onClick={() => preparar("Quanto custa ir de ")} />
-            </section>
-            <LinhasDecorativas />
-          </>
-        ) : (
-          <>
-            <header className="cabecalho-conversa">
-              <h1 className="font-hand">Seu caminho, passo a passo.</h1>
-              <span>Como Usar SP</span>
-            </header>
-            <Conversa mensagens={mensagens} andamento={andamento} trajetoParcial={trajetoParcial} enviando={enviando} onRepetir={repetirPergunta} />
-          </>
-        )}
+        <Mascote emConversa={!inicial} />
+        <div className="camada-inicial" aria-hidden={!inicial} inert={!inicial}>
+          <BoasVindas />
+          <section className="cartoes-acoes" aria-label="Sugestões de conversa">
+            <CartaoAcao id="cartao-rota" titulo="Traçar uma rota" subtitulo="Descubra como chegar" onClick={() => preparar("Como vou de ")} />
+            <CartaoAcao id="cartao-estacoes" titulo="Estações próximas" subtitulo="Encontre sua estação" emBreve />
+            <CartaoAcao id="cartao-tarifa" titulo="Calcular tarifa" subtitulo="Quanto vou gastar?" onClick={() => preparar("Quanto custa ir de ")} />
+          </section>
+          <LinhasDecorativas />
+        </div>
+        <div className="camada-conversa" aria-hidden={inicial} inert={inicial}>
+          <h1 className="sr-only">Conversa com Como Usar SP</h1>
+          <Conversa mensagens={mensagens} andamento={andamento} trajetoParcial={trajetoParcial} enviando={enviando} onRepetir={repetirPergunta} />
+        </div>
         <CampoMensagem ref={campo} valor={rascunho} onChange={setRascunho} onEnviar={enviarRascunho} enviando={enviando} />
       </main>
     </div>
