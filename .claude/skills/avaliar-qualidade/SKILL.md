@@ -12,9 +12,11 @@ Avaliação não é opcional: é pilar do projeto e matéria dos posts. **Medir 
 ```
 datasets/avaliacao/
   cenarios.jsonl     um cenário por linha
-backend/app/evaluations/
+backend/app/evaluation/
   deterministicas.py checagens por regra
-  judge.py           LLM-as-a-Judge
+  judge.py           LLM-as-a-Judge (rubrica judge-v1 em agents/prompts.py)
+backend/avaliar.py   roda os cenários (sem custo; --real usa o Bedrock)
+backend/calibrar.py  testa o juiz em datasets/avaliacao/calibracao.jsonl (tem custo; rode antes de confiar em notas e ao mudar rubrica ou modelo)
 ```
 
 Cenário (proposta v0): `id`, `categoria`, `pergunta` (ou conversa), `esperado` (estações, linhas, tarifa, ou "deve dizer que não sabe"), `observacoes`.

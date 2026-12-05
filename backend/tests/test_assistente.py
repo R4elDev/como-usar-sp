@@ -156,7 +156,26 @@ def test_cor_que_faz_parte_do_nome_da_estacao_e_aceita():
     t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação B"))
     etapa = t.etapas[0].model_copy(update={"desembarque": "Vila Prata"})
     t = t.model_copy(update={"etapas": [etapa]})
-    assert conferir_texto("Desça em Vila Prata.", t) is None
+    assert conferir_texto("Suba na Estação A e desça em Vila Prata.", t) is None
+
+
+def test_conferencia_exige_o_embarque_e_nao_aceita_subir_no_destino():
+    t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação D"))
+    assert "não citou o embarque" in conferir_texto("Desça na Estação B e depois na Estação D.", t)
+    for errado in (
+        "Vá até a Estação A e à Estação B. Embarque e desembre em **Estação D**.",
+        "Saia da Estação A, passe na Estação B e embarque na estação Estação D.",
+    ):
+        assert "embarcar no destino" in conferir_texto(errado, t)
+    certo = "Embarque na Estação A e desembarque na Estação B. Embarque na Estação B até a Estação D."
+    assert conferir_texto(certo, t) is None
+
+
+def test_desembre_vira_desca_no_texto_entregue():
+    texto = "Suba na Estação A, desembre na Estação B. Desembre na Estação D."
+    a, _ = assistente(trajeto(), texto=texto)
+    r = a.perguntar("de A para D").resposta
+    assert r.startswith("Suba na Estação A, desça na Estação B. Desça na Estação D.")
 
 
 def test_validador_reprova_trajeto_adulterado():

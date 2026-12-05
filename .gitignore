@@ -34,3 +34,6 @@ Thumbs.db
 
 # Papéis locais dos agentes no Maestri
 .maestri/
+
+# Perfil temporário do navegador usado para gerar imagens
+.render-profile/

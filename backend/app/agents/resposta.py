@@ -25,6 +25,14 @@ _COR = re.compile(
 )
 
 
+# "desembre" não existe; o modelo escreve isso com frequência no lugar de "desça"
+_DESEMBRE = re.compile(r"\b([Dd])esembre\b")
+
+
+def corrigir_portugues(texto: str) -> str:
+    return _DESEMBRE.sub(r"\1esça", texto)
+
+
 def _paradas(n: int) -> str:
     return "1 parada" if n == 1 else f"{n} paradas"
 
@@ -41,11 +49,33 @@ def explicar_sem_ia(t: TrajetoEncontrado) -> str:
     return "\n".join(linhas)
 
 
+def _posicoes(nome: str, texto: str) -> list[int]:
+    """Onde o nome aparece como palavra inteira no texto já normalizado."""
+    return [m.start() for m in re.finditer(rf"(?<!\w){re.escape(normalizar(nome))}(?!\w)", texto)]
+
+
+def _conferir_embarques(simples: str, t: TrajetoEncontrado) -> str | None:
+    for e in t.etapas:
+        subidas, descidas = _posicoes(e.embarque, simples), _posicoes(e.desembarque, simples)
+        if not subidas:
+            return f"não citou o embarque em {e.embarque}"
+        if descidas and subidas[0] > descidas[-1]:
+            return f"citou {e.desembarque} antes do embarque em {e.embarque}"
+    destino = re.escape(normalizar(t.etapas[-1].desembarque))
+    # "embarque na <destino>" ou "embarque e desça em <destino>": ninguém sobe onde a viagem acaba
+    if re.search(
+        rf"\bembar(?:que|car|ca)(?:\s+e\s+\w+)?\s+(?:em|na|no)\s+(?:estacao\s+)?\W*{destino}(?!\w)",
+        simples,
+    ):
+        return f"mandou embarcar no destino, {t.etapas[-1].desembarque}"
+    return None
+
+
 def conferir_texto(texto: str, t: TrajetoEncontrado) -> str | None:
     """Motivo para rejeitar o texto da IA, ou None. Pega os erros mais graves, não todos."""
     if not texto.strip():
         return "texto vazio"
-    simples = normalizar(texto)
+    simples = normalizar(texto.replace("*", ""))
     faltando = [e.desembarque for e in t.etapas if normalizar(e.desembarque) not in simples]
     if faltando:
         return f"não citou o desembarque em {faltando[0]}"
@@ -61,7 +91,7 @@ def conferir_texto(texto: str, t: TrajetoEncontrado) -> str | None:
         sem_nomes = re.sub(rf"(?<!\w){re.escape(nome)}(?!\w)", " ", sem_nomes)
     if cor := _COR.search(sem_nomes):
         return f"citou a cor ou apelido de linha \"{cor[1]}\", que não está nos dados"
-    return None
+    return _conferir_embarques(simples, t)
 
 
 def rodape(t: TrajetoEncontrado) -> str:
@@ -94,7 +124,7 @@ def redigir(
         saida = llm.invoke(
             [SystemMessage(RESPOSTA), HumanMessage(dados)], {**config, "run_name": VERSAO_RESPOSTA}
         )
-        texto = str(saida.text).strip()
+        texto = corrigir_portugues(str(saida.text).strip())
         motivo = conferir_texto(texto, t)
     except Exception as erro:  # noqa: BLE001 - IA fora do ar não pode derrubar um trajeto já calculado
         motivo = f"IA indisponível ({type(erro).__name__})"
