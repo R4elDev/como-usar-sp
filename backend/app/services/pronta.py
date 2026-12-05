@@ -1,6 +1,6 @@
 """A rede já montada, guardada em arquivo para o servidor subir rápido.
 
-O arquivo é gerado por `preparar_rede.py` a partir do GTFS e não vai para o Git. Pickle só é
+O arquivo é gerado por `montar_publicacao.py` a partir do GTFS e não vai para o Git. Pickle só é
 seguro porque o arquivo é nosso: nunca carregue um recebido de fora.
 """
 

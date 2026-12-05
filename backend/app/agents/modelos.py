@@ -9,6 +9,7 @@ from langchain_core.runnables import RunnableLambda
 
 from app.agents.prompts import JUDGE_CONVERSA, RESPOSTA
 from app.config import Configuracao
+from app.services.credenciais import sessao_por_papel
 
 TEMPO_LIMITE_S = 20  # por tentativa
 REPETICOES = 3  # além da primeira; a AWS espera cada vez mais entre elas
@@ -17,14 +18,28 @@ REPETICOES = 3  # além da primeira; a AWS espera cada vez mais entre elas
 def criar_bedrock(cfg: Configuracao):
     from langchain_aws import ChatBedrockConverse
 
+    if cfg.aws_role_arn:  # hospedagem: identidade temporária em vez de perfil local
+        from botocore.config import Config
+
+        cliente = sessao_por_papel(cfg.aws_role_arn, cfg.aws_region).client(
+            "bedrock-runtime",
+            region_name=cfg.aws_region,
+            config=Config(
+                read_timeout=TEMPO_LIMITE_S,
+                connect_timeout=TEMPO_LIMITE_S,
+                retries={"max_attempts": REPETICOES, "mode": "standard"},
+            ),
+        )
+        acesso = {"client": cliente}
+    else:
+        acesso = {
+            "credentials_profile_name": cfg.aws_profile,
+            "timeout": TEMPO_LIMITE_S,
+            "max_retries": REPETICOES,
+        }
     # sem temperature de propósito: modelos atuais recusam parâmetros de amostragem
     return ChatBedrockConverse(
-        model=cfg.bedrock_model_id,
-        region_name=cfg.aws_region,
-        credentials_profile_name=cfg.aws_profile,
-        max_tokens=2000,
-        timeout=TEMPO_LIMITE_S,
-        max_retries=REPETICOES,
+        model=cfg.bedrock_model_id, region_name=cfg.aws_region, max_tokens=2000, **acesso
     )
 
 

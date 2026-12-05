@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
 from app.agents.modelos import criar_bedrock
@@ -23,6 +23,7 @@ from app.schemas.trajeto import (
     TrajetoEncontrado,
 )
 from app.services.conversa import Assistente
+from app.services.credenciais import CABECALHO, token
 from app.services.grafo import Rede
 from app.services.pronta import obter
 from app.services.rotas import planejar
@@ -37,15 +38,23 @@ from app.tools.estacoes import (
 from app.tools.lugares import Nominatim
 
 RAIZ = Path(__file__).resolve().parents[2]
+PACOTE = Path(__file__).resolve().parents[1] / "dados"  # só existe no pacote de publicação
 GTFS_DIR = Path(os.getenv("GTFS_DIR", RAIZ / "datasets" / "raw" / "_sptrans_gtfs"))
 CURADO = Path(os.getenv("CURADO_PATH", RAIZ / "datasets" / "curado" / "transporte.json"))
-TARIFAS = carregar_tabela(Path(os.getenv("TARIFAS_PATH", RAIZ / "datasets" / "tarifas.json")))
+TARIFAS = carregar_tabela(
+    Path(
+        os.getenv(
+            "TARIFAS_PATH",
+            PACOTE / "tarifas.json" if PACOTE.exists() else RAIZ / "datasets" / "tarifas.json",
+        )
+    )
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Monta o grafo uma vez, na subida. Sem o feed, a API sobe mas /trajeto responde 503.
-    pronta = os.getenv("REDE_PRONTA")
+    pronta = os.getenv("REDE_PRONTA") or (PACOTE / "rede.pkl" if PACOTE.exists() else None)
     app.state.rede = obter(Path(pronta) if pronta else None, GTFS_DIR, CURADO)
     app.state.assistente = None
     cfg = Configuracao()
@@ -67,6 +76,12 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Como Usar SP", version="0.1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def identidade_da_hospedagem(pedido: Request, seguir):
+    token.guardar(pedido.headers.get(CABECALHO))
+    return await seguir(pedido)
 
 
 @app.get("/health")
