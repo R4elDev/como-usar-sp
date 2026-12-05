@@ -11,7 +11,7 @@ import { LinhasDecorativas } from "./LinhasDecorativas";
 import { Mascote } from "./Mascote";
 
 export function TelaConversa() {
-  const { mensagens, andamento, trajetoParcial, enviando, recentes, enviar, novaConversa, abrir } = useConversa();
+  const { mensagens, andamento, trajetoParcial, enviando, digitando, recentes, enviar, novaConversa, abrir } = useConversa();
   const [rascunho, setRascunho] = useState("");
   const campo = useRef<HTMLTextAreaElement>(null);
   const inicial = mensagens.length === 0;
@@ -58,7 +58,7 @@ export function TelaConversa() {
         </div>
         <div className="camada-conversa" aria-hidden={inicial} inert={inicial}>
           <h1 className="sr-only">Conversa com Como Usar SP</h1>
-          <Conversa mensagens={mensagens} andamento={andamento} trajetoParcial={trajetoParcial} enviando={enviando} onRepetir={repetirPergunta} />
+          <Conversa mensagens={mensagens} andamento={andamento} trajetoParcial={trajetoParcial} enviando={enviando} digitando={digitando} onRepetir={repetirPergunta} />
         </div>
         <CampoMensagem ref={campo} valor={rascunho} onChange={setRascunho} onEnviar={enviarRascunho} enviando={enviando} />
       </main>

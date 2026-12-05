@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "@/app/api/conversa/stream/route";
+import { trecho } from "@/features/conversa/digitacao";
 import { INICIAL, reduzir } from "@/features/conversa/estado";
 import { MAXIMO_DE_RECENTES, incluir, ler, resumir } from "@/features/conversa/recentes";
 import { enviarMensagem } from "@/services/conversa";
@@ -48,7 +49,7 @@ describe("envio", () => {
 
 describe("estado", () => {
   it("guarda a conversa e limpa o andamento no fim", () => {
-    let e = reduzir(INICIAL, { tipo: "enviar", id: "1", texto: "oi" });
+    let e = reduzir(INICIAL, { tipo: "enviar", id: "1", texto: "oi", conversaId: "abc-12345" });
     expect(e.andamento).not.toBeNull();
     e = reduzir(e, { tipo: "evento", id: "2", evento: { tipo: "fim", dados: { ...fim, situacao: "respondido" } } });
     expect([e.conversaId, e.andamento, e.mensagens.map((m) => m.autor)]).toEqual(["abc-12345", null, ["pessoa", "assistente"]]);
@@ -70,7 +71,12 @@ describe("recentes", () => {
     expect(lista.map((r) => r.id)).toEqual(["6", "5", "4", "3", "1"]);
   });
 
-  it("não lista conversa sem caminho e descarta o formato antigo", () => {
+  it("já entra na lista com a primeira pergunta, antes da resposta", () => {
+    const estado = reduzir(INICIAL, { tipo: "enviar", id: "p", texto: "eae", conversaId: "abc-12345" });
+    expect(resumir(estado.conversaId!, estado.mensagens)?.titulo).toBe("eae");
+  });
+
+  it("não lista conversa vazia e descarta o formato antigo", () => {
     expect(resumir("1", [])).toBeNull();
     expect(ler('[{"origem":"Sé","destino":"Luz"}]')).toEqual([]);
   });
@@ -103,5 +109,23 @@ describe("ponte com a API", () => {
     const falha = await POST(pedido({ mensagem: "oi" }));
     expect(falha.status).toBe(502);
     expect(await falha.text()).not.toContain("segredo");
+  });
+});
+
+describe("digitação", () => {
+  it("revela aos poucos e termina no texto inteiro", () => {
+    const texto = "Achei seu caminho até a Sé.";
+    expect(trecho(texto, 0)).toBe("");
+    const meio = trecho(texto, 200);
+    expect(texto.startsWith(meio) && meio.length > 0 && meio.length < texto.length).toBe(true);
+    expect(trecho(texto, 10_000)).toBe(texto);
+  });
+
+  it("não deixa asteriscos soltos no meio de um negrito", () => {
+    const texto = "Desça na **Ana Rosa** agora.";
+    for (let ms = 0; ms < 600; ms += 7) {
+      const parte = trecho(texto, ms);
+      expect((parte.split("**").length - 1) % 2).toBe(0);
+    }
   });
 });

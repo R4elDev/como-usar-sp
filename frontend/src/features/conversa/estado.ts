@@ -16,6 +16,8 @@ export interface EstadoDaConversa {
   andamento: string | null;
   /** Cartão da rota que já chegou, enquanto o texto ainda está sendo escrito. */
   trajetoParcial: Trajeto | null;
+  /** Resposta que acabou de chegar e aparece sendo digitada. Conversa reaberta não digita. */
+  digitando: string | null;
 }
 
 export const INICIAL: EstadoDaConversa = {
@@ -23,10 +25,11 @@ export const INICIAL: EstadoDaConversa = {
   mensagens: [],
   andamento: null,
   trajetoParcial: null,
+  digitando: null,
 };
 
 export type Acao =
-  | { tipo: "enviar"; id: string; texto: string }
+  | { tipo: "enviar"; id: string; texto: string; conversaId: string }
   | { tipo: "evento"; id: string; evento: Evento }
   | { tipo: "abrir"; conversaId: string; mensagens: Mensagem[] }
   | { tipo: "nova" };
@@ -43,7 +46,14 @@ export function reduzir(estado: EstadoDaConversa, acao: Acao): EstadoDaConversa 
   if (acao.tipo === "abrir") return { ...INICIAL, conversaId: acao.conversaId, mensagens: acao.mensagens };
   if (acao.tipo === "enviar") {
     const pergunta: Mensagem = { id: acao.id, autor: "pessoa", texto: acao.texto, trajeto: null, situacao: null };
-    return { ...estado, mensagens: [...estado.mensagens, pergunta], andamento: "Enviando", trajetoParcial: null };
+    return {
+      ...estado,
+      conversaId: acao.conversaId,
+      mensagens: [...estado.mensagens, pergunta],
+      andamento: "Enviando",
+      trajetoParcial: null,
+      digitando: null,
+    };
   }
   const { evento, id } = acao;
   const encerrar = (m: Mensagem) => ({
@@ -61,7 +71,7 @@ export function reduzir(estado: EstadoDaConversa, acao: Acao): EstadoDaConversa 
       return { ...estado, trajetoParcial: evento.dados };
     case "fim": {
       const { resposta, situacao, trajeto, conversa_id } = evento.dados;
-      return { ...encerrar(doAssistente(id, resposta, situacao, trajeto)), conversaId: conversa_id };
+      return { ...encerrar(doAssistente(id, resposta, situacao, trajeto)), conversaId: conversa_id, digitando: id };
     }
     case "erro":
       return encerrar(doAssistente(id, evento.dados.mensagem, "erro"));

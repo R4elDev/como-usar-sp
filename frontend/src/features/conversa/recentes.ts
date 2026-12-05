@@ -11,11 +11,12 @@ export interface Recente {
 export const MAXIMO_DE_RECENTES = 5;
 export const MAXIMO_DE_MENSAGENS = 40;
 
-/** A conversa como entrada da lista, ou null se ainda não tem nenhum caminho. */
+/** A conversa como entrada da lista, ou null se está vazia. O título é o caminho ou a 1ª pergunta. */
 export function resumir(id: string, mensagens: Mensagem[]): Recente | null {
   const rota = [...mensagens].reverse().find((m) => m.trajeto)?.trajeto;
-  if (!rota) return null;
-  return { id, titulo: `${rota.origem} - ${rota.destino}`, mensagens: mensagens.slice(-MAXIMO_DE_MENSAGENS) };
+  const titulo = rota ? `${rota.origem} - ${rota.destino}` : mensagens.find((m) => m.autor === "pessoa")?.texto;
+  if (!titulo) return null;
+  return { id, titulo, mensagens: mensagens.slice(-MAXIMO_DE_MENSAGENS) };
 }
 
 export function incluir(lista: Recente[], novo: Recente): Recente[] {

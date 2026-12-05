@@ -14,14 +14,14 @@ export function useConversa() {
   const { recentes, guardar } = useRecentes();
   const emAndamento = useRef<AbortController | null>(null);
 
-  /** Só salva depois de uma resposta nova: reabrir uma conversa não mexe na lista. */
+  /** Salva do envio até a resposta. Reabrir uma conversa não mexe na lista. */
   const porSalvar = useRef(false);
 
   useEffect(() => () => emAndamento.current?.abort(), []);
 
   useEffect(() => {
-    if (!porSalvar.current || estado.andamento !== null || !estado.conversaId) return;
-    porSalvar.current = false;
+    if (!porSalvar.current || !estado.conversaId) return;
+    if (estado.andamento === null) porSalvar.current = false;
     const conversa = resumir(estado.conversaId, estado.mensagens);
     if (conversa) guardar(conversa);
   }, [estado.andamento, estado.conversaId, estado.mensagens, guardar]);
@@ -32,14 +32,16 @@ export function useConversa() {
       if (!mensagem || emAndamento.current) return false;
       const controle = new AbortController();
       emAndamento.current = controle;
-      despachar({ tipo: "enviar", id: crypto.randomUUID(), texto: mensagem });
+      // o id nasce aqui para a conversa entrar em Recentes antes de o servidor responder
+      const conversa = conversaId ?? crypto.randomUUID();
+      porSalvar.current = true;
+      despachar({ tipo: "enviar", id: crypto.randomUUID(), texto: mensagem, conversaId: conversa });
       const id = crypto.randomUUID();
       await enviarMensagem(
         mensagem,
-        conversaId,
+        conversa,
         (evento) => {
           if (controle.signal.aborted) return;
-          if (evento.tipo === "fim") porSalvar.current = true;
           despachar({ tipo: "evento", id, evento });
         },
         controle.signal,

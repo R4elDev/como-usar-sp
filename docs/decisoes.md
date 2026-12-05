@@ -130,6 +130,7 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Decisão:** `POST /conversa/stream` envia eventos `inicio`, `etapa`, `trajeto` e `fim` (ou `erro`). O trajeto, calculado e validado por código, sai antes; o texto sai inteiro no `fim`, já conferido.
 - **Consequências:** a tela mostra o andamento e o cartão do trajeto enquanto o texto é escrito (em uma medição local: trajeto em 1,1 s, resposta em 2,1 s). Não há efeito de digitação vindo do servidor. Se a pessoa fechar a conexão, o turno termina no servidor e fica na memória da conversa.
 - **Revisitar se:** as respostas ficarem longas a ponto de a espera pelo texto incomodar.
+- **Complemento (05/12/2026):** a pedido do dono, a resposta aparece letra por letra. O efeito é feito no navegador, depois que o texto chega inteiro e conferido.
 
 ## ADR-017 — A IA conduz a conversa e chama as ferramentas
 

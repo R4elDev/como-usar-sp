@@ -3,6 +3,7 @@ import type { Mensagem } from "@/features/conversa/estado";
 import { apresentar } from "@/features/conversa/resumo";
 import type { Trajeto } from "@/types/conversa";
 import { CartaoTrajeto } from "./CartaoTrajeto";
+import { TextoDigitado } from "./TextoDigitado";
 import { TextoResposta } from "./TextoResposta";
 
 interface ConversaProps {
@@ -10,10 +11,11 @@ interface ConversaProps {
   andamento: string | null;
   trajetoParcial: Trajeto | null;
   enviando: boolean;
+  digitando: string | null;
   onRepetir: (pergunta: string) => void;
 }
 
-export function Conversa({ mensagens, andamento, trajetoParcial, enviando, onRepetir }: ConversaProps) {
+export function Conversa({ mensagens, andamento, trajetoParcial, enviando, digitando, onRepetir }: ConversaProps) {
   const painel = useRef<HTMLDivElement>(null);
   const ultimaMensagem = useRef<HTMLElement>(null);
   const respostaParcial = useRef<HTMLElement>(null);
@@ -39,7 +41,7 @@ export function Conversa({ mensagens, andamento, trajetoParcial, enviando, onRep
           return (
             <section ref={indice === mensagens.length - 1 ? ultimaMensagem : undefined} key={mensagem.id} className={`mensagem mensagem-${mensagem.autor} ${mensagem.situacao === "erro" ? "mensagem-erro" : ""}`} aria-label={mensagem.autor === "pessoa" ? "Você" : "Como Usar SP"}>
               <p className="autor-mensagem">{mensagem.autor === "pessoa" ? "Você" : "Como Usar SP"}</p>
-              <div className="balao-mensagem"><TextoResposta texto={frase} /></div>
+              <div className="balao-mensagem">{mensagem.id === digitando ? <TextoDigitado texto={frase} /> : <TextoResposta texto={frase} />}</div>
               {mensagem.trajeto && <CartaoTrajeto trajeto={mensagem.trajeto} explicacao={explicacao} />}
               {mensagem.situacao === "erro" && pergunta && <button className="tentar-novamente" type="button" disabled={enviando} onClick={() => onRepetir(pergunta)}>Tentar novamente ↻</button>}
             </section>
