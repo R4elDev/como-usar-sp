@@ -63,7 +63,8 @@ No máximo duas chamadas de LLM por mensagem; perguntas de esclarecimento usam u
 
 ## Observabilidade e avaliação
 
-- Cada execução gera um trace no Langfuse com um span por nó, tokens, latência, custo e versão do prompt. Antes do envio, uma máscara por padrões troca e-mail, telefone, CPF, CEP e logradouros (`backend/app/observabilidade.py`). Ela não reconhece nomes de pessoas nem endereços escritos sem "rua", "avenida" etc.
+- Cada mensagem gera um trace no Langfuse; a conversa é a sessão. A raiz (`responder-mensagem`) leva só a pergunta e a resposta; abaixo vêm o grafo e um span por nó, com tokens, latência, custo e versão do prompt. Na exportação, uma máscara por padrões troca e-mail, telefone, CPF, CEP e logradouros nos atributos de todos os spans (`backend/app/observabilidade.py`). Ela não reconhece nomes de pessoas nem endereços escritos sem "rua", "avenida" etc., e não alcança nomes e eventos de span: por isso o erro é registrado na raiz só pelo tipo.
+- A chamada ao Bedrock tem limite de 20 s por tentativa e até 3 tentativas.
 - **Avaliação determinística:** existência de estações e linhas, validade das conexões, coerência de sentidos, precisão das tarifas.
 - **LLM-as-a-Judge:** clareza, relevância, completude, contextualização, fundamentação e facilidade para iniciantes.
 - Dataset de avaliação em `datasets/avaliacao/`, com cenários simples, com baldeação, ambíguos, estações inexistentes e falha de fonte.

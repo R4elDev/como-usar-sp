@@ -97,6 +97,10 @@ Ilustrações à mão, texturas de grafite e lápis de cor, elementos de mapa de
 | `atualizar-tarifas` | Mudar a tabela de tarifas ou regras de integração |
 | `ingerir-gtfs-sptrans` | Baixar, validar e carregar o GTFS (ônibus, metrô e trem) |
 | `criar-no-do-grafo` | Criar ou alterar um nó do LangGraph |
+| `usar-langgraph` | Escrever, depurar ou explicar grafo, memória, falhas e streaming |
+| `usar-langchain-bedrock` | Mexer em chamada de LLM, modelo, erro de acesso ou conexão com a AWS |
+| `usar-langfuse` | Trace, máscara, custo, latência ou experimento |
+| `langfuse` | Skill oficial do Langfuse: consultar dados, auditar traces, datasets e avaliadores |
 | `avaliar-qualidade` | Adicionar cenário de avaliação ou rodar avaliações |
 | `relatar-no-linkedin` | Acontecer mudança significativa que vira post |
 | `validar-antes-de-publicar` | Antes de qualquer push ou publicação |

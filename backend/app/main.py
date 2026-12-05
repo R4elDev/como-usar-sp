@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
     cfg = Configuracao()
     cliente, rastreio = criar_rastreio(cfg)
     if app.state.rede and cfg.tem_bedrock:
-        app.state.assistente = Assistente(criar_bedrock(cfg), app.state.rede, TARIFAS, rastreio)
+        app.state.assistente = Assistente(criar_bedrock(cfg), app.state.rede, TARIFAS, rastreio, cliente)
     yield
     if cliente:
         cliente.flush()

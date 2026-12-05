@@ -57,7 +57,7 @@ def main() -> None:
 
     print("Carregando dados...")
     rede = construir_rede(carregar(GTFS_DIR), carregar_curado(CURADO))
-    assistente = Assistente(llm, rede, TARIFAS, rastreio)
+    assistente = Assistente(llm, rede, TARIFAS, rastreio, cliente)
     conversa = str(uuid.uuid4())
     print(f"IA: {'SIMULADA (não é IA)' if a.simulado else cfg.bedrock_model_id}")
     print(f"Langfuse: {'ligado' if rastreio else 'desligado (sem chaves)'}")
@@ -69,13 +69,15 @@ def main() -> None:
             if texto.lower() in ("sair", "exit", ""):
                 break
             resposta = ""
-            for passo in assistente.grafo.stream(
-                {"mensagem": texto[:500]}, assistente.configuracao(conversa), stream_mode="updates"
-            ):
-                for no, saida in passo.items():
-                    saida = saida or {}
-                    print(f"   [{no}] {descrever(no, saida)}")
-                    resposta = saida.get("resposta") or resposta
+            with assistente.turno(texto[:500], conversa) as (config, registrar):
+                for passo in assistente.grafo.stream(
+                    {"mensagem": texto[:500]}, config, stream_mode="updates"
+                ):
+                    for no, saida in passo.items():
+                        saida = saida or {}
+                        print(f"   [{no}] {descrever(no, saida)}")
+                        resposta = saida.get("resposta") or resposta
+                registrar(resposta)
             print(f"\nAssistente: {resposta}")
     except (EOFError, KeyboardInterrupt):
         pass

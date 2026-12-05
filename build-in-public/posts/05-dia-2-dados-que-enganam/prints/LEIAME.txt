@@ -81,3 +81,7 @@ PRINT DO TERMINAL (enviado pelo dono, 02/12/2026)
 - terminal-jardim-silveira-masp.png: execução real de backend/demo.py,
   Jardim Silveira -> masp, perfil comum. Tempos ESTIMADOS; tarifa não
   confirmada em Osasco e Pinheiros. O caminho não foi conferido em fonte oficial.
+
+CARROSSEL DO DIJKSTRA (copiado de estudo/, 02/12/2026)
+- dijkstra-1.png e dijkstra-2.png, nessa ordem. Exemplo ilustrativo, custos
+  sem unidade.

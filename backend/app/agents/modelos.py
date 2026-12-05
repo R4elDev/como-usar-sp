@@ -10,6 +10,9 @@ from langchain_core.runnables import RunnableLambda
 
 from app.config import Configuracao
 
+TEMPO_LIMITE_S = 20  # por tentativa
+REPETICOES = 2  # além da primeira; a AWS espera cada vez mais entre elas
+
 
 def criar_bedrock(cfg: Configuracao):
     from langchain_aws import ChatBedrockConverse
@@ -20,6 +23,8 @@ def criar_bedrock(cfg: Configuracao):
         region_name=cfg.aws_region,
         credentials_profile_name=cfg.aws_profile,
         max_tokens=2000,
+        timeout=TEMPO_LIMITE_S,
+        max_retries=REPETICOES,
     )
 
 

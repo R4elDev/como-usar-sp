@@ -18,6 +18,11 @@ from app.services.grafo import normalizar
 
 _LINHA = re.compile(r"\b(?:linha\s+|l)0*(\d{1,2})\b")
 _VALOR = re.compile(r"r\$\s*\d")
+# cores e apelidos de linha: não vão nos dados enviados à IA, então ela estaria completando sozinha
+_COR = re.compile(
+    r"\b(azul|verde|vermelh[ao]|amarel[ao]|lilas|laranja|rox[ao]|prata|rubi|diamante"
+    r"|esmeralda|turquesa|coral|safira|jade)\b"
+)
 
 
 def _paradas(n: int) -> str:
@@ -50,6 +55,12 @@ def conferir_texto(texto: str, t: TrajetoEncontrado) -> str | None:
         return f"citou a linha {min(estranhas)}, que não está no trajeto"
     if _VALOR.search(simples):
         return "escreveu um preço"
+    nomes = {n for e in t.etapas for n in (e.embarque, e.desembarque, e.sentido, e.rota)}
+    sem_nomes = simples
+    for nome in sorted((normalizar(n) for n in nomes), key=len, reverse=True):
+        sem_nomes = re.sub(rf"(?<!\w){re.escape(nome)}(?!\w)", " ", sem_nomes)
+    if cor := _COR.search(sem_nomes):
+        return f"citou a cor ou apelido de linha \"{cor[1]}\", que não está nos dados"
     return None
 
 

@@ -6,7 +6,7 @@ Um assistente conversacional que explica como se locomover por São Paulo de tra
 
 Projeto de 7 dias, feito em público (**Build in Public**). Cada etapa é registrada em [`build-in-public/`](build-in-public/) e compartilhada no LinkedIn.
 
-**Status:** Dia 2 concluído em 02/12/2026 (backend e dados). A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. O Dia 3 (IA) está em andamento: o grafo LangGraph já roda e conversa no terminal; falta validar com o Amazon Bedrock e o Langfuse. A tela entra no Dia 5.
+**Status:** Dia 2 concluído em 02/12/2026 (backend e dados). A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. O Dia 3 (IA) está em andamento: o grafo LangGraph já roda e conversa no terminal; em 04/12 o grafo conversou com o Amazon Bedrock (Nova 2 Lite), com traces no Langfuse. A tela entra no Dia 5.
 
 ## Por que existe
 

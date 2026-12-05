@@ -7,8 +7,9 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
-from app.agents.modelos import criar_simulado
+from app.agents.modelos import criar_bedrock, criar_simulado
 from app.agents.resposta import conferir_texto
+from app.config import Configuracao
 from app.evaluation.validador import validar_trajeto
 from app.main import app
 from app.schemas.trajeto import TrajetoEncontrado
@@ -143,6 +144,21 @@ def test_conferencia_rejeita_preco_escrito_pela_ia():
     assert conferir_texto("Vá até Estação C por R$ 3,00", t) == "escreveu um preço"
 
 
+def test_conferencia_rejeita_cor_de_linha_que_nao_veio_nos_dados():
+    t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação D"))
+    base = "Suba na Estação A, desça na Estação B e siga até a Estação D"
+    assert conferir_texto(base + ".", t) is None
+    for invencao in (" pela linha 1 (azul).", " pela Linha 1-Verde.", " na linha Esmeralda."):
+        assert "cor ou apelido" in conferir_texto(base + invencao, t)
+
+
+def test_cor_que_faz_parte_do_nome_da_estacao_e_aceita():
+    t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação B"))
+    etapa = t.etapas[0].model_copy(update={"desembarque": "Vila Prata"})
+    t = t.model_copy(update={"etapas": [etapa]})
+    assert conferir_texto("Desça em Vila Prata.", t) is None
+
+
 def test_validador_reprova_trajeto_adulterado():
     t = TrajetoEncontrado.model_validate(planejar(REDE, "Estação A", "Estação D"))
     assert validar_trajeto(REDE, t) == []
@@ -172,3 +188,17 @@ def test_api_conversa():
     r = TestClient(app).post("/conversa", json={"mensagem": "de Estação A para Estação C"})
     assert r.status_code == 200 and r.json()["situacao"] == "respondido"
     app.state.assistente = None
+
+
+def test_chamada_ao_bedrock_tem_tempo_limite_e_repeticao(monkeypatch):
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "AKIDFALSA")  # nada é chamado: só monta o cliente
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "falsa")
+    cfg = Configuracao(
+        _env_file=None,
+        aws_region="us-east-1",
+        aws_profile=None,
+        bedrock_model_id="global.anthropic.claude-haiku-5-5",
+    )
+    ajustes = criar_bedrock(cfg).client.meta.config
+    assert ajustes.read_timeout == ajustes.connect_timeout == 20
+    assert ajustes.retries["total_max_attempts"] == 3
