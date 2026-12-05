@@ -14,31 +14,29 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
 from app.graphs.assistente import montar_grafo
-from app.schemas.conversa import Intencao, RespostaConversa, Turno
+from app.schemas.conversa import RespostaConversa, Turno
 from app.schemas.trajeto import Baldeacao, Etapa, Tarifa, TrajetoEncontrado
 from app.services.grafo import Rede
 
-_TIPOS_DO_ESTADO = (Intencao, Turno, TrajetoEncontrado, Etapa, Baldeacao, Tarifa)
+_TIPOS_DO_ESTADO = (Turno, TrajetoEncontrado, Etapa, Baldeacao, Tarifa)
 
 log = logging.getLogger(__name__)
 
-COMECO = "Entendendo sua pergunta"
+COMECO = "Lendo sua mensagem"
 FALHA = "Tive um problema para responder. Pode tentar de novo?"
 
 
 def _proximo_passo(no: str, saida: dict) -> str | None:
     """O que dizer à pessoa quando um nó termina: o que vem agora."""
-    if no == "entender":
-        return "Conferindo as estações" if saida.get("intencao") else None
-    if no == "supervisor":
-        return {"planejar": "Calculando o caminho", "informar": "Consultando os dados"}.get(
-            saida.get("proximo")
-        )
+    if no == "conversar":
+        return "Consultando os dados" if saida.get("proximo") == "ferramentas" else None
+    if no == "ferramentas":
+        return "Calculando o caminho" if saida.get("proximo") == "planejar" else "Escrevendo a resposta"
     if no == "planejar":
         return "Calculando a tarifa" if saida.get("trajeto") else None
     if no == "tarifar":
         return "Conferindo o trajeto"
-    if no in ("validar", "informar"):
+    if no == "validar":
         return "Escrevendo a resposta"
     return None
 

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import re
 
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
 
+from app.agents.prompts import RESPOSTA
 from app.config import Configuracao
 
 TEMPO_LIMITE_S = 20  # por tentativa
@@ -28,17 +28,43 @@ def criar_bedrock(cfg: Configuracao):
     )
 
 
-def _responder_simulado(mensagens) -> AIMessage:
-    sistema, pessoa = mensagens[0].content, mensagens[-1].content
-    if '"tipo"' not in sistema:
-        return AIMessage("")  # sem redação: o grafo usa o texto pronto
+def chamada_para(intencao: dict) -> AIMessage:
+    """O que um agente perfeito faria com um pedido já entendido: serve a testes e avaliação."""
+    tipo = intencao["tipo"]
+    if tipo == "fora_do_escopo":
+        return AIMessage("Essa não é comigo! Me conta onde você está e para onde quer ir?")
+    if tipo == "trajeto":
+        campos = ("origem", "destino", "perfil", "inverter")
+        nome, args = "planejar_trajeto", {c: intencao[c] for c in campos if intencao.get(c)}
+    elif tipo == "estacao":
+        nome, args = "consultar_estacao", {"nome": intencao.get("estacao") or ""}
+    elif tipo == "linha":
+        nome, args = "estacoes_da_linha", {"numero": intencao.get("linha") or ""}
+    else:
+        nome, args = "status_das_linhas", {}
+    return AIMessage("", tool_calls=[{"name": nome, "args": args, "id": f"chamada-{nome}"}])
+
+
+def agente_de_mentira(proxima_intencao):
+    """Função que imita o agente: pede a ferramenta e depois repete o que ela devolveu."""
+
+    def responder(mensagens, redacao: str = "") -> AIMessage:
+        if mensagens[0].content == RESPOSTA:
+            return AIMessage(redacao)  # vazio: o grafo usa o texto pronto
+        if isinstance(mensagens[-1], ToolMessage):
+            return AIMessage(mensagens[-1].content)
+        return chamada_para(proxima_intencao(mensagens[-1].content))
+
+    return responder
+
+
+def _intencao_simples(pessoa: str) -> dict:
     achou = re.search(r"(?i)^\s*(?:de\s+)?(.+?)\s+(?:para|pra|até)\s+(.+?)[?.!]*\s*$", pessoa)
-    dados = {"tipo": "fora_do_escopo"}
     if achou:
-        dados = {"tipo": "trajeto", "origem": achou[1], "destino": achou[2]}
-    return AIMessage(json.dumps(dados, ensure_ascii=False))
+        return {"tipo": "trajeto", "origem": achou[1], "destino": achou[2]}
+    return {"tipo": "fora_do_escopo"}
 
 
 def criar_simulado():
     """NÃO é IA: só entende "de X para Y". Serve para testar o grafo."""
-    return RunnableLambda(_responder_simulado, name="llm-simulada")
+    return RunnableLambda(agente_de_mentira(_intencao_simples), name="llm-simulada")

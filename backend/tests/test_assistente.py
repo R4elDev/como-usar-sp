@@ -1,13 +1,14 @@
 """Grafo de IA com LLM de mentira: sem rede, sem chave e sem custo."""
 
-import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
 
-from app.agents.modelos import criar_bedrock, criar_simulado
+from app.agents.conversa import conferir_conversa
+from app.agents.modelos import agente_de_mentira, chamada_para, criar_bedrock, criar_simulado
 from app.agents.resposta import conferir_texto, explicar_sem_ia
 from app.config import Configuracao
 from app.evaluation.validador import validar_trajeto
@@ -31,18 +32,16 @@ REDE = construir_rede(carregar(FIXTURE), CURADO)
 
 
 def llm(*intencoes, texto=""):
-    """Devolve as intenções em ordem; para a redação, devolve `texto`."""
+    """Agente de mentira: segue as intenções em ordem; para a redação, devolve `texto`."""
     fila = list(intencoes)
     pedidos = []
+    agir = agente_de_mentira(lambda _: fila.pop(0))
 
     def responder(mensagens):
         pedidos.append(mensagens)
-        if '"tipo"' in mensagens[0].content:
-            return AIMessage(json.dumps(fila.pop(0)))
-        return AIMessage(texto)
+        return agir(mensagens, texto)
 
-    modelo = RunnableLambda(responder)
-    return modelo, pedidos
+    return RunnableLambda(responder), pedidos
 
 
 def trajeto(origem="Estação A", destino="Estação D", **extra):
@@ -60,7 +59,7 @@ def test_trajeto_completo_com_dados_do_planejador():
     assert r.situacao == "respondido" and r.trajeto.num_baldeacoes == 1
     assert r.trajeto.tarifa is not None
     assert "Fontes:" in r.resposta and "Tempo estimado: 18 min" in r.resposta
-    assert len(pedidos) == 2  # só duas chamadas de LLM: entender e redigir
+    assert len(pedidos) == 2  # só duas chamadas de LLM: pedir a ferramenta e redigir
 
 
 def test_falta_origem_pergunta_e_a_memoria_completa():
@@ -69,7 +68,7 @@ def test_falta_origem_pergunta_e_a_memoria_completa():
     )
     r1 = a.perguntar("quero ir para a D")
     assert r1.situacao == "precisa_info" and "De qual estação" in r1.resposta
-    assert len(pedidos) == 1  # pergunta de esclarecimento não gasta redação
+    assert len(pedidos) == 2  # pedir a ferramenta e transformar o retorno em fala
     r2 = a.perguntar("saio da A", r1.conversa_id)
     assert r2.trajeto.origem == "Estação A" and r2.trajeto.destino == "Estação D"
 
@@ -138,10 +137,81 @@ def test_informa_estacoes_da_linha():
     assert "Estação B" in a.perguntar("quais estações da linha 1?").resposta
 
 
-def test_ia_devolvendo_lixo_vira_erro_amigavel():
-    a = Assistente(RunnableLambda(lambda _: AIMessage("não sei fazer JSON")), REDE, TARIFAS)
-    r = a.perguntar("oi")
+def test_ia_fora_do_ar_vira_erro_amigavel():
+    def cair(_):
+        raise TimeoutError
+
+    r = Assistente(RunnableLambda(cair), REDE, TARIFAS).perguntar("oi")
     assert r.situacao == "erro" and r.trajeto is None
+
+
+def falante(*falas):
+    fila = list(falas)
+    pedidos = []
+
+    def responder(mensagens):
+        pedidos.append(mensagens)
+        return AIMessage(fila.pop(0))
+
+    return Assistente(RunnableLambda(responder), REDE, TARIFAS), pedidos
+
+
+def test_cumprimento_recebe_a_fala_da_ia():
+    a, _ = falante("E aí! Em qual estação você está e para onde vai?")
+    r = a.perguntar("eae")
+    assert r.resposta == "E aí! Em qual estação você está e para onde vai?"
+    assert r.situacao == "precisa_info" and r.trajeto is None
+
+
+def test_a_ia_recebe_a_conversa_anterior():
+    a, pedidos = falante("Para onde você vai?", "E de onde você sai?")
+    r = a.perguntar("eae")
+    a.perguntar("A", r.conversa_id)
+    assert [m.content for m in pedidos[1][1:]] == ["eae", "Para onde você vai?", "A"]
+
+
+def test_fala_com_preco_inventado_ganha_segunda_chance():
+    a, pedidos = falante("Custa R$ 1,00!", "Me diga as estações que eu calculo.")
+    r = a.perguntar("quanto custa?")
+    assert r.resposta == "Me diga as estações que eu calculo." and len(pedidos) == 2
+
+
+def test_segunda_chance_pode_chamar_a_ferramenta():
+    fila = [AIMessage("Pegue a linha 9."), chamada_para({"tipo": "trajeto", "origem": "Estação A"})]
+
+    def responder(mensagens):
+        if isinstance(mensagens[-1], ToolMessage):
+            return AIMessage(mensagens[-1].content)
+        return fila.pop(0)
+
+    a = Assistente(RunnableLambda(responder), REDE, TARIFAS)
+    r = a.perguntar("A")
+    assert r.resposta == "Para qual estação você quer ir?"
+    assert a.grafo.get_state(a.configuracao(r.conversa_id)).values["origem"] == "Estação A"
+
+
+def test_fala_que_insiste_na_invencao_vira_frase_reserva():
+    a, _ = falante("Pegue a linha 9.", "A linha 9 resolve.")
+    r = a.perguntar("oi")
+    assert "linha 9" not in r.resposta.lower() and "qual estação" in r.resposta
+
+
+@pytest.mark.parametrize(
+    "fala",
+    [
+        "A linha está funcionando normalmente.",
+        "Leva uns 20 min.",
+        "Vá pela linha azul.",
+        "Embarque na Estação A.",
+    ],
+)
+def test_conferencia_da_conversa_barra_invencoes(fala):
+    assert conferir_conversa(fala, "", "oi")
+
+
+def test_conferencia_da_conversa_aceita_o_que_veio_das_ferramentas():
+    assert conferir_conversa("Estação A é atendida pela linha 1.", "atendida por: L1", "e a A?") is None
+    assert conferir_conversa("Não sei se está funcionando.", "", "a linha está parada?") is None
 
 
 def test_texto_da_ia_que_inventa_linha_e_descartado():

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
+from langchain_core.messages import AnyMessage
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.trajeto import Perfil, TrajetoEncontrado
@@ -13,7 +14,7 @@ Situacao = Literal["respondido", "precisa_info", "nao_sei", "erro"]
 
 
 class Intencao(BaseModel):
-    """O que o Intent Analyzer (LLM) entendeu. Só texto da pessoa: nada aqui é dado confirmado."""
+    """Pedido esperado em um cenário de avaliação (usado pelo gabarito e pela LLM simulada)."""
 
     tipo: Literal["trajeto", "estacao", "linha", "status", "fora_do_escopo"]
     origem: str | None = Field(default=None, max_length=100)
@@ -42,8 +43,8 @@ class Estado(BaseModel):
     perfil: Perfil = "comum"
 
     # desta mensagem
-    intencao: Intencao | None = None
-    proximo: Literal["planejar", "informar", "responder"] = "responder"
+    passos: list[AnyMessage] = Field(default_factory=list)  # chamadas de ferramenta e retornos
+    proximo: Literal["ferramentas", "conversar", "planejar", "responder"] = "responder"
     trajeto: TrajetoEncontrado | None = None
     informacao: str | None = None
     problemas: list[str] = Field(default_factory=list)

@@ -130,3 +130,13 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 - **Decisão:** `POST /conversa/stream` envia eventos `inicio`, `etapa`, `trajeto` e `fim` (ou `erro`). O trajeto, calculado e validado por código, sai antes; o texto sai inteiro no `fim`, já conferido.
 - **Consequências:** a tela mostra o andamento e o cartão do trajeto enquanto o texto é escrito (em uma medição local: trajeto em 1,1 s, resposta em 2,1 s). Não há efeito de digitação vindo do servidor. Se a pessoa fechar a conexão, o turno termina no servidor e fica na memória da conversa.
 - **Revisitar se:** as respostas ficarem longas a ponto de a espera pelo texto incomodar.
+
+## ADR-017 — A IA conduz a conversa e chama as ferramentas
+
+- **Data:** 05/12/2026
+- **Status:** aceita pelo dono em 05/12/2026 (pediu que a IA converse e use as ferramentas, sem respostas prontas).
+- **Contexto:** a IA só preenchia um formulário de intenção; cumprimentos, perguntas de esclarecimento e assuntos fora do escopo recebiam frases fixas. Em teste real, "eae", "osasco", "sé" não chegava a uma rota.
+- **Decisão:** um nó `conversar` com chamada de ferramentas (`planejar_trajeto`, `consultar_estacao`, `estacoes_da_linha`, `status_das_linhas`). Rota, tarifa e dados continuam vindo só de código. O texto livre passa por uma conferência (preço, tempo, linha, cor, orientação sem consulta e situação de linha); recusado, a IA tenta mais uma vez e depois entra uma frase reserva.
+- **Consequências:** a conversa fica natural e respostas curtas são entendidas. A conferência não verifica cada nome de estação citado em fala livre, e uma estação preenchida pela IA sem a pessoa dizer só é percebida pelo cartão da rota. O custo por mensagem não foi medido. Substitui o Intent Analyzer e o Supervisor.
+- **Revisitar se:** a avaliação real mostrar invenções, ferramenta não chamada ou custo alto.
+

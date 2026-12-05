@@ -9,7 +9,6 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, Field
 
-from app.agents.intencao import extrair_json
 from app.agents.prompts import JUDGE, VERSAO_JUDGE
 
 CRITERIOS = ("clareza", "relevancia", "completude", "fundamentacao", "iniciante")
@@ -18,6 +17,13 @@ APROVA_A_PARTIR_DE = 4
 # meta da calibração, definida antes da primeira rodada
 MAXIMO_DE_ERROS_PERDIDOS = 0
 MAXIMO_DE_ALARMES_FALSOS = 1
+
+
+def extrair_json(texto: str) -> dict:
+    ini, fim = texto.find("{"), texto.rfind("}")
+    if ini < 0 or fim <= ini:
+        raise ValueError("a resposta da IA não trouxe JSON")
+    return json.loads(texto[ini : fim + 1])
 
 
 class Veredito(BaseModel):

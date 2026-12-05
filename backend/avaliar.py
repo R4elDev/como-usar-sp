@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 import time
 from datetime import datetime
@@ -16,11 +15,10 @@ from statistics import mean, median
 
 from fastapi.testclient import TestClient
 from langchain_core.callbacks import get_usage_metadata_callback
-from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
-from app.agents.modelos import criar_bedrock
-from app.agents.prompts import VERSAO_INTENCAO, VERSAO_RESPOSTA
+from app.agents.modelos import agente_de_mentira, criar_bedrock
+from app.agents.prompts import VERSAO_CONVERSA, VERSAO_RESPOSTA
 from app.config import Configuracao
 from app.evaluation.deterministicas import carregar_cenarios, conferir
 from app.evaluation.judge import CRITERIOS, julgar
@@ -32,15 +30,9 @@ from app.services.gtfs import carregar
 
 
 def llm_do_gabarito(turnos: list[dict]):
-    """Devolve a intenção certa de cada turno; a redação fica com o texto pronto do código."""
+    """Pede a ferramenta certa em cada turno; a redação fica com o texto pronto do código."""
     fila = [t["intencao"] for t in turnos]
-
-    def responder(mensagens):
-        if '"tipo"' in mensagens[0].content:
-            return AIMessage(json.dumps(fila.pop(0), ensure_ascii=False))
-        return AIMessage("")
-
-    return RunnableLambda(responder, name="gabarito")
+    return RunnableLambda(agente_de_mentira(lambda _: fila.pop(0)), name="gabarito")
 
 
 def sem_dados() -> list[str]:
@@ -164,7 +156,7 @@ def relatorio(resultados: list[dict], modelo: str, tokens: dict) -> str:
     linhas = [
         f"# Avaliação por regras — {datetime.now():%d/%m/%Y}",
         "",
-        f"- Modelo: `{modelo}`; prompts `{VERSAO_INTENCAO}` e `{VERSAO_RESPOSTA}`",
+        f"- Modelo: `{modelo}`; prompts `{VERSAO_CONVERSA}` e `{VERSAO_RESPOSTA}`",
         f"- Cenários aprovados: **{ok} de {len(resultados)}**",
         (f"- Mensagens: {len(tempos)}; tempo médio {mean(tempos):.1f} s, mediana "
          f"{median(tempos):.1f} s, maior {tempos[-1]:.1f} s"),

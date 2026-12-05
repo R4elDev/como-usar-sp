@@ -25,32 +25,28 @@ Cada nó é uma função sobre um estado compartilhado (`backend/app/graphs/assi
 
 ```mermaid
 flowchart TD
-    S([Mensagem]) --> IA[entender<br/>LLM]
-    IA --> SUP{supervisor}
-    SUP -- falta informação, status<br/>ou fora do escopo --> RG
-    SUP -- trajeto --> RP[planejar]
-    SUP -- estação ou linha --> TI[informar]
+    S([Mensagem]) --> C[conversar<br/>LLM]
+    C -- só conversa --> RG
+    C -- pede uma ferramenta --> F[ferramentas]
+    F -- estação, linha, status<br/>ou falta informação --> C
+    F -- origem e destino certos --> RP[planejar]
     RP -- achou --> FC[tarifar]
     RP -- sem caminho --> RG
     FC --> RV[validar]
     RV --> RG[responder<br/>LLM só para trajeto]
-    TI --> RG
     RG --> E([Resposta])
-    RG -. Dia 4, assíncrono .-> QE[Quality Evaluator<br/>LLM-as-a-Judge]
 ```
 
-| Nó | Papel | Usa LLM? | Responsabilidade |
-|---|---|---|---|
-| `entender` | Intent Analyzer | Sim | Extrai tipo de pergunta, origem, destino, perfil e pedido de volta, como a pessoa escreveu |
-| `supervisor` | Supervisor | Não | Junta com a memória, resolve os nomes contra as estações que existem, pergunta se faltar ou houver dúvida |
-| `planejar` | Route Planner | Não | Dijkstra no grafo montado do GTFS e da camada curada |
-| `tarifar` | Fare Calculator | Não | Tarifa e integração a partir da tabela datada |
-| `informar` | Transport Information | Não | Estações de uma linha, linhas de uma estação |
-| `validar` | Route Validator | Não | Confere cada etapa e baldeação contra o feed; reprovou, não responde a rota (ADR-013) |
-| `responder` | Response Generator | Sim, para trajetos | Redige as instruções; o código confere o texto e acrescenta tempo, tarifa, avisos e fontes |
-| (a fazer) | Quality Evaluator | Sim | Avalia a resposta, fora do caminho crítico (Dia 4) |
+| Nó | Usa LLM? | Responsabilidade |
+|---|---|---|
+| `conversar` | Sim | Fala com a pessoa e escolhe a ferramenta; o texto livre é conferido por código |
+| `ferramentas` | Não | Executa o pedido: guarda origem, destino e perfil, resolve nomes, consulta estação, linha e status |
+| `planejar` | Não | Dijkstra no grafo montado do GTFS e da camada curada |
+| `tarifar` | Não | Tarifa e integração a partir da tabela datada |
+| `validar` | Não | Confere cada etapa e baldeação contra o feed; reprovou, não responde a rota (ADR-013) |
+| `responder` | Sim, para trajetos | Redige as instruções; o código confere o texto e acrescenta tempo, tarifa, avisos e fontes |
 
-No máximo duas chamadas de LLM por mensagem; perguntas de esclarecimento usam uma. Se a IA falhar na redação, o trajeto sai com o texto montado por código. A memória da conversa fica em processo por enquanto (ADR-014).
+Em geral são uma ou duas chamadas de LLM por mensagem; uma fala recusada na conferência ganha uma segunda tentativa, e a IA pede ferramenta no máximo 3 vezes por mensagem. Se a IA falhar na redação, o trajeto sai com o texto montado por código. A memória da conversa fica em processo por enquanto (ADR-014).
 
 ## Dados
 

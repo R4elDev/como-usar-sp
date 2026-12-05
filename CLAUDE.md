@@ -38,7 +38,7 @@ Uma resposta completa traz: embarque, linha e sentido, baldeações, desembarque
 - Tom próximo e acessível. Nada corporativo nem futurista.
 
 **Engenharia**
-- Código determinístico antes de LLM. Só Intent Analyzer, Response Generator e Quality Evaluator usam LLM.
+- Código determinístico antes de LLM. Só o agente da conversa, o Response Generator e o Quality Evaluator usam LLM; dados vêm das ferramentas (ADR-017).
 - Monorepo, monólito modular. Sem microsserviços.
 - Python 3.12 no container (a máquina tem 3.14, não usar localmente).
 - Dados brutos de terceiros ficam em `datasets/raw/`, fora do Git.

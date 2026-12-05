@@ -1,10 +1,9 @@
 """O grafo de IA (LangGraph).
 
-    entender (LLM) -> supervisor -> planejar -> tarifar -> validar -> responder (LLM)
-                                 -> informar ------------------------> responder
-                                 -> (falta dado) ---------------------> responder
+    conversar (LLM) <-> ferramentas -> planejar -> tarifar -> validar -> responder (LLM)
+    conversar -> responder   (quando é só conversa)
 
-Só "entender" e "responder" usam LLM. Todo dado de transporte vem das ferramentas.
+A IA conversa e escolhe a ferramenta. Todo dado de transporte vem das ferramentas, em código.
 """
 
 from __future__ import annotations
@@ -12,11 +11,12 @@ from __future__ import annotations
 import logging
 
 from langchain_core.language_models import LanguageModelLike
+from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
-from app.agents.intencao import analisar
+from app.agents.conversa import conferir_conversa, falar, mensagens_para_ia, texto_de
 from app.agents.resposta import redigir
 from app.evaluation.validador import validar_trajeto
 from app.schemas.conversa import Estado, Turno
@@ -29,17 +29,21 @@ from app.tools.resolver import resolver
 
 log = logging.getLogger(__name__)
 
-
-def _ou(opcoes: list[str]) -> str:
-    return " ou ".join(opcoes) if len(opcoes) < 3 else f"{', '.join(opcoes[:-1])} ou {opcoes[-1]}"
-LIMITE_HISTORICO = 6
+LIMITE_HISTORICO = 10
+LIMITE_DE_RODADAS = 3  # quantas vezes a IA pode pedir ferramenta numa mesma mensagem
 
 SEM_STATUS = (
     "Não tenho informação em tempo real, então não sei dizer se uma linha está funcionando, "
     "parada ou cheia. Consulte os canais oficiais antes de sair. Posso montar o caminho."
 )
-FORA = "Eu ajudo com trajetos, estações e linhas de metrô e trem de São Paulo. Para onde você vai?"
+RESERVA = "Me conta em qual estação você está e para qual quer ir, que eu monto o caminho."
 NAO_ENTENDI = "Tive um problema para interpretar sua mensagem. Pode tentar de novo?"
+FONTE = "Fonte: GTFS da SPTrans, com complementos nossos."
+PERFIS = ("comum", "vale_transporte", "estudante")
+
+
+def _ou(opcoes: list[str]) -> str:
+    return " ou ".join(opcoes) if len(opcoes) < 3 else f"{', '.join(opcoes[:-1])} ou {opcoes[-1]}"
 
 
 def montar_grafo(
@@ -48,49 +52,27 @@ def montar_grafo(
     tarifas: dict,
     memoria: BaseCheckpointSaver | None = None,
 ):
-    def entender(estado: Estado, config: RunnableConfig) -> dict:
-        zerado = {
-            "intencao": None, "proximo": "responder", "trajeto": None, "informacao": None,
-            "problemas": [], "aviso_interno": None, "resposta": "", "situacao": "respondido",
-        }
-        try:
-            zerado["intencao"] = analisar(llm, estado, config)
-        except Exception as erro:  # noqa: BLE001 - falha da IA vira resposta, não 500
-            log.warning("falha ao interpretar: %s", type(erro).__name__)
-            zerado.update(resposta=NAO_ENTENDI, situacao="erro", aviso_interno=type(erro).__name__)
-        return zerado
-
-    def supervisor(estado: Estado) -> dict:
-        i = estado.intencao
-        if i is None:
-            return {}
-        if i.tipo == "status":
-            return {"resposta": SEM_STATUS, "situacao": "nao_sei"}
-        if i.tipo == "fora_do_escopo":
-            return {"resposta": FORA, "situacao": "precisa_info"}
-        if i.tipo in ("estacao", "linha"):
-            return {"proximo": "informar"}
-
-        origem, destino = estado.origem, estado.destino
-        if i.inverter:
+    def pedir_rota(args: dict, memo: dict) -> tuple[str, str, bool]:
+        """(retorno da ferramenta, situação, pronto para planejar). Atualiza a memória."""
+        origem, destino = memo["origem"], memo["destino"]
+        if args.get("inverter"):
             origem, destino = destino, origem
-        origem, destino = i.origem or origem, i.destino or destino
-        novo = {"origem": origem, "destino": destino, "perfil": i.perfil or estado.perfil}
-
+        origem, destino = args.get("origem") or origem, args.get("destino") or destino
+        if args.get("perfil") in PERFIS:
+            memo["perfil"] = args["perfil"]
         perguntas = []
         for campo, texto, falta in (
             ("origem", origem, "De qual estação você vai sair?"),
             ("destino", destino, "Para qual estação você quer ir?"),
         ):
+            memo[campo] = None
             if not texto:
                 perguntas.append(falta)
                 continue
             r = resolver(rede, texto)
             if r.nome:
-                novo[campo] = r.nome
-                continue
-            novo[campo] = None  # não guardamos um nome que não existe
-            if r.opcoes:
+                memo[campo] = r.nome
+            elif r.opcoes:
                 perguntas.append(f'Sobre "{texto}", você quis dizer {_ou(r.opcoes)}?')
             else:
                 perguntas.append(
@@ -98,8 +80,99 @@ def montar_grafo(
                     "Ainda não busco endereços nem pontos de ônibus. Qual estação fica perto?"
                 )
         if perguntas:
-            return {**novo, "resposta": "\n".join(perguntas), "situacao": "precisa_info"}
-        return {**novo, "proximo": "planejar"}
+            return "\n".join(perguntas), "precisa_info", False
+        return "ok", "respondido", True
+
+    def info_estacao(nome: str) -> tuple[str, str]:
+        r = resolver(rede, nome)
+        if not r.nome:
+            if r.opcoes:
+                return f'Sobre "{nome}", você quis dizer {_ou(r.opcoes)}?', "precisa_info"
+            return (
+                (f'Não encontrei "{nome}" entre as estações de metrô e trem. '
+                 "Ainda não busco endereços nem pontos de ônibus."),
+                "precisa_info",
+            )
+        dados = consultar_estacao(rede, r.nome)
+        texto = f"{dados['nome']} é atendida por: {', '.join(dados['linhas'])}."
+        for lig in dados["ligacoes"]:
+            texto += f" Tem ligação a pé com {lig['estacao']} (cerca de {lig['minutos']:.0f} min)."
+        return texto, "respondido"
+
+    def info_linha(pedido: str) -> tuple[str, str]:
+        numero = "".join(c for c in pedido if c.isdigit()).lstrip("0")
+        for linha in listar_linhas(rede):
+            if numero and linha["linha"].split()[-1].lstrip("L0") == numero:
+                dados = estacoes_da_linha(rede, linha["linha"])
+                estacoes = ", ".join(dados["estacoes"])
+                return f"{dados['linha']}, sentido {dados['sentido']}: {estacoes}.", "respondido"
+        return "Não identifiquei essa linha de metrô ou trem. Qual o número dela?", "precisa_info"
+
+    def conversar(estado: Estado, config: RunnableConfig) -> dict:
+        saida: dict = {}
+        if not estado.passos:  # primeira rodada desta mensagem: limpa o que era da anterior
+            saida = {
+                "trajeto": None, "informacao": None, "problemas": [], "aviso_interno": None,
+                "resposta": "", "situacao": "precisa_info",
+            }
+            estado = estado.model_copy(update=saida)
+        retornos = [p.content for p in estado.passos if isinstance(p, ToolMessage)]
+        mensagens = mensagens_para_ia(estado)
+        fontes = "\n".join(
+            [t.texto for t in estado.historico if t.autor == "assistente"] + retornos
+        )
+        try:
+            ia = falar(llm, mensagens, config)
+            if ia.tool_calls and len(retornos) < LIMITE_DE_RODADAS:
+                return {**saida, "passos": [*estado.passos, ia], "proximo": "ferramentas"}
+            texto = texto_de(ia)
+            motivo = conferir_conversa(texto, fontes, estado.mensagem)
+            if motivo:  # uma segunda chance, dizendo o que estava errado
+                aviso = HumanMessage(
+                    f"(aviso do sistema) Sua resposta foi recusada: {motivo}. Se a pessoa disse "
+                    "um lugar, chame a ferramenta; senão, reescreva sem isso."
+                )
+                recusada = [] if ia.tool_calls else [ia]  # chamada sem retorno não volta à IA
+                ia = falar(llm, [*mensagens, *recusada, aviso], config)
+                if ia.tool_calls and len(retornos) < LIMITE_DE_RODADAS:
+                    return {**saida, "passos": [*estado.passos, ia], "proximo": "ferramentas"}
+                texto = texto_de(ia)
+                motivo = conferir_conversa(texto, fontes, estado.mensagem)
+        except Exception as erro:  # noqa: BLE001 - falha da IA vira resposta, não 500
+            log.warning("falha na conversa: %s", type(erro).__name__)
+            if retornos:  # a ferramenta já respondeu: entrega o retorno dela
+                return {**saida, "resposta": retornos[-1], "proximo": "responder",
+                        "aviso_interno": type(erro).__name__}
+            return {**saida, "resposta": NAO_ENTENDI, "situacao": "erro",
+                    "proximo": "responder", "aviso_interno": type(erro).__name__}
+        if motivo:
+            log.warning("fala da IA recusada: %s", motivo)
+            saida["aviso_interno"] = motivo
+            texto = retornos[-1] if retornos else RESERVA
+        return {**saida, "resposta": texto, "proximo": "responder"}
+
+    def ferramentas(estado: Estado) -> dict:
+        memo = {"origem": estado.origem, "destino": estado.destino, "perfil": estado.perfil}
+        passos = list(estado.passos)
+        extra: dict = {"proximo": "conversar"}
+        for chamada in passos[-1].tool_calls:
+            nome, args = chamada["name"], chamada["args"]
+            if nome == "planejar_trajeto":
+                texto, extra["situacao"], pronto = pedir_rota(args, memo)
+                if pronto:
+                    extra["proximo"] = "planejar"
+            elif nome == "consultar_estacao":
+                texto, extra["situacao"] = info_estacao(str(args.get("nome") or ""))
+            elif nome == "estacoes_da_linha":
+                texto, extra["situacao"] = info_linha(str(args.get("numero") or ""))
+            elif nome == "status_das_linhas":
+                texto, extra["situacao"] = SEM_STATUS, "nao_sei"
+            else:
+                texto = "Ferramenta desconhecida."
+            if nome in ("consultar_estacao", "estacoes_da_linha") and extra["situacao"] == "respondido":
+                extra["informacao"] = texto
+            passos.append(ToolMessage(texto, tool_call_id=chamada["id"], name=nome))
+        return {**memo, **extra, "passos": passos}
 
     def planejador(estado: Estado) -> dict:
         t = planejar(rede, estado.origem, estado.destino)
@@ -131,74 +204,36 @@ def montar_grafo(
             "situacao": "nao_sei",
         }
 
-    def informar(estado: Estado) -> dict:
-        i = estado.intencao
-        if i.tipo == "linha":
-            numero = "".join(c for c in (i.linha or "") if c.isdigit()).lstrip("0")
-            for linha in listar_linhas(rede):
-                if numero and linha["linha"].split()[-1].lstrip("L0") == numero:
-                    dados = estacoes_da_linha(rede, linha["linha"])
-                    return {
-                        "informacao": f"{dados['linha']}, sentido {dados['sentido']}: "
-                        + ", ".join(dados["estacoes"])
-                        + "."
-                    }
-            return {
-                "resposta": "Não identifiquei essa linha de metrô ou trem. Qual o número dela?",
-                "situacao": "precisa_info",
-            }
-        r = resolver(rede, i.estacao or "")
-        if not r.nome:
-            texto = i.estacao or ""
-            if r.opcoes:
-                pergunta = f'Sobre "{texto}", você quis dizer {_ou(r.opcoes)}?'
-            elif texto:
-                pergunta = (
-                    f'Não encontrei "{texto}" entre as estações de metrô e trem. '
-                    "Ainda não busco endereços nem pontos de ônibus. Qual é a estação?"
-                )
-            else:
-                pergunta = "Qual é a estação?"
-            return {"resposta": pergunta, "situacao": "precisa_info"}
-        dados = consultar_estacao(rede, r.nome)
-        texto = f"{dados['nome']} é atendida por: {', '.join(dados['linhas'])}."
-        for lig in dados["ligacoes"]:
-            texto += f" Tem ligação a pé com {lig['estacao']} (cerca de {lig['minutos']:.0f} min)."
-        return {"informacao": texto}
-
     def responder(estado: Estado, config: RunnableConfig) -> dict:
-        extra: dict = {}
+        extra: dict = {"passos": []}
+        texto = estado.resposta
         if estado.trajeto:
-            texto, motivo = redigir(llm, estado.trajeto, config)
-            extra["aviso_interno"] = motivo
+            texto, extra["aviso_interno"] = redigir(llm, estado.trajeto, config)
+            extra["situacao"] = "respondido"
         elif estado.informacao:
-            texto = f"{estado.informacao}\nFonte: GTFS da SPTrans, com complementos nossos."
-        else:
-            texto = estado.resposta
+            texto = f"{texto}\n{FONTE}"
         turnos = [Turno(autor="pessoa", texto=estado.mensagem), Turno(autor="assistente", texto=texto)]
         return {**extra, "resposta": texto, "historico": (estado.historico + turnos)[-LIMITE_HISTORICO:]}
 
-    def depois_do_supervisor(estado: Estado) -> str:
+    def proximo(estado: Estado) -> str:
         return estado.proximo
 
     def depois_do_planejador(estado: Estado) -> str:
         return "tarifar" if estado.trajeto else "responder"
 
     g = StateGraph(Estado)
-    g.add_node("entender", entender)
-    g.add_node("supervisor", supervisor)
+    g.add_node("conversar", conversar)
+    g.add_node("ferramentas", ferramentas)
     g.add_node("planejar", planejador)
     g.add_node("tarifar", tarifar)
     g.add_node("validar", validar)
-    g.add_node("informar", informar)
     g.add_node("responder", responder)
 
-    g.add_edge(START, "entender")
-    g.add_edge("entender", "supervisor")
-    g.add_conditional_edges("supervisor", depois_do_supervisor, ["planejar", "informar", "responder"])
+    g.add_edge(START, "conversar")
+    g.add_conditional_edges("conversar", proximo, ["ferramentas", "responder"])
+    g.add_conditional_edges("ferramentas", proximo, ["conversar", "planejar"])
     g.add_conditional_edges("planejar", depois_do_planejador, ["tarifar", "responder"])
     g.add_edge("tarifar", "validar")
     g.add_edge("validar", "responder")
-    g.add_edge("informar", "responder")
     g.add_edge("responder", END)
     return g.compile(checkpointer=memoria)

@@ -18,16 +18,14 @@ from app.services.gtfs import carregar
 
 
 def descrever(no: str, saida: dict) -> str:
-    if no == "entender":
-        i = saida.get("intencao")
-        if not i:
-            return f"falhou ({saida.get('aviso_interno')})"
-        campos = i.model_dump(exclude_none=True, exclude_defaults=True, exclude={"tipo"})
-        return f"tipo={i.tipo} {campos or ''}"
-    if no == "supervisor":
-        if saida.get("proximo") == "planejar":
-            return f"planejar: {saida['origem']} -> {saida['destino']}"
-        return saida.get("proximo") or "responder"
+    if no == "conversar":
+        if saida.get("proximo") == "ferramentas":
+            pedidos = saida["passos"][-1].tool_calls
+            return "; ".join(f"{p['name']} {p['args']}" for p in pedidos)
+        motivo = saida.get("aviso_interno")
+        return f"falou (reserva: {motivo})" if motivo else "falou com a pessoa"
+    if no == "ferramentas":
+        return saida.get("proximo", "")
     if no == "planejar" and saida.get("trajeto"):
         t = saida["trajeto"]
         return f"{len(t.etapas)} etapa(s), {t.minutos_total} min estimados"

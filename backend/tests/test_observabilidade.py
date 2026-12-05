@@ -78,7 +78,7 @@ def test_o_que_sai_para_o_langfuse_tem_um_span_por_no_e_sem_endereco():
     cliente.flush()
     spans = saida.get_finished_spans()
     por_nome = {s.name: s for s in spans}
-    assert {"responder-mensagem", "grafo", "entender", "supervisor", "responder"} <= set(por_nome)
+    assert {"responder-mensagem", "grafo", "conversar", "ferramentas", "responder"} <= set(por_nome)
     assert "[endereço]" in _tudo(spans) and "Estação C" in _tudo(spans)
     assert "Acácias" not in _tudo(spans)
 
