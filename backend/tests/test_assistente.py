@@ -11,7 +11,7 @@ from langchain_core.runnables import RunnableLambda
 from app.agents.conversa import conferir_conversa
 from app.agents.modelos import agente_de_mentira, chamada_para, criar_bedrock, criar_simulado
 from app.agents.prompts import JUDGE_CONVERSA
-from app.agents.resposta import conferir_texto, explicar_sem_ia
+from app.agents.resposta import conferir_texto, explicar_sem_ia, sem_emojis
 from app.config import Configuracao
 from app.evaluation.validador import validar_trajeto
 from app.main import app
@@ -148,6 +148,15 @@ def test_ia_fora_do_ar_vira_erro_amigavel():
 
 
 julgados: list[str] = []
+
+
+def test_a_fala_chega_sem_emojis():
+    a, _ = falante("E aí! 🚇 Onde você está? 😅🗺️\nPara onde vai? 🇧🇷")
+    assert a.perguntar("oi").resposta == "E aí! Onde você está?\nPara onde vai?"
+
+
+def test_sem_emojis_preserva_texto_e_setas():
+    assert sem_emojis("Sé → Luz: R$ 5,40 (1º).") == "Sé → Luz: R$ 5,40 (1º)."
 
 
 def test_limite_da_aws_avisa_para_esperar():

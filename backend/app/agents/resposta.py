@@ -29,8 +29,17 @@ _COR = re.compile(
 _DESEMBRE = re.compile(r"\b([Dd])esembre\b")
 
 
+# pictogramas, bandeiras, símbolos decorativos e os caracteres que os combinam; setas ficam
+_EMOJI = re.compile(r"[ \t]*[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]+")
+
+
+def sem_emojis(texto: str) -> str:
+    return _EMOJI.sub("", texto).strip()
+
+
 def corrigir_portugues(texto: str) -> str:
-    return _DESEMBRE.sub(r"\1esça", texto)
+    """Acertos no texto da IA: a palavra que ela inventa e os emojis, que o produto não usa."""
+    return sem_emojis(_DESEMBRE.sub(r"\1esça", texto))
 
 
 def _paradas(n: int) -> str:
