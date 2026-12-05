@@ -98,7 +98,7 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 ## ADR-013 — Rota reprovada não volta ao planejador; texto da IA é conferido
 
 - **Data:** 03/12/2026
-- **Status:** proposta, aguardando confirmação do dono (muda o fluxo desenhado no Dia 1).
+- **Status:** aceita pelo dono em 04/12/2026 (muda o fluxo desenhado no Dia 1).
 - **Contexto:** a arquitetura previa que o validador, ao reprovar uma rota, devolvesse o fluxo ao planejador com limite de tentativas. O planejador é um Dijkstra determinístico sobre dados fixos: repetir daria exatamente a mesma rota e o mesmo erro. Já o texto escrito pela IA pode citar algo que não está nos dados.
 - **Decisão:** rota reprovada encerra com "não consigo confirmar", sem nova tentativa; o texto da IA passa por uma conferência em código (cita os desembarques, não cita linha fora do trajeto, não escreve preço) e, se falhar, é trocado por um texto montado pelo código. Preço, tempo, avisos e fontes são sempre escritos por código.
 - **Consequências:** sem laço inútil nem chamada extra de LLM. A conferência pega erros grosseiros, não todos: uma orientação inventada sem número de linha pode passar, e isso fica para o dataset de avaliação do Dia 4.
@@ -107,8 +107,17 @@ Registro curto de cada decisão: contexto, escolha, consequências e o que faria
 ## ADR-014 — Memória da conversa em processo, por enquanto
 
 - **Data:** 03/12/2026
-- **Status:** proposta, aguardando confirmação do dono. Não substitui a ADR-003.
+- **Status:** aceita pelo dono em 04/12/2026. Não substitui a ADR-003.
 - **Contexto:** para aceitar perguntas de continuação o grafo precisa guardar estado entre mensagens. O Postgres da ADR-003 pede Docker rodando e senha no `.env`, e não é necessário para o critério do Dia 3.
 - **Decisão:** usar o checkpointer em memória do LangGraph agora e trocar pelo de Postgres junto com o Docker (Dia 6).
 - **Consequências:** a conversa se perde quando o servidor reinicia e a memória cresce sem limpeza; serve para um processo só, em desenvolvimento. Não pode ir assim para o deploy.
 - **Revisitar se:** a interface do Dia 5 precisar de conversas que sobrevivam a reinícios.
+
+## ADR-015 — Amazon Nova 2 Lite como modelo do MVP
+
+- **Data:** 04/12/2026
+- **Status:** aceita pelo dono em 04/12/2026.
+- **Contexto:** o grafo precisa de um modelo no Amazon Bedrock para interpretar e redigir. Na primeira conta usada, o Claude Haiku 5.5 respondeu 403 (modelo não disponível para a conta) e depois todas as chamadas passaram a responder `Operation not allowed`. Em outra conta, o Nova 2 Lite respondeu. O Claude não foi testado nessa segunda conta.
+- **Decisão:** usar `global.amazon.nova-2-lite-v1:0`, definido no `.env`; o código não fixa o modelo.
+- **Consequências:** o Dia 3 fecha com IA real. Em uma conversa de 2 mensagens, cada chamada levou de 0,7 a 1,3 s (amostra pequena). O perfil `global.` pode processar o pedido fora da região de origem. Preço e qualidade ainda não foram medidos nem comparados. O acesso local usa `aws login`, com sessão que expira; o deploy vai precisar de outra credencial.
+- **Revisitar se:** a avaliação mostrar invenções ou erros de interpretação, o custo medido pesar, ou o Claude ficar disponível e valer a comparação.

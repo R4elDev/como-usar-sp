@@ -6,7 +6,7 @@ Um assistente conversacional que explica como se locomover por São Paulo de tra
 
 Projeto de 7 dias, feito em público (**Build in Public**). Cada etapa é registrada em [`build-in-public/`](build-in-public/) e compartilhada no LinkedIn.
 
-**Status:** Dia 2 concluído em 02/12/2026 (backend e dados). A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. O Dia 3 (IA) está em andamento: o grafo LangGraph já roda e conversa no terminal; em 04/12 o grafo conversou com o Amazon Bedrock (Nova 2 Lite), com traces no Langfuse. A tela entra no Dia 5.
+**Status:** Dia 3 concluído em 04/12/2026 (IA). O grafo LangGraph conversa no terminal usando o Amazon Bedrock (Nova 2 Lite), e cada mensagem vira um trace no Langfuse. A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. Ainda não há tela, nem conjunto de avaliação, nem deploy.
 
 ## Por que existe
 
@@ -47,6 +47,9 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 | **GTFS da SPTrans como base única** | O feed oficial traz ônibus, metrô e trem (validamos 1.351 rotas de ônibus, 7 de trem e 9 de metrô). Uma camada curada por nós cobre o que falta: nomes alternativos e baldeações a pé. Exige login, e os termos de uso ainda precisam ser confirmados. |
 | **Tempo em trilhos pela distância** | O feed declara o mesmo tempo para qualquer trecho de metrô e trem. Estimamos por distância e velocidade comercial, com a fonte de cada valor. |
 | **Tarifas em código, não na LLM** | LLMs erram regras de integração e aritmética. O cálculo é determinístico, testado e datado. |
+| **Amazon Nova 2 Lite** | É o modelo que respondeu no Bedrock dentro do prazo. Preço e qualidade ainda serão medidos. |
+| **Texto da IA conferido por código** | Rota reprovada não é recalculada (o cálculo é determinístico); texto que cita o que não está nos dados é trocado por um texto pronto. A conferência não pega tudo. |
+| **Memória em processo, por enquanto** | Basta para o desenvolvimento; a conversa se perde ao reiniciar. O Postgres entra com o Docker. |
 | **Estações antes do geocoder** | A maioria das perguntas cita estações; o geocodificador (LocationIQ) fica para endereços e pontos de interesse. |
 | **Python 3.12 fixado em container** | Reprodutibilidade, independente do Python da máquina. |
 
@@ -79,7 +82,7 @@ Início em **30/11/2026**.
 | 6 | sáb 05/12 | Testes e infraestrutura | Pytest, integração, tratamento de falhas, Docker, CI/CD, deploy na AWS |
 | 7 | dom 06/12 | Lançamento | Correções finais, documentação, métricas de avaliação, vídeo de demonstração, publicação |
 
-O cronograma pode mudar. Mudanças relevantes serão registradas em `build-in-public/`. Em 02/12 o projeto estava um dia atrás: o Dia 2 foi concluído nessa data.
+O cronograma pode mudar. Mudanças relevantes serão registradas em `build-in-public/`. Em 02/12 o projeto estava um dia atrás: o Dia 2 foi concluído nessa data. O Dia 3 terminou em 04/12, dois dias depois do previsto, em parte por bloqueio de acesso ao modelo na AWS. Plano revisto: em 05/12, tela de chat e um conjunto pequeno de avaliação; em 06/12, Docker, CI, deploy, vídeo e publicação. Observabilidade completa e judge podem ficar reduzidos.
 
 ## Como rodar
 

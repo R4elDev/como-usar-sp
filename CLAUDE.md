@@ -71,6 +71,8 @@ Aplicação web publicada; backend FastAPI; orquestração LangGraph; integraç�
 | 6 | 05/12 | Testes e infra | Pytest verde; Docker; CI; deploy na AWS |
 | 7 | 06/12 | Lançamento | Correções, docs, métricas, vídeo, publicação |
 
+As datas da tabela são o plano original. Situação em 04/12: Dias 1 a 3 concluídos. Plano revisto: 05/12, tela de chat e avaliação pequena; 06/12, Docker, CI, deploy e lançamento.
+
 ## Stack
 
 Backend Python, FastAPI, Pydantic · Frontend TypeScript, Next.js, React, Tailwind, shadcn/ui · IA LangGraph, LangChain, Amazon Bedrock · Observabilidade Langfuse Cloud · Rotas NetworkX · Banco PostgreSQL em Docker · Testes Pytest, Vitest · Infra Docker Compose, AWS, GitHub Actions. Streaming por SSE.
