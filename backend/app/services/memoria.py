@@ -23,8 +23,9 @@ def _assinar(corpo: str, chave: bytes) -> str:
 
 
 def selar(conversa_id: str, estado: dict, chave: bytes) -> str | None:
-    dados = {c: estado.get(c) for c in CAMPOS}
-    dados["historico"] = [t.model_dump() for t in dados["historico"] or []]
+    # campo vazio fica de fora: devolvê-lo como None quebraria o estado (perfil é obrigatório)
+    dados = {c: estado[c] for c in CAMPOS if estado.get(c) is not None}
+    dados["historico"] = [t.model_dump() for t in dados.get("historico", [])]
     texto = json.dumps({"id": conversa_id, **dados}, ensure_ascii=False)
     corpo = base64.urlsafe_b64encode(zlib.compress(texto.encode())).decode()
     pacote = f"{corpo}.{_assinar(corpo, chave)}"
@@ -43,4 +44,4 @@ def abrir(pacote: str | None, conversa_id: str, chave: bytes) -> dict:
         return {}
     if dados.get("id") != conversa_id:
         return {}
-    return {c: dados[c] for c in CAMPOS if c in dados}
+    return {c: dados[c] for c in CAMPOS if dados.get(c) is not None}

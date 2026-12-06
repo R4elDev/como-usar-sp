@@ -35,6 +35,14 @@ def test_memoria_mexida_de_outra_conversa_ou_de_outra_chave_e_ignorada():
     assert abrir(r.memoria, r.conversa_id, b"outra") == {}
 
 
+def test_conversa_sem_rota_ainda_pode_continuar_com_a_memoria():
+    r1 = servidor({"tipo": "fora_do_escopo"}).perguntar("oi, tudo bem?")
+    assert None not in abrir(r1.memoria, r1.conversa_id, CHAVE).values()
+    modelo, _ = llm({"tipo": "trajeto", "origem": "Estação A", "destino": "Estação D"})
+    eventos = list(Assistente(modelo, REDE, TARIFAS, segredo=CHAVE).transmitir("de A para D", r1.conversa_id, r1.memoria))
+    assert eventos[-1][0] == "fim" and eventos[-1][1]["trajeto"]
+
+
 def test_rede_pronta_carrega_igual(tmp_path):
     arquivo = tmp_path / "rede.pkl"
     guardar(REDE, arquivo)
