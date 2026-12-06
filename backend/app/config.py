@@ -17,6 +17,10 @@ class Configuracao(BaseSettings):
     aws_profile: str | None = None
     bedrock_model_id: str | None = None
     aws_role_arn: str | None = None  # só na hospedagem (OIDC da Vercel)
+    # alternativas de hospedagem sem OIDC; nomes sem o prefixo AWS_, que a Vercel reserva
+    bedrock_api_key: SecretStr | None = None
+    bedrock_access_key_id: SecretStr | None = None
+    bedrock_secret_access_key: SecretStr | None = None
     # assina a memória que vai ao navegador; sem ele, vale só enquanto o processo viver
     segredo_memoria: SecretStr | None = None
     langfuse_public_key: str | None = None

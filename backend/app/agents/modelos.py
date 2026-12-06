@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 
 from langchain_core.messages import AIMessage, ToolMessage
@@ -31,6 +32,16 @@ def criar_bedrock(cfg: Configuracao):
             ),
         )
         acesso = {"client": cliente}
+    elif cfg.bedrock_api_key:  # chave de API do Bedrock: vale só para o Bedrock
+        os.environ["AWS_BEARER_TOKEN_BEDROCK"] = cfg.bedrock_api_key.get_secret_value()
+        acesso = {"timeout": TEMPO_LIMITE_S, "max_retries": REPETICOES}
+    elif cfg.bedrock_access_key_id and cfg.bedrock_secret_access_key:
+        acesso = {
+            "aws_access_key_id": cfg.bedrock_access_key_id,
+            "aws_secret_access_key": cfg.bedrock_secret_access_key,
+            "timeout": TEMPO_LIMITE_S,
+            "max_retries": REPETICOES,
+        }
     else:
         acesso = {
             "credentials_profile_name": cfg.aws_profile,
