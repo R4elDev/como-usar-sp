@@ -98,10 +98,21 @@ class Assistente:
         self, mensagem: str, conversa_id: str | None = None, memoria: str | None = None
     ) -> RespostaConversa:
         conversa_id = conversa_id or str(uuid.uuid4())
-        with self.turno(mensagem, conversa_id) as (config, registrar):
-            estado = self.grafo.invoke(self.entrada(mensagem, conversa_id, memoria), config)
-            registrar(estado["resposta"])
+        try:
+            with self.turno(mensagem, conversa_id) as (config, registrar):
+                estado = self.grafo.invoke(self.entrada(mensagem, conversa_id, memoria), config)
+                registrar(estado["resposta"])
+        finally:
+            self.enviar_rastros()
         return self._resposta(conversa_id, estado)
+
+    def enviar_rastros(self) -> None:
+        """Hospedagem sem estado congela o processo depois da resposta: os traces saem antes."""
+        if self.cliente:
+            try:
+                self.cliente.flush()
+            except Exception as erro:  # noqa: BLE001 - rastro perdido não pode derrubar a conversa
+                log.warning("não consegui enviar os rastros: %s", type(erro).__name__)
 
     def _resposta(self, conversa_id: str, estado: dict) -> RespostaConversa:
         return RespostaConversa(
@@ -146,6 +157,7 @@ class Assistente:
                 log.error("falha ao transmitir: %s", type(erro).__name__)
                 fila.put(("erro", {"mensagem": FALHA}))
             finally:
+                self.enviar_rastros()  # a resposta só termina depois, para o servidor não congelar antes
                 fila.put(None)
 
         yield "inicio", {"conversa_id": conversa_id, "texto": COMECO}
