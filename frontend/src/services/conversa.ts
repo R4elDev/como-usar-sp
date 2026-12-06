@@ -19,6 +19,10 @@ export async function enviarMensagem(
       body: JSON.stringify({ mensagem, conversa_id: conversaId, memoria }),
       signal: sinal,
     });
+    if (resposta.status === 429) {
+      const { mensagem: aviso } = await resposta.json().catch(() => ({ mensagem: null }));
+      return aoReceber({ tipo: "erro", dados: { mensagem: typeof aviso === "string" ? aviso : FALHA } });
+    }
     if (!resposta.ok || !resposta.body) return falhar();
     const leitor = resposta.body.pipeThrough(new TextDecoderStream()).getReader();
     const ler = criarLeitorDeEventos();

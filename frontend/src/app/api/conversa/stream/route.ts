@@ -1,4 +1,5 @@
 // Ponte entre o navegador e a API: o endereço do backend fica só no servidor.
+import { AVISO, COOKIE, ler, maximoConfigurado, selar } from "@/services/limite";
 import { LIMITE_DA_MEMORIA, LIMITE_DA_MENSAGEM } from "@/types/conversa";
 
 const ID = /^[A-Za-z0-9-]{8,64}$/;
@@ -19,6 +20,19 @@ export async function POST(pedido: Request) {
     return erro(422, "Conversa inválida.");
   }
 
+  // cada mensagem aceita conta uma; passou do máximo, o visitante recebe um aviso e a IA não é chamada
+  const maximo = maximoConfigurado(process.env.LIMITE_DE_MENSAGENS);
+  const segredo = process.env.CHAVE_DA_API ?? "";
+  let cookieNovo: string | null = null;
+  if (maximo) {
+    const agora = Math.floor(Date.now() / 1000);
+    const guardado = /(?:^|;\s*)uso=([^;]+)/.exec(pedido.headers.get("cookie") ?? "")?.[1];
+    const uso = await ler(guardado, segredo, agora);
+    if (uso.quantas >= maximo) return erro(429, AVISO(maximo));
+    const valor = await selar({ quantas: uso.quantas + 1, expira: uso.expira }, segredo);
+    cookieNovo = `${COOKIE}=${valor}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${Math.max(uso.expira - agora, 1)}`;
+  }
+
   const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
   const chave = process.env.CHAVE_DA_API;
   try {
@@ -35,6 +49,7 @@ export async function POST(pedido: Request) {
         "Content-Type": "text/event-stream; charset=utf-8",
         "Cache-Control": "no-cache, no-transform",
         "X-Accel-Buffering": "no",
+        ...(cookieNovo && { "Set-Cookie": cookieNovo }),
       },
     });
   } catch {
