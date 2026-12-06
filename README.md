@@ -2,37 +2,49 @@
 
 > São Paulo pode ser complexa. Chegar ao seu destino não precisa ser.
 
-Um assistente conversacional que explica como se locomover por São Paulo de transporte público. Em vez de só mostrar um mapa, ele conta o caminho: onde embarcar, qual linha e sentido, onde baldear, quanto custa e quanto tempo leva. Você pode continuar perguntando sem repetir o contexto.
+Um assistente conversacional que explica como se locomover por São Paulo de metrô e trem. Em vez de só mostrar um mapa, ele conversa: pergunta de onde você sai e para onde vai, e conta o caminho (onde embarcar, qual linha e sentido, onde baldear, quanto custa e quanto tempo leva). Você pode continuar perguntando sem repetir o contexto, e pode falar um **lugar** (uma loja, um museu) em vez de uma estação: ele acha o lugar no mapa e leva você à estação mais próxima.
 
-Projeto de 7 dias, feito em público (**Build in Public**). Cada etapa é registrada em [`build-in-public/`](build-in-public/) e compartilhada no LinkedIn.
+**Experimente:** <https://como-usar-sp.vercel.app> (limite de 10 mensagens por visitante, para o projeto não sair caro).
 
-**Status:** Dia 3 concluído em 04/12/2026 (IA). O grafo LangGraph conversa no terminal usando o Amazon Bedrock (Nova 2 Lite), e cada mensagem vira um trace no Langfuse. A API planeja trajetos entre estações de metrô e trem, com baldeações, tempo estimado e tarifa. Ainda não há tela, nem conjunto de avaliação, nem deploy.
+Projeto de 7 dias (30/11 a 06/12/2026), feito em público (**Build in Public**). Cada etapa é registrada em [`build-in-public/`](build-in-public/) e compartilhada no LinkedIn.
 
 ## Por que existe
 
-O desenvolvedor teve dificuldade para se locomover pela cidade, e isso afeta quem não conhece bem a rede: turistas, estudantes, quem acabou de se mudar. O projeto também é um laboratório para aplicar engenharia de IA de ponta a ponta: orquestração de agentes, observabilidade, avaliação, dados e cloud.
+O desenvolvedor teve dificuldade para se locomover pela cidade, e isso afeta quem não conhece bem a rede: turistas, estudantes, quem acabou de se mudar. O projeto também é um laboratório para aplicar engenharia de IA de ponta a ponta: orquestração com agentes e ferramentas, observabilidade, avaliação, dados e cloud.
 
 ## Exemplo
 
-> "Estou na estação Jardim Silveira e preciso chegar à FIAP Paulista. Nunca fiz esse caminho. Como faço?"
+> "Estou na estação Jardim Silveira e preciso ir ao Mercado Municipal. Nunca fiz esse caminho."
 
-A resposta traz estação de embarque, linha e sentido, baldeações, estação de desembarque, orientação até o destino, custo, tempo, alternativas e as fontes usadas.
+O assistente acha o Mercado Municipal no mapa (mostrando o endereço que encontrou, para você conferir), escolhe a estação mais próxima, monta o caminho com linhas, sentidos e baldeações, e informa tempo e tarifa. Se faltar uma informação (a origem, por exemplo), ele pergunta.
 
-## Arquitetura em uma página
+## Como funciona
 
-Monorepo, **monólito modular**: um frontend Next.js, um backend FastAPI e um PostgreSQL em Docker. A inteligência é um grafo LangGraph em que **só o que precisa de linguagem usa LLM**; rotas, tarifas e validação são código.
+Monorepo, **monólito modular**: um site Next.js e uma API FastAPI. A inteligência é um grafo LangGraph em que **a IA conversa e escolhe ferramentas, mas rota, tarifa e fatos de transporte vêm sempre de código**.
 
 ```mermaid
 flowchart LR
-    U[Usuário] --> F[Next.js]
-    F -- SSE --> A[FastAPI]
-    A --> G[Grafo LangGraph]
-    G --> T[Ferramentas determinísticas]
-    T --> D[(GTFS + camada curada)]
-    G --> LLM[Amazon Bedrock]
-    G --> PG[(PostgreSQL)]
+    U[Pessoa] --> F[Site Next.js]
+    F -- SSE --> A[API FastAPI]
+    A --> G
+
+    subgraph G [Grafo LangGraph]
+        direction LR
+        C[conversar] <--> FE[ferramentas]
+        FE --> P[planejar] --> T[tarifar] --> V[validar] --> R[responder]
+    end
+
+    FE --> D[(GTFS da SPTrans + camada curada)]
+    FE -. lugares .-> OSM[OpenStreetMap]
+    C --> LLM[Amazon Bedrock]
+    C --> J{{Juiz LLM}}
     G -. traces .-> LF[Langfuse]
 ```
+
+1. **conversar:** a IA lê a mensagem e responde ou chama uma ferramenta (`planejar_trajeto`, `consultar_estacao`, `estacoes_da_linha`, `status_das_linhas`).
+2. **planejar, tarifar, validar:** código puro. Menor caminho em um grafo de estações (NetworkX), tarifa por tabela oficial, e conferência de que o trajeto existe.
+3. **Antes de a resposta sair:** regras em código e depois um **juiz (outra chamada de LLM)** conferem se ela faz sentido para o que a pessoa disse e se tem fonte nos dados. Se reprovar, tenta uma vez de novo; se o juiz estiver fora do ar, a resposta não é enviada.
+4. **Langfuse:** cada mensagem vira um trace, com latência e custo por passo. Dados pessoais são mascarados antes do envio.
 
 Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 
@@ -40,18 +52,16 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 | Decisão | Por quê |
 |---|---|
-| **Monorepo** | Front e back compartilham um contrato de API que muda toda hora; um commit só, um CI, um README. |
-| **Monólito modular** | Um desenvolvedor, 7 dias e tráfego inicial perto de zero. Microsserviços trariam rede, autenticação e tracing distribuído sem nenhum ganho. As fronteiras entre módulos já existem para separar depois. |
-| **Postgres em Docker** | Guarda o checkpoint do LangGraph e as sessões. Ambiente local igual ao de produção. |
-| **Langfuse Cloud** | Observabilidade no Dia 3 sem hospedar vários serviços extras. |
+| **Monorepo e monólito modular** | Um desenvolvedor, 7 dias, tráfego perto de zero. Microsserviços trariam rede e tracing distribuído sem ganho. |
+| **A IA conduz a conversa, o código decide os fatos** | Respostas por formulário ou opções não são conversa. Mas LLMs erram regras e contas: rota, tarifa e conferência são determinísticas e testadas (ADR-017). |
+| **Fala livre conferida por regras e por um juiz** | A conversa livre podia citar estações inexistentes ou inventar regras. Regras em código barram o que dá para checar; o juiz confere o sentido e as fontes (ADR-018). |
 | **GTFS da SPTrans como base única** | O feed oficial traz ônibus, metrô e trem (validamos 1.351 rotas de ônibus, 7 de trem e 9 de metrô). Uma camada curada por nós cobre o que falta: nomes alternativos e baldeações a pé. Exige login, e os termos de uso ainda precisam ser confirmados. |
 | **Tempo em trilhos pela distância** | O feed declara o mesmo tempo para qualquer trecho de metrô e trem. Estimamos por distância e velocidade comercial, com a fonte de cada valor. |
 | **Tarifas em código, não na LLM** | LLMs erram regras de integração e aritmética. O cálculo é determinístico, testado e datado. |
-| **Amazon Nova 2 Lite** | É o modelo que respondeu no Bedrock dentro do prazo. Preço e qualidade ainda serão medidos. |
-| **Texto da IA conferido por código** | Rota reprovada não é recalculada (o cálculo é determinístico); texto que cita o que não está nos dados é trocado por um texto pronto. A conferência não pega tudo. |
-| **Memória em processo, por enquanto** | Basta para o desenvolvimento; a conversa se perde ao reiniciar. O Postgres entra com o Docker. |
-| **Estações antes do geocoder** | A maioria das perguntas cita estações; o geocodificador (LocationIQ) fica para endereços e pontos de interesse. |
-| **Python 3.12 fixado em container** | Reprodutibilidade, independente do Python da máquina. |
+| **Lugares pelo OpenStreetMap** | O destino quase nunca é uma estação. O texto do lugar vai ao serviço Nominatim, limitado à Grande São Paulo; a resposta mostra o endereço achado, porque o mapa pode errar (ADR-019). |
+| **Amazon Nova 2 Lite** | Respondeu no Bedrock dentro do prazo. Preço e qualidade ainda serão medidos. |
+| **Vercel no MVP, memória da conversa no navegador** | Hospedagem sem estado pode atender cada mensagem em uma cópia diferente. A memória viaja assinada (HMAC) com a resposta (ADR-020). |
+| **Langfuse Cloud** | Observabilidade sem hospedar vários serviços extras. |
 
 Registro completo, com contexto e o que faria mudar cada decisão, em [`docs/decisoes.md`](docs/decisoes.md). Pesquisa de fontes em [`docs/fontes-de-dados.md`](docs/fontes-de-dados.md).
 
@@ -59,14 +69,14 @@ Registro completo, com contexto e o que faria mudar cada decisão, em [`docs/dec
 
 | Camada | Tecnologia |
 |---|---|
-| Backend | Python, FastAPI, Pydantic |
-| Frontend | TypeScript, Next.js, React, Tailwind CSS, shadcn/ui |
-| IA | LangGraph, LangChain, Amazon Bedrock |
+| Backend | Python 3.12, FastAPI, Pydantic |
+| Site | TypeScript, Next.js, React, Tailwind CSS |
+| IA | LangGraph, LangChain, Amazon Bedrock (Nova 2 Lite) |
 | Observabilidade | Langfuse Cloud |
 | Grafo de rotas | NetworkX |
-| Banco | PostgreSQL (Docker) |
+| Dados | GTFS da SPTrans, OpenStreetMap (Nominatim) |
 | Testes | Pytest, Vitest |
-| Infra | Docker Compose, AWS, GitHub Actions |
+| Infra | Docker Compose (local), Vercel (no ar) |
 
 ## Cronograma
 
@@ -75,31 +85,41 @@ Início em **30/11/2026**.
 | Dia | Data | Objetivo | Entrega |
 |---|---|---|---|
 | 1 | seg 30/11 | Discovery e arquitetura | Fontes de dados mapeadas, arquitetura e decisões, repositório criado |
-| 2 | ter 01/12 | Backend e dados | FastAPI, schemas Pydantic, ingestão e validação do GTFS (ônibus, metrô e trem), camada curada de correções, ferramentas de transporte, primeiro trajeto validado |
-| 3 | qua 02/12 | Engenharia de IA | Bedrock, grafo LangGraph, estados, nós, fluxos condicionais, Langfuse inicial |
-| 4 | qui 03/12 | Observabilidade e avaliação | Traces refinados, custo e latência, dataset de avaliação, testes determinísticos, LLM-as-a-Judge |
-| 5 | sex 04/12 | Frontend | Next.js, design system, chat com streaming, exibição das rotas |
-| 6 | sáb 05/12 | Testes e infraestrutura | Pytest, integração, tratamento de falhas, Docker, CI/CD, deploy na AWS |
-| 7 | dom 06/12 | Lançamento | Correções finais, documentação, métricas de avaliação, vídeo de demonstração, publicação |
+| 2 | ter 01/12 | Backend e dados | FastAPI, schemas Pydantic, ingestão e validação do GTFS, camada curada, ferramentas de transporte, primeiro trajeto validado |
+| 3 | qua 02/12 | Engenharia de IA | Bedrock, grafo LangGraph, Langfuse inicial (concluído em 04/12) |
+| 4 | qui 03/12 | Observabilidade e avaliação | Traces, conjunto de avaliação, testes determinísticos, LLM-as-a-Judge calibrado |
+| 5 | sex 04/12 | Frontend | Site em Next.js, chat com streaming, cartão de trajeto |
+| 6 | sáb 05/12 | Agente e deploy | Agente com ferramentas, juiz antes de cada resposta, lugares, Docker, publicação na Vercel |
+| 7 | dom 06/12 | Lançamento | Acesso à AWS em produção, limite de uso, ajustes de mobile, documentação |
 
-O cronograma pode mudar. Mudanças relevantes serão registradas em `build-in-public/`. Em 02/12 o projeto estava um dia atrás: o Dia 2 foi concluído nessa data. O Dia 3 terminou em 04/12, dois dias depois do previsto, em parte por bloqueio de acesso ao modelo na AWS. Plano revisto: em 05/12, tela de chat e um conjunto pequeno de avaliação; em 06/12, Docker, CI, deploy, vídeo e publicação. Observabilidade completa e judge podem ficar reduzidos.
+O cronograma escorregou em alguns pontos (o Dia 3 terminou dois dias depois do previsto, em parte por bloqueio de acesso ao modelo na AWS). **Não foi feito:** CI (GitHub Actions) e uso do banco pela API.
 
 ## Como rodar
 
-**Com Docker** (site, API e banco sobem juntos; precisa do Docker Desktop):
+O GTFS da SPTrans **não vem no repositório** (licença não confirmada para redistribuir). Cadastre-se no [portal de desenvolvedores da SPTrans](https://www.sptrans.com.br/desenvolvedores/), baixe o GTFS e extraia em `datasets/raw/_sptrans_gtfs/`. Sem ele, a API sobe, mas as consultas respondem 503.
+
+### Com Docker
+
+Site, API e banco sobem juntos. Precisa do Docker Desktop.
 
 ```bash
-cp .env.example .env            # opcional: chaves da AWS, Langfuse etc.
+git clone https://github.com/R4elDev/como-usar-sp.git
+cd como-usar-sp
+cp .env.example .env
+# edite o .env (veja abaixo) e coloque o GTFS em datasets/raw/_sptrans_gtfs/
 docker compose up -d --build
 ```
 
-- Site: `http://127.0.0.1:3000`. API: `http://127.0.0.1:8000/docs`. As portas só respondem na própria máquina.
-- O `.env` é opcional: sem ele, a API sobe, mas a conversa com IA fica indisponível.
-- A conversa com IA usa o perfil AWS `como-usar-sp`, lido da pasta `~/.aws` da sua máquina (montada só leitura, exceto `login/`, onde o token temporário é renovado). Entre antes com `aws login --profile como-usar-sp`.
-- O GTFS da SPTrans fica em `datasets/raw/_sptrans_gtfs/` e é montado na API como somente leitura. Sem ele, as consultas respondem 503.
-- Ver o estado: `docker compose ps`. Logs: `docker compose logs -f api web`. Parar: `docker compose down`.
+- Site: <http://127.0.0.1:3000>. API: <http://127.0.0.1:8000/docs>. As portas só respondem na própria máquina.
+- **Para a conversa com IA**, você precisa de acesso ao Amazon Bedrock com o modelo Nova 2 Lite habilitado. No `.env`, preencha `AWS_REGION`, `BEDROCK_MODEL_ID` e uma das opções:
+  - `BEDROCK_API_KEY`: chave de API do Bedrock, criada no console da AWS (a mais simples; vale só para o Bedrock);
+  - ou um perfil da AWS no seu computador: o Compose monta a pasta `~/.aws` em modo leitura e usa o perfil `como-usar-sp` (entre antes com `aws login --profile como-usar-sp`).
+- Sem essas chaves, a API sobe, mas a conversa com IA fica indisponível.
+- Langfuse é opcional: com `LANGFUSE_PUBLIC_KEY` e `LANGFUSE_SECRET_KEY`, cada conversa vira um trace.
+- Estado: `docker compose ps`. Logs: `docker compose logs -f api web`. Parar: `docker compose down`.
+- O banco PostgreSQL sobe junto, mas **a API ainda não o usa** (ADR-014).
 
-**Sem Docker**, para desenvolver:
+### Sem Docker, para desenvolver
 
 **API** (precisa do [uv](https://docs.astral.sh/uv/); ele baixa o Python 3.12 sozinho):
 
@@ -107,8 +127,6 @@ docker compose up -d --build
 cd backend
 uv run uvicorn app.main:app --port 8000
 ```
-
-Documentação interativa em `http://127.0.0.1:8000/docs`. O GTFS da SPTrans não vem no repositório: baixe no portal de desenvolvedores e extraia em `datasets/raw/_sptrans_gtfs/`. Sem ele, a API sobe, mas as consultas respondem 503.
 
 | Rota | O que faz |
 |---|---|
@@ -127,33 +145,31 @@ npm install
 npm run dev
 ```
 
-Abra `http://localhost:3000`. O endereço da API pode ser trocado pela variável `BACKEND_URL` (padrão `http://127.0.0.1:8000`).
+Abra <http://localhost:3000>. O endereço da API pode ser trocado por `BACKEND_URL` (padrão `http://127.0.0.1:8000`).
 
-**Ver o cálculo no terminal, etapa por etapa:** `cd backend && uv run python demo.py "Vila Madalena" "Sé"` (precisa do GTFS).
+**Conversar pelo grafo no terminal, vendo cada nó:** `cd backend && uv run python conversar.py` (precisa das credenciais da AWS; com `--simulado` roda sem IA e só entende "de X para Y").
 
-**Conversar pelo grafo de IA, vendo cada nó:** `cd backend && uv run python conversar.py`. Precisa de `AWS_REGION` e `BEDROCK_MODEL_ID` no `.env` e de credenciais AWS configuradas na máquina. Com `--simulado` roda sem IA (só entende "de X para Y"). Com as chaves do Langfuse no `.env`, cada conversa vira um trace.
+**Testes:** `cd backend && uv run pytest` (usam um feed sintético, não precisam do GTFS) e `cd frontend && npm test`.
 
-**Testes:** `cd backend && uv run pytest` (usam um feed sintético, não precisam do GTFS).
+## Avaliação
 
-**Banco** (ainda não usado pelo backend, ver ADR-014):
-
-```bash
-cp .env.example .env
-docker compose up -d db
-```
+- **Cenários:** `cd backend && uv run python avaliar.py` roda 16 cenários de conversa e confere o resultado.
+- **Juiz:** calibrado contra respostas boas e ruins escritas à mão. O que o juiz ainda deixa passar (por exemplo, trocar origem e destino) está registrado em [`docs/avaliacoes/`](docs/avaliacoes/).
 
 ## Fora do escopo do MVP
 
-Aplicativo mobile, GPS em tempo real, navegação curva a curva, compra de passagens, previsão de lotação, cobertura garantida de toda a região metropolitana, autenticação avançada, microsserviços, Kubernetes, Terraform, Redis e OpenTelemetry. Ficam para versões posteriores.
+Aplicativo mobile, GPS em tempo real, navegação curva a curva, compra de passagens, previsão de lotação, cobertura garantida de toda a região metropolitana, autenticação, microsserviços, Kubernetes, Terraform, Redis e OpenTelemetry.
 
 ## Limitações conhecidas
 
-- A cobertura do MVP é de **metrô, trem e ônibus**, todos a partir do GTFS da SPTrans, mais uma camada curada por nós. Os termos de uso do GTFS ainda não foram confirmados. Se bloquearem o uso, voltamos ao plano B (dataset curado para metrô e trem) e os ônibus ficam como lacuna declarada, e o assistente avisa em vez de inventar.
-- Não há feed oficial de status operacional: o assistente não sabe se uma linha está parada e avisa isso.
+- **Metrô e trem apenas.** Os dados de ônibus existem no GTFS, mas o assistente ainda não monta rotas de ônibus.
+- **Sem feed oficial de status operacional.** O assistente não sabe se uma linha, estação ou trecho está funcionando, e avisa isso. Linhas recém-inauguradas ou em operação parcial podem aparecer nas rotas sem refletir a realidade do dia.
 - O roteamento usa tempos médios, não o horário exato de partida. Em metrô e trem o tempo é estimado pela distância; os tempos de baldeação a pé são estimativas.
-- A busca por texto reconhece estações de metrô e trem, ainda não pontos de ônibus.
-- Quando não conseguimos confirmar o total da tarifa, a resposta diz isso em vez de chutar. Veja [`docs/validacao-trajetos.md`](docs/validacao-trajetos.md).
-- Tarifas refletem a tabela oficial de 06/01/2026 e mudam todo ano.
+- **Lugares:** a distância até a estação é em linha reta, não o caminho a pé, e o mapa pode devolver o lugar errado (por isso o endereço aparece na resposta).
+- A conferência da IA (regras e juiz) reduz erros, mas não pega tudo.
+- Os termos de uso do GTFS ainda não foram confirmados. Se bloquearem o uso, voltamos a um conjunto curado para metrô e trem.
+- Quando não conseguimos confirmar o total da tarifa, a resposta diz isso em vez de chutar ([`docs/validacao-trajetos.md`](docs/validacao-trajetos.md)). Tarifas refletem a tabela oficial de 06/01/2026 e mudam todo ano.
+- O limite da conta na AWS (20 chamadas por minuto ao modelo) restringe o uso simultâneo.
 
 ## Build in Public
 
