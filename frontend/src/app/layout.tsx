@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Pangolin, Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -15,6 +15,13 @@ const pangolin = Pangolin({
   weight: "400",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+};
 
 export const metadata: Metadata = {
   title: "Como Usar SP — Bora pra onde hoje?",

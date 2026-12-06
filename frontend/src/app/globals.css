@@ -217,3 +217,97 @@ button:focus-visible, summary:focus-visible, a:focus-visible, .conversa:focus-vi
 @media (prefers-reduced-motion: reduce) {
   .area-principal *, .area-principal *::before, .area-principal *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* Wrappers have no box on desktop: preserve the original scene and animation. */
+.conteudo-tela, .rodape-mensagem { display: contents; }
+
+/* Mobile is a viewport shell with a scrolling body and its own composer row.
+   No scene coordinates or --u calculations position the welcome/chat content. */
+@media (max-width: 640px) {
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .tela {
+    position: fixed; inset: 0; top: var(--topo-mobile, 0px); bottom: auto;
+    height: var(--altura-mobile, 100dvh); min-height: 0;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .cabecalho-mobile {
+    position: relative; z-index: 20; height: 72px; flex: 0 0 72px;
+    padding: 6px 18px;
+  }
+  .cabecalho-mobile > img { width: 120px; height: 60px; }
+  .painel-mobile {
+    top: 72px; height: calc(var(--altura-mobile, 100dvh) - 72px);
+    max-height: calc(var(--altura-mobile, 100dvh) - 72px); overflow-y: auto;
+  }
+  .area-principal {
+    position: relative; inset: auto; width: 100%; height: auto;
+    display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;
+  }
+  .conteudo-tela {
+    position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain; scroll-padding: 16px;
+    isolation: isolate; scrollbar-width: thin;
+  }
+  .mascote-ancora, .tela-conversa .mascote-ancora {
+    position: relative; top: auto; left: auto; width: 104px; height: auto;
+    flex: none; margin: 16px auto 12px; transform: none; transition: none;
+  }
+  .mascote-ancora #mascote { display: block; width: 100%; height: auto; }
+  .tela-inicial .mascote-etiqueta { display: none; }
+  .camada-inicial {
+    position: relative; inset: auto; flex: none; padding: 0 20px 12px; overflow: hidden;
+  }
+  .boas-vindas {
+    position: relative; inset: auto; transform: none; width: 100%; padding: 0;
+    z-index: 1; background: white;
+  }
+  .boas-vindas h1 {
+    margin: 0; max-width: 100%; white-space: normal;
+    font-size: clamp(30px, 9vw, 36px); line-height: 1.18; letter-spacing: -.3px;
+    transform: none; transition: none;
+  }
+  .boas-vindas p { margin: 10px 0 0; font-size: 17px; line-height: 1.4; transform: none; transition: none; }
+  .cartoes-acoes { position: relative; z-index: 1; display: grid; gap: 12px; margin: 20px 0 0; }
+  .cartao-acao, #cartao-estacoes, #cartao-rota, #cartao-tarifa {
+    position: relative; inset: auto; width: 100%; height: auto; min-height: 76px;
+    padding: 12px; background: #ece9e9; transform: none;
+    transition: background-color 160ms ease-out;
+  }
+  .titulo-acao { font-size: 25px; line-height: 1.2; white-space: normal; }
+  .subtitulo-acao { font-size: 16px; line-height: 1.35; margin-top: 5px; }
+  .linhas-decorativas {
+    position: relative; inset: auto; display: block; width: calc(100% + 40px);
+    height: 64px; margin: 20px -20px 0; overflow: hidden;
+    z-index: 0; opacity: .5; pointer-events: none;
+  }
+  .rodape-mensagem {
+    display: block; position: sticky; bottom: 0; z-index: 10; flex: none;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom, 0px));
+    background: #fff; border-top: 1px solid #eee;
+  }
+  .campo-mensagem, .tela-conversa .campo-mensagem {
+    position: relative; inset: auto; width: 100%; min-height: 60px; margin: 0;
+    transform: none; transition: none;
+  }
+  .campo-mensagem textarea { font-size: 20px; height: 44px; }
+  .campo-mensagem:has(.contador-mensagem) { padding-bottom: 23px; }
+  .contador-mensagem { right: 14px; bottom: 3px; }
+  .tela-inicial .camada-conversa, .tela-conversa .camada-inicial { display: none; }
+  .tela-conversa .conteudo-tela { overflow: hidden; }
+  .tela-conversa .mascote-ancora { width: 120px; margin: 10px auto 8px; }
+  .tela-conversa .mascote-ancora #mascote { width: 64px; margin: 0 auto; }
+  .tela-conversa .mascote-etiqueta {
+    position: static; display: table; width: max-content; margin: 6px auto 0;
+    transform: none; opacity: 1; transition: none;
+  }
+  .camada-conversa, .tela-conversa .camada-conversa {
+    position: static; inset: auto; display: flex; flex: 1; min-height: 0;
+  }
+  .conversa {
+    --inicio-leitura: 14px; --reserva-conversa: 0px;
+    height: auto; min-height: 0; flex: 1; padding: 14px 16px 24px;
+    mask-image: none; scroll-padding: 14px 0 24px;
+  }
+  .mensagem-assistente:last-of-type { min-height: 0; }
+}
